@@ -12,6 +12,8 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QNetworkReply>
+#include <QNetworkRequest>
 #include <QStandardPaths>
 #include <QUrl>
 
@@ -25,6 +27,10 @@ inline QString watchNextDir()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + u"/watch-next"_s;
 }
+
+// Consumer-side HTTP poll interval (spec §1.2: freshness is consumer polling).
+constexpr qint64 httpPollIntervalMs = 60 * 1000;
+constexpr qint64 httpReplyTimeoutMs = 10 * 1000;
 
 // Required card fields per spec §3. Anything else is optional and may be
 // absent; unknown fields of any name are ignored (§4 leniency rule 1).
@@ -61,7 +67,229 @@ WatchNextFeedModel::WatchNextFeedModel(QObject *parent)
     connect(m_watcher, &QFileSystemWatcher::directoryChanged, this, &WatchNextFeedModel::scheduleRefresh);
     connect(m_watcher, &QFileSystemWatcher::fileChanged, this, &WatchNextFeedModel::scheduleRefresh);
 
+    // HTTP transport (spec §1.2): off until feed URLs are configured.
+    m_http = new QNetworkAccessManager(this);
+    m_httpPollTimer.setSingleShot(true);
+    m_httpPollTimer.setInterval(httpPollIntervalMs);
+    connect(&m_httpPollTimer, &QTimer::timeout, this, [this] { scheduleHttpFetches(true); });
+
     refresh();
+}
+
+void WatchNextFeedModel::setHttpFeedUrls(const QList<QUrl> &urls)
+{
+    QList<QUrl> valid;
+    for (const QUrl &url : urls) {
+        if (url.isValid() && (url.scheme() == u"http"_s || url.scheme() == u"https"_s)) {
+            valid.append(url);
+        }
+    }
+    if (valid == m_httpFeedUrls) {
+        return;
+    }
+    m_httpFeedUrls = valid;
+    m_httpLastFetchMs.clear();
+    // Drop cached documents of feeds that are no longer configured.
+    for (const QString &key : m_httpCards.keys()) {
+        if (!m_httpFeedUrls.contains(QUrl(key))) {
+            m_httpCards.remove(key);
+        }
+    }
+    refresh();
+    if (!m_httpFeedUrls.isEmpty()) {
+        scheduleHttpFetches(true);
+    }
+}
+
+QList<QUrl> WatchNextFeedModel::httpFeedUrls() const
+{
+    return m_httpFeedUrls;
+}
+
+QString WatchNextFeedModel::httpProviderSlug(const QUrl &feedUrl)
+{
+    // The feed's identity for HTTP producers: its host (+ port when not the
+    // scheme default), lowercased — analogous to the drop-directory slug.
+    QString slug = feedUrl.host().toLower();
+    if (feedUrl.port() != -1) {
+        slug += u':';
+        slug += QString::number(feedUrl.port());
+    }
+    if (slug.isEmpty()) {
+        slug = feedUrl.toString();
+    }
+    return slug;
+}
+
+void WatchNextFeedModel::scheduleHttpFetches(bool force)
+{
+    if (m_httpFeedUrls.isEmpty()) {
+        return;
+    }
+
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    bool fetchAny = false;
+    for (const QUrl &url : m_httpFeedUrls) {
+        const QString key = url.toString();
+        if (force || !m_httpLastFetchMs.contains(key) || now - m_httpLastFetchMs.value(key) >= httpPollIntervalMs) {
+            fetchAny = true;
+            break;
+        }
+    }
+    if (!fetchAny || m_httpFetchesInFlight >= m_httpFeedUrls.size()) {
+        return;
+    }
+
+    for (const QUrl &url : m_httpFeedUrls) {
+        fetchHttpFeed(url);
+    }
+}
+
+void WatchNextFeedModel::fetchHttpFeed(const QUrl &feedUrl)
+{
+    const QString key = feedUrl.toString();
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (m_httpLastFetchMs.value(key, 0) > now - httpPollIntervalMs) {
+        return; // Polled recently enough (spec: consumer-side poll interval).
+    }
+    m_httpLastFetchMs.insert(key, now);
+
+    QNetworkRequest request(feedUrl);
+    request.setTransferTimeout(httpReplyTimeoutMs);
+    // §1.2: local feeds have no auth; a token-bearing feed answers 401 and is
+    // skipped (bearer-token support is out of band for this consumer).
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+
+    QNetworkReply *reply = m_http->get(request);
+    m_httpFetchesInFlight++;
+    connect(reply, &QNetworkReply::finished, this, [this, reply, key, feedUrl] {
+        m_httpFetchesInFlight--;
+        if (m_httpFetchesInFlight <= 0) {
+            // Continue polling while HTTP feeds are configured (§1.2).
+            m_httpPollTimer.start();
+        }
+        reply->deleteLater();
+
+        if (reply->error() != QNetworkReply::NoError) {
+            // One unreachable or unauthorized feed never affects the others (§1.1 per-file errors).
+            return;
+        }
+        if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 200) {
+            return;
+        }
+
+        const QByteArray payload = reply->readAll();
+        QList<Card> parsed;
+        loadFeedPayload(payload, httpProviderSlug(feedUrl), parsed);
+        m_httpCards.insert(key, parsed);
+        m_httpLastFetchMs.remove(key);
+        scheduleRefresh();
+    });
+}
+
+void WatchNextFeedModel::loadFeedPayload(const QByteArray &payload, const QString &provider, QList<Card> &out) const
+{
+    QJsonParseError parseError;
+    const QJsonDocument doc = QJsonDocument::fromJson(payload, &parseError);
+    if (parseError.error != QJsonParseError::NoError || !doc.isObject()) {
+        qWarning() << "WatchNextFeedModel: malformed feed from" << provider << ":" << parseError.errorString();
+        return; // §4 rule 4: skip the feed entirely, others survive.
+    }
+    parseFeedDocument(doc.object(), provider, out);
+}
+
+void WatchNextFeedModel::parseFeedDocument(const QJsonObject &root, const QString &provider, QList<Card> &out) const
+{
+    // §2: only consume documents that identify themselves as watch-next feeds;
+    // foreign documents are ignored silently.
+    if (root.value("spec"_L1).toString() != u"watch-next"_s) {
+        return;
+    }
+    // §2: lenient parse of unknown major versions is the forward-compatibility
+    // mechanism, so the version value is deliberately not checked here.
+
+    const QJsonValue cardsValue = root.value("cards"_L1);
+    if (!cardsValue.isArray()) {
+        return;
+    }
+
+    const QJsonArray cards = cardsValue.toArray();
+    for (const QJsonValue &v : cards) {
+        if (!v.isObject()) {
+            continue;
+        }
+        const QJsonObject obj = v.toObject();
+        if (!hasRequiredFields(obj)) {
+            continue; // §4 rule 5: skip the card, keep the feed's other cards.
+        }
+
+        Card card;
+        card.provider = provider;
+        card.json = obj;
+        card.id = obj.value("id"_L1).toString();
+        card.kind = obj.value("kind"_L1).toString().toLower();
+        card.type = obj.value("type"_L1).toString().toLower();
+        card.title = obj.value("title"_L1).toString();
+        card.deepLink = obj.value("deepLink"_L1).toString();
+        card.positionMs = static_cast<qint64>(obj.value("positionMs"_L1).toDouble(-1));
+        card.durationMs = static_cast<qint64>(obj.value("durationMs"_L1).toDouble(-1));
+        card.lastEngagementAtMs = static_cast<qint64>(obj.value("lastEngagementAtMs"_L1).toDouble(0));
+        card.expiresAtMs = static_cast<qint64>(obj.value("expiresAtMs"_L1).toDouble(0));
+
+        if (obj.value("artwork"_L1).isObject()) {
+            const QJsonObject artwork = obj.value("artwork"_L1).toObject();
+            card.poster = artwork.value("poster"_L1).toString();
+            card.thumb = artwork.value("thumb"_L1).toString();
+            card.background = artwork.value("background"_L1).toString();
+        }
+
+        if (obj.value("ids"_L1).isObject()) {
+            card.ids = obj.value("ids"_L1).toObject().toVariantMap();
+        }
+        if (obj.value("series"_L1).isObject()) {
+            card.series = obj.value("series"_L1).toObject();
+        }
+        if (obj.value("episode"_L1).isObject()) {
+            card.episode = obj.value("episode"_L1).toObject();
+        }
+        // §3: provider is a display-only origin hint ({ name, url, id }).
+        if (obj.value("provider"_L1).isObject()) {
+            card.providerName = obj.value("provider"_L1).toObject().value("name"_L1).toString();
+        }
+
+        // Title/subtitle semantics (§3): for episodes, `title` is the episode
+        // title and `series.title` carries the show name, so the show name is
+        // the card's main label and the episode info is the subtitle. Without
+        // a series object, the episode title stands alone (§4 rule 3).
+        if (card.type == u"episode"_s) {
+            const QString seriesTitle = card.series.value("title"_L1).toString();
+            if (!seriesTitle.isEmpty()) {
+                const int season = card.episode.value("season"_L1).toInt();
+                const int number = card.episode.value("number"_L1).toInt();
+                const QString epTitle = card.episode.value("title"_L1).toString();
+                QString episodeInfo;
+                if (season > 0 && number > 0) {
+                    episodeInfo = u"S%1 E%2"_s.arg(season).arg(number);
+                }
+                if (!epTitle.isEmpty() && epTitle != seriesTitle) {
+                    episodeInfo += episodeInfo.isEmpty() ? epTitle : u" \u00b7 "_s + epTitle;
+                }
+                // An episode card with series linkage but no episode details
+                // keeps its own title visible (it is the episode title, §3).
+                if (episodeInfo.isEmpty() && card.title != seriesTitle) {
+                    episodeInfo = card.title;
+                }
+                card.title = seriesTitle;
+                card.subtitle = episodeInfo;
+            }
+        } else if (!card.providerName.isEmpty()) {
+            card.subtitle = card.providerName;
+        }
+
+        card.portableKeys = computePortableKeys(provider, card.id, obj.value("ids"_L1).toObject());
+
+        out.append(std::move(card));
+    }
 }
 
 WatchNextFeedModel::~WatchNextFeedModel() = default;
@@ -207,6 +435,10 @@ void WatchNextFeedModel::refresh()
     for (const QFileInfo &fi : entries) {
         loadFeedFile(fi.absoluteFilePath(), fi.completeBaseName(), cards);
     }
+    // HTTP feeds' last-known documents merge into the same dedup flow.
+    for (auto it = m_httpCards.constBegin(); it != m_httpCards.constEnd(); ++it) {
+        cards.append(it.value());
+    }
 
     // Cross-feed dedup, consumer-side per spec §5: cards sharing any portable
     // id key are the same title (series-level — one card per series, matching
@@ -282,98 +514,7 @@ void WatchNextFeedModel::loadFeedFile(const QString &path, const QString &provid
         qWarning() << "WatchNextFeedModel: malformed feed" << path << ":" << parseError.errorString();
         return; // §4 rule 4: skip the file entirely, others survive.
     }
-
-    const QJsonObject root = doc.object();
-    // §2: only consume documents that identify themselves as watch-next feeds;
-    // foreign files that happen to end in .json are ignored silently.
-    if (root.value("spec"_L1).toString() != u"watch-next"_s) {
-        return;
-    }
-    // §2: lenient parse of unknown major versions is the forward-compatibility
-    // mechanism, so the version value is deliberately not checked here.
-
-    const QJsonValue cardsValue = root.value("cards"_L1);
-    if (!cardsValue.isArray()) {
-        return;
-    }
-
-    const QJsonArray cards = cardsValue.toArray();
-    for (const QJsonValue &v : cards) {
-        if (!v.isObject()) {
-            continue;
-        }
-        const QJsonObject obj = v.toObject();
-        if (!hasRequiredFields(obj)) {
-            continue; // §4 rule 5: skip the card, keep the feed's other cards.
-        }
-
-        Card card;
-        card.provider = provider;
-        card.json = obj;
-        card.id = obj.value("id"_L1).toString();
-        card.kind = obj.value("kind"_L1).toString().toLower();
-        card.type = obj.value("type"_L1).toString().toLower();
-        card.title = obj.value("title"_L1).toString();
-        card.deepLink = obj.value("deepLink"_L1).toString();
-        card.positionMs = static_cast<qint64>(obj.value("positionMs"_L1).toDouble(-1));
-        card.durationMs = static_cast<qint64>(obj.value("durationMs"_L1).toDouble(-1));
-        card.lastEngagementAtMs = static_cast<qint64>(obj.value("lastEngagementAtMs"_L1).toDouble(0));
-        card.expiresAtMs = static_cast<qint64>(obj.value("expiresAtMs"_L1).toDouble(0));
-
-        if (obj.value("artwork"_L1).isObject()) {
-            const QJsonObject artwork = obj.value("artwork"_L1).toObject();
-            card.poster = artwork.value("poster"_L1).toString();
-            card.thumb = artwork.value("thumb"_L1).toString();
-            card.background = artwork.value("background"_L1).toString();
-        }
-
-        if (obj.value("ids"_L1).isObject()) {
-            card.ids = obj.value("ids"_L1).toObject().toVariantMap();
-        }
-        if (obj.value("series"_L1).isObject()) {
-            card.series = obj.value("series"_L1).toObject();
-        }
-        if (obj.value("episode"_L1).isObject()) {
-            card.episode = obj.value("episode"_L1).toObject();
-        }
-        // §3: provider is a display-only origin hint ({ name, url, id }).
-        if (obj.value("provider"_L1).isObject()) {
-            card.providerName = obj.value("provider"_L1).toObject().value("name"_L1).toString();
-        }
-
-        // Title/subtitle semantics (§3): for episodes, `title` is the episode
-        // title and `series.title` carries the show name, so the show name is
-        // the card's main label and the episode info is the subtitle. Without
-        // a series object, the episode title stands alone (§4 rule 3).
-        if (card.type == u"episode"_s) {
-            const QString seriesTitle = card.series.value("title"_L1).toString();
-            if (!seriesTitle.isEmpty()) {
-                const int season = card.episode.value("season"_L1).toInt();
-                const int number = card.episode.value("number"_L1).toInt();
-                const QString epTitle = card.episode.value("title"_L1).toString();
-                QString episodeInfo;
-                if (season > 0 && number > 0) {
-                    episodeInfo = u"S%1 E%2"_s.arg(season).arg(number);
-                }
-                if (!epTitle.isEmpty() && epTitle != seriesTitle) {
-                    episodeInfo += episodeInfo.isEmpty() ? epTitle : u" \u00b7 "_s + epTitle;
-                }
-                // An episode card with series linkage but no episode details
-                // keeps its own title visible (it is the episode title, §3).
-                if (episodeInfo.isEmpty() && card.title != seriesTitle) {
-                    episodeInfo = card.title;
-                }
-                card.title = seriesTitle;
-                card.subtitle = episodeInfo;
-            }
-        } else if (!card.providerName.isEmpty()) {
-            card.subtitle = card.providerName;
-        }
-
-        card.portableKeys = computePortableKeys(provider, card.id, obj.value("ids"_L1).toObject());
-
-        out.append(std::move(card));
-    }
+    parseFeedDocument(doc.object(), provider, out);
 }
 
 QStringList WatchNextFeedModel::computePortableKeys(const QString &provider, const QString &cardId, const QJsonObject &ids)

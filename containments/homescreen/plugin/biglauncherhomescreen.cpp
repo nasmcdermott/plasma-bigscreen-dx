@@ -11,6 +11,8 @@
 #include "shortcuts.h"
 #include "watchnextfeedmodel.h"
 
+#include <QUrl>
+
 #include <QProcess>
 #include <QQmlEngine>
 #include <QQmlContext>
@@ -53,7 +55,23 @@ HomeScreen::HomeScreen(QObject *parent, const KPluginMetaData &data, const QVari
     , m_watchNextModel(new WatchNextFeedModel(this))
 {
     // Initialize DBus adapter with configuration
-    BigLauncherDbusAdapterInterface::instance()->init(config().group(QStringLiteral("General")));
+    const KConfigGroup generalConfig = config().group(QStringLiteral("General"));
+    BigLauncherDbusAdapterInterface::instance()->init(generalConfig);
+
+    // Watch-Next HTTP feeds (spec §1.2): whitespace-separated feed URLs from
+    // config. Empty by default — same-machine producers come through the
+    // drop-directory transport; this is for cross-machine/hosted feeds.
+    const QStringList httpFeeds = generalConfig.readEntry("watchNextHttpFeeds", QString())
+                                      .simplified()
+                                      .split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    QList<QUrl> httpFeedUrls;
+    for (const QString &feed : httpFeeds) {
+        const QUrl url = QUrl::fromUserInput(feed);
+        if (url.isValid()) {
+            httpFeedUrls.append(url);
+        }
+    }
+    m_watchNextModel->setHttpFeedUrls(httpFeedUrls);
 
     const char *uri = "org.kde.private.biglauncher";
     qmlRegisterSingletonType<Shortcuts>(uri, 1, 0, "Shortcuts", shortcutsSingletonProvider);

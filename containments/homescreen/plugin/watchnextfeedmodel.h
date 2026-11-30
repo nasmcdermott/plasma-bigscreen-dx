@@ -8,19 +8,28 @@
 
 #include <QAbstractListModel>
 #include <QFileSystemWatcher>
+#include <QHash>
 #include <QJsonObject>
 #include <QList>
+#include <QNetworkAccessManager>
 #include <QTimer>
+#include <QUrl>
 
 /**
  * WatchNextFeedModel - the Bigscreen-side consumer of the "Watch-Next Feed"
  * spec (see the producer's docs/universal-recommendations-design.md).
  *
- * It implements the drop-directory transport (spec §1.1): producers write one
- * JSON feed document per provider into ~/.local/state/watch-next/<slug>.json,
- * this model watches the directory (QFileSystemWatcher), parses each document
- * leniently and merges them into a single Android-TV-home-style row of cards,
- * ordered by recency of engagement.
+ * It implements two of the spec's transports:
+ *
+ *  - Drop directory (§1.1): producers write one JSON feed document per
+ *    provider into ~/.local/state/watch-next/<slug>.json; this model watches
+ *    the directory (QFileSystemWatcher) and re-parses on change.
+ *  - HTTP (§1.2): configured feed URLs are re-fetched periodically
+ *    (setHttpFeedUrls; the reference consumer wires this to config and, in
+ *    M2, to mDNS browse results). Off unless URLs are configured.
+ *
+ * All feeds are parsed leniently and merged into a single
+ * Android-TV-home-style row of cards, ordered by recency of engagement.
  *
  * Per the spec's consumer contract (§1.1, §4, §5):
  *  - unknown fields and unknown `kind`/`type` values are non-fatal;
@@ -48,6 +57,14 @@ public:
 
     int count() const;
     void refresh();
+
+    /**
+     * HTTP feeds (spec §1.2): one GET {base}/v1/watch-next.json per URL,
+     * re-fetched on a consumer-side poll interval. Empty list = HTTP disabled
+     * (the default; the drop directory alone serves same-machine feeds).
+     */
+    void setHttpFeedUrls(const QList<QUrl> &urls);
+    QList<QUrl> httpFeedUrls() const;
 
     /**
      * Replays the card's deepLink through the platform's URI handlers
@@ -115,6 +132,22 @@ private:
     QFileSystemWatcher *m_watcher = nullptr;
     QTimer m_debounce;
     QList<Card> m_cards;
+
+    // HTTP transport (spec §1.2)
+    QNetworkAccessManager *m_http = nullptr;
+    QList<QUrl> m_httpFeedUrls;
+    QHash<QString, qint64> m_httpLastFetchMs; // per feed URL
+    QTimer m_httpPollTimer;
+    int m_httpFetchesInFlight = 0;
+
+    void scheduleHttpFetches(bool force = false);
+    void fetchHttpFeed(const QUrl &feedUrl);
+    void loadFeedPayload(const QByteArray &payload, const QString &provider, QList<Card> &out) const;
+    void parseFeedDocument(const QJsonObject &root, const QString &provider, QList<Card> &out) const;
+    static QString httpProviderSlug(const QUrl &feedUrl);
+
+    // Last successfully fetched document per HTTP feed URL (provider slug → cards)
+    QHash<QString, QList<Card>> m_httpCards;
 };
 
 #endif // WATCHNEXTFEEDMODEL_H
