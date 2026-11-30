@@ -135,6 +135,7 @@ void WatchNextFeedModel::setMdnsDiscoveryEnabled(bool enabled)
             m_mdnsBrowser = nullptr;
         }
         m_mdnsFeedUrls.clear();
+        m_feedDisplayNames.clear();
         rebuildHttpFeedUrls();
         return;
     }
@@ -145,7 +146,10 @@ void WatchNextFeedModel::setMdnsDiscoveryEnabled(bool enabled)
     m_mdnsBrowser->setParent(this);
     connect(m_mdnsBrowser, &KDNSSD::ServiceBrowser::serviceAdded, this, &WatchNextFeedModel::handleMdnsService);
     connect(m_mdnsBrowser, &KDNSSD::ServiceBrowser::serviceRemoved, this, [this](KDNSSD::RemoteService::Ptr service) {
-        m_mdnsFeedUrls.remove(service->serviceName());
+        const QUrl removed = m_mdnsFeedUrls.take(service->serviceName());
+        if (!removed.isEmpty()) {
+            m_feedDisplayNames.remove(httpProviderSlug(removed));
+        }
         rebuildHttpFeedUrls();
     });
     m_mdnsBrowser->startBrowse();
@@ -190,6 +194,13 @@ void WatchNextFeedModel::handleMdnsService(KDNSSD::RemoteService::Ptr service)
     }
 
     m_mdnsFeedUrls.insert(service->serviceName(), url);
+    // §1.3 TXT name= is the service's display name; remember it per provider
+    // slug so unlabelled cards from this feed can inherit it.
+    QString displayName = QString::fromUtf8(txt.value(u"name"_s));
+    if (displayName.isEmpty()) {
+        displayName = service->serviceName();
+    }
+    m_feedDisplayNames.insert(httpProviderSlug(url), displayName);
     rebuildHttpFeedUrls();
 }
 
@@ -347,6 +358,11 @@ void WatchNextFeedModel::parseFeedDocument(const QJsonObject &root, const QStrin
         // §3: provider is a display-only origin hint ({ name, url, id }).
         if (obj.value("provider"_L1).isObject()) {
             card.providerName = obj.value("provider"_L1).toObject().value("name"_L1).toString();
+        }
+        if (card.providerName.isEmpty()) {
+            // Feed-level display name (§1.3 TXT name=) as a lenient fallback
+            // for minimal producers that omit the provider object.
+            card.providerName = m_feedDisplayNames.value(provider);
         }
 
         // Title/subtitle semantics (§3): for episodes, `title` is the episode

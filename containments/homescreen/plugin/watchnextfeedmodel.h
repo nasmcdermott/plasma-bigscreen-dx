@@ -157,6 +157,10 @@ private:
     // mDNS discovery (spec §1.3)
     KDNSSD::ServiceBrowser *m_mdnsBrowser = nullptr;
     QHash<QString, QUrl> m_mdnsFeedUrls; // "serviceName" → feed URL
+    // Provider slug → feed display name (§1.3 TXT name=). Cards that carry no
+    // per-card provider.name inherit their feed's display name, so a minimal
+    // third-party producer still produces labelled cards.
+    QHash<QString, QString> m_feedDisplayNames;
 
     void rebuildHttpFeedUrls();
     void handleMdnsService(KDNSSD::RemoteService::Ptr service);
