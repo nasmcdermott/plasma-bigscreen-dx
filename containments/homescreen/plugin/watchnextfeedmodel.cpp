@@ -8,12 +8,10 @@
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
-#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
-#include <QSet>
 #include <QStandardPaths>
 #include <QUrl>
 
@@ -22,19 +20,25 @@
 using namespace Qt::StringLiterals;
 
 namespace {
-// The drop-directory transport location, per the spec's discovery section.
+// The drop-directory transport location, per spec §1.1.
 inline QString watchNextDir()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + u"/watch-next"_s;
 }
 
-// Required card fields per the spec. Anything else is optional and may be
-// absent; unknown fields of any name are ignored (forward compatibility).
+// Required card fields per spec §3. Anything else is optional and may be
+// absent; unknown fields of any name are ignored (§4 leniency rule 1).
 inline bool hasRequiredFields(const QJsonObject &card)
 {
     return !card.value("id"_L1).toString().isEmpty() && !card.value("kind"_L1).toString().isEmpty()
         && !card.value("type"_L1).toString().isEmpty() && !card.value("title"_L1).toString().isEmpty()
         && !card.value("deepLink"_L1).toString().isEmpty();
+}
+
+// §1.1: dotfiles and files ending in .tmp* are invisible to consumers.
+inline bool isInvisibleFeedFile(const QString &fileName)
+{
+    return fileName.startsWith(u'.') || fileName.contains(u".tmp"_s);
 }
 } // namespace
 
@@ -82,12 +86,14 @@ QHash<int, QByteArray> WatchNextFeedModel::roleNames() const
     roles[SubtitleRole] = "subtitle";
     roles[PosterRole] = "poster";
     roles[ThumbRole] = "thumb";
+    roles[BackgroundRole] = "background";
     roles[PositionMsRole] = "positionMs";
     roles[DurationMsRole] = "durationMs";
     roles[ProgressRole] = "progress";
     roles[LastEngagementAtMsRole] = "lastEngagementAtMs";
     roles[DeepLinkRole] = "deepLink";
     roles[ProviderRole] = "provider";
+    roles[ProviderNameRole] = "providerName";
     roles[IdsRole] = "ids";
     roles[SeriesRole] = "series";
     roles[EpisodeRole] = "episode";
@@ -116,18 +122,26 @@ QVariant WatchNextFeedModel::data(const QModelIndex &index, int role) const
         return card.poster;
     case ThumbRole:
         return card.thumb;
+    case BackgroundRole:
+        return card.background;
     case PositionMsRole:
         return card.positionMs;
     case DurationMsRole:
         return card.durationMs;
     case ProgressRole:
-        return (card.durationMs > 0) ? qBound(0.0, double(card.positionMs) / double(card.durationMs), 1.0) : 0.0;
+        // Absent position with present duration = unstarted (spec §3);
+        // positionMs >= durationMs is tolerated and clamps to fully watched.
+        return (card.durationMs > 0 && card.positionMs >= 0)
+            ? qBound(0.0, double(card.positionMs) / double(card.durationMs), 1.0)
+            : 0.0;
     case LastEngagementAtMsRole:
         return card.lastEngagementAtMs;
     case DeepLinkRole:
         return card.deepLink;
     case ProviderRole:
         return card.provider;
+    case ProviderNameRole:
+        return card.providerName;
     case IdsRole:
         return card.ids;
     case SeriesRole:
@@ -162,9 +176,16 @@ void WatchNextFeedModel::refresh()
 
     // Track both the directory and every current feed file so content edits
     // (a producer rewriting nuvio.json in place) are seen as well as
-    // additions/removals. Producers are expected to write atomically
-    // (temp + rename); either way the directory watch catches the swap.
-    const QFileInfoList entries = QDir(dir).entryInfoList({u"*.json"_s}, QDir::Files, QDir::Name);
+    // additions/removals. Producers write atomically (temp + rename) per
+    // spec §1.1; either way the directory watch catches the swap.
+    QFileInfoList entries;
+    const QList<QFileInfo> all = QDir(dir).entryInfoList({u"*.json"_s}, QDir::Files, QDir::Name);
+    for (const QFileInfo &fi : all) {
+        if (!isInvisibleFeedFile(fi.fileName())) {
+            entries.append(fi);
+        }
+    }
+
     QSet<QString> paths;
     for (const QFileInfo &fi : entries) {
         paths.insert(fi.absoluteFilePath());
@@ -187,20 +208,59 @@ void WatchNextFeedModel::refresh()
         loadFeedFile(fi.absoluteFilePath(), fi.completeBaseName(), cards);
     }
 
-    // Cross-feed dedup, consumer-side per the spec: cards sharing a portable
-    // id are the same title; the most recently engaged card wins the row.
-    // Order of the final row: most recent engagement first.
-    QHash<QString, Card> best;
-    for (const Card &card : cards) {
-        const Card *other = best.constFind(card.dedupKey) == best.constEnd() ? nullptr : &best[card.dedupKey];
-        if (!other || card.lastEngagementAtMs > other->lastEngagementAtMs) {
-            best.insert(card.dedupKey, card);
+    // Cross-feed dedup, consumer-side per spec §5: cards sharing any portable
+    // id key are the same title (series-level — one card per series, matching
+    // Android's rule); the most recently engaged card wins. Keys are unioned
+    // so a chain A~B~C resolves to a single row entry.
+    QList<Card> merged;
+    QHash<QString, int> keyToIndex;
+    merged.reserve(cards.size());
+    for (Card &card : cards) {
+        // §3: cards past expiresAtMs are stale; prune them.
+        if (card.expiresAtMs > 0 && card.expiresAtMs <= QDateTime::currentMSecsSinceEpoch()) {
+            continue;
+        }
+
+        int existing = -1;
+        for (const QString &key : card.portableKeys) {
+            if (keyToIndex.contains(key)) {
+                existing = keyToIndex.value(key);
+                break;
+            }
+        }
+
+        if (existing < 0) {
+            const int newIndex = merged.size();
+            for (const QString &key : card.portableKeys) {
+                keyToIndex.insert(key, newIndex);
+            }
+            merged.append(std::move(card));
+            continue;
+        }
+
+        Card &winner = merged[existing];
+        const QStringList winnerKeys = winner.portableKeys;
+        if (card.lastEngagementAtMs > winner.lastEngagementAtMs) {
+            winner = std::move(card);
+        }
+        // Keep the union of both cards' keys pointing at the winner.
+        for (const QString &key : winnerKeys) {
+            keyToIndex.insert(key, existing);
+        }
+        for (const QString &key : winner.portableKeys) {
+            keyToIndex.insert(key, existing);
         }
     }
 
-    QList<Card> merged = best.values();
     std::sort(merged.begin(), merged.end(), [](const Card &a, const Card &b) {
-        return a.lastEngagementAtMs > b.lastEngagementAtMs;
+        if (a.lastEngagementAtMs != b.lastEngagementAtMs) {
+            return a.lastEngagementAtMs > b.lastEngagementAtMs;
+        }
+        // Deterministic tie-break
+        if (a.provider != b.provider) {
+            return a.provider < b.provider;
+        }
+        return a.id < b.id;
     });
 
     beginResetModel();
@@ -220,15 +280,17 @@ void WatchNextFeedModel::loadFeedFile(const QString &path, const QString &provid
     const QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &parseError);
     if (parseError.error != QJsonParseError::NoError || !doc.isObject()) {
         qWarning() << "WatchNextFeedModel: malformed feed" << path << ":" << parseError.errorString();
-        return;
+        return; // §4 rule 4: skip the file entirely, others survive.
     }
 
     const QJsonObject root = doc.object();
-    // Only consume documents that identify themselves as watch-next feeds;
+    // §2: only consume documents that identify themselves as watch-next feeds;
     // foreign files that happen to end in .json are ignored silently.
     if (root.value("spec"_L1).toString() != u"watch-next"_s) {
         return;
     }
+    // §2: lenient parse of unknown major versions is the forward-compatibility
+    // mechanism, so the version value is deliberately not checked here.
 
     const QJsonValue cardsValue = root.value("cards"_L1);
     if (!cardsValue.isArray()) {
@@ -242,7 +304,7 @@ void WatchNextFeedModel::loadFeedFile(const QString &path, const QString &provid
         }
         const QJsonObject obj = v.toObject();
         if (!hasRequiredFields(obj)) {
-            continue; // Missing required fields: skip the card, not the feed.
+            continue; // §4 rule 5: skip the card, keep the feed's other cards.
         }
 
         Card card;
@@ -256,11 +318,13 @@ void WatchNextFeedModel::loadFeedFile(const QString &path, const QString &provid
         card.positionMs = static_cast<qint64>(obj.value("positionMs"_L1).toDouble(-1));
         card.durationMs = static_cast<qint64>(obj.value("durationMs"_L1).toDouble(-1));
         card.lastEngagementAtMs = static_cast<qint64>(obj.value("lastEngagementAtMs"_L1).toDouble(0));
+        card.expiresAtMs = static_cast<qint64>(obj.value("expiresAtMs"_L1).toDouble(0));
 
         if (obj.value("artwork"_L1).isObject()) {
             const QJsonObject artwork = obj.value("artwork"_L1).toObject();
             card.poster = artwork.value("poster"_L1).toString();
             card.thumb = artwork.value("thumb"_L1).toString();
+            card.background = artwork.value("background"_L1).toString();
         }
 
         if (obj.value("ids"_L1).isObject()) {
@@ -272,68 +336,63 @@ void WatchNextFeedModel::loadFeedFile(const QString &path, const QString &provid
         if (obj.value("episode"_L1).isObject()) {
             card.episode = obj.value("episode"_L1).toObject();
         }
-
-        // Build a human subtitle. Spec sub-objects are intentionally loose
-        // here (the exact field spellings are the producer's stage-4
-        // concern); accept the common spellings and degrade gracefully.
-        QString subtitle;
-        if (card.type == u"episode"_s) {
-            const int season = card.episode.value("season"_L1).toInt();
-            const int number = card.episode.value("number"_L1).toInt();
-            const QString epTitle = card.episode.value("title"_L1).toString();
-            const QString seriesTitle = card.series.value("title"_L1).toString();
-            if (season > 0 && number > 0) {
-                subtitle = u"S%1 E%2"_s.arg(season).arg(number);
-            }
-            if (!epTitle.isEmpty()) {
-                subtitle += subtitle.isEmpty() ? epTitle : u" \u00b7 " + epTitle;
-            }
-            const QString separator = u" \u00b7 "_s;
-            if (!seriesTitle.isEmpty()) {
-                card.subtitle = subtitle.isEmpty() ? seriesTitle : seriesTitle + separator + subtitle;
-            } else if (!subtitle.isEmpty()) {
-                card.subtitle = subtitle;
-            }
+        // §3: provider is a display-only origin hint ({ name, url, id }).
+        if (obj.value("provider"_L1).isObject()) {
+            card.providerName = obj.value("provider"_L1).toObject().value("name"_L1).toString();
         }
-        card.dedupKey = computeDedupKey(provider, card.id, obj.value("ids"_L1).toObject(), card.type, card.episode);
+
+        // Title/subtitle semantics (§3): for episodes, `title` is the episode
+        // title and `series.title` carries the show name, so the show name is
+        // the card's main label and the episode info is the subtitle. Without
+        // a series object, the episode title stands alone (§4 rule 3).
+        if (card.type == u"episode"_s) {
+            const QString seriesTitle = card.series.value("title"_L1).toString();
+            if (!seriesTitle.isEmpty()) {
+                const int season = card.episode.value("season"_L1).toInt();
+                const int number = card.episode.value("number"_L1).toInt();
+                const QString epTitle = card.episode.value("title"_L1).toString();
+                QString episodeInfo;
+                if (season > 0 && number > 0) {
+                    episodeInfo = u"S%1 E%2"_s.arg(season).arg(number);
+                }
+                if (!epTitle.isEmpty() && epTitle != seriesTitle) {
+                    episodeInfo += episodeInfo.isEmpty() ? epTitle : u" \u00b7 "_s + epTitle;
+                }
+                // An episode card with series linkage but no episode details
+                // keeps its own title visible (it is the episode title, §3).
+                if (episodeInfo.isEmpty() && card.title != seriesTitle) {
+                    episodeInfo = card.title;
+                }
+                card.title = seriesTitle;
+                card.subtitle = episodeInfo;
+            }
+        } else if (!card.providerName.isEmpty()) {
+            card.subtitle = card.providerName;
+        }
+
+        card.portableKeys = computePortableKeys(provider, card.id, obj.value("ids"_L1).toObject());
 
         out.append(std::move(card));
     }
 }
 
-QString WatchNextFeedModel::portableId(const QJsonObject &ids, const QStringList &namespaces)
+QStringList WatchNextFeedModel::computePortableKeys(const QString &provider, const QString &cardId, const QJsonObject &ids)
 {
-    for (const QString &ns : namespaces) {
-        const QString value = ids.value(ns).toString();
+    // §3: portable external ids use the provider-prefixed form; every
+    // namespace participates in dedup ("any matching key", §5).
+    QStringList keys;
+    for (auto it = ids.begin(); it != ids.end(); ++it) {
+        const QString value = it.value().toString();
         if (!value.isEmpty()) {
-            return ns + u':' + value;
-        }
-    }
-    return {};
-}
-
-QString WatchNextFeedModel::computeDedupKey(const QString &provider, const QString &cardId, const QJsonObject &ids, const QString &type, const QJsonObject &episode)
-{
-    // Portable external ids use the provider://id form (Plex's vocabulary).
-    // Prefer the stable public namespaces; the first hit wins.
-    QString key = portableId(ids, {u"imdb"_s, u"tmdb"_s, u"tvdb"_s});
-
-    // Episodes of the same series share the series' portable id, so the
-    // episode position must be part of the key or every episode would dedup
-    // into one card. Mirrors the spec's example id shape: tt…:S02E05.
-    if (!key.isEmpty() && type == u"episode"_s) {
-        const int season = episode.value("season"_L1).toInt();
-        const int number = episode.value("number"_L1).toInt();
-        if (season > 0 && number > 0) {
-            key += u":S%1E%2"_s.arg(season).arg(number);
+            keys.append(it.key() + u':' + value);
         }
     }
 
-    if (key.isEmpty()) {
+    if (keys.isEmpty()) {
         // No portable id anywhere: fall back to per-feed identity. The card's
         // own id is the stable per-producer identity, so different producers
-        // never merge together (per the spec, dedup needs a shared portable id).
-        key = u"provider:"_s + provider + u':' + cardId;
+        // never merge together (dedup needs a shared portable id).
+        keys.append(u"provider:"_s + provider + u':' + cardId);
     }
-    return key;
+    return keys;
 }

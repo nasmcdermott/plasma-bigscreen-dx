@@ -24,7 +24,7 @@ IconDelegate {
     // Prefer the portrait poster (2:3); fall back to the landscape thumb.
     artwork: modelData ? ((modelData.poster ?? "") || (modelData.thumb ?? "")) : ""
     text: modelData ? (modelData.title ?? "") : ""
-    subtitle: modelData ? ((modelData.subtitle ?? "") || (modelData.provider ?? "")) : ""
+    subtitle: modelData ? ((modelData.subtitle ?? "") || (modelData.providerName ?? "") || (modelData.provider ?? "")) : ""
     useIconColors: false
 
     // Kind badge (continue | next | new | watchlist); unknown kinds show raw

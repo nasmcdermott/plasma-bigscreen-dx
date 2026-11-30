@@ -16,17 +16,19 @@
  * WatchNextFeedModel - the Bigscreen-side consumer of the "Watch-Next Feed"
  * spec (see the producer's docs/universal-recommendations-design.md).
  *
- * It implements the drop-directory transport: producers write one JSON feed
- * document per provider into ~/.local/state/watch-next/<provider>.json, this
- * model watches the directory (QFileSystemWatcher), parses each document
+ * It implements the drop-directory transport (spec §1.1): producers write one
+ * JSON feed document per provider into ~/.local/state/watch-next/<slug>.json,
+ * this model watches the directory (QFileSystemWatcher), parses each document
  * leniently and merges them into a single Android-TV-home-style row of cards,
  * ordered by recency of engagement.
  *
- * Per the spec's consumer contract:
- *  - unknown fields and unknown `kind` values are non-fatal;
+ * Per the spec's consumer contract (§1.1, §4, §5):
+ *  - unknown fields and unknown `kind`/`type` values are non-fatal;
  *  - a malformed document or card is skipped, never crashing the row;
- *  - cross-feed dedup is the consumer's job: two cards sharing a portable id
- *    (ids.imdb/tmdb/tvdb, episode-discriminated) are the same title, the card
+ *  - dotfiles and files ending in `.tmp*` are invisible (atomic writes);
+ *  - cards past their `expiresAtMs` are pruned;
+ *  - cross-feed dedup is the consumer's job: two cards sharing any portable
+ *    id key (ids.imdb/tmdb/tvdb/…, series-level) are the same title, the card
  *    with the most recent `lastEngagementAtMs` wins;
  *  - selection replays the card's `deepLink` URI (the platform's scheme
  *    handlers do the resolving).
@@ -62,12 +64,14 @@ public:
         SubtitleRole,
         PosterRole,
         ThumbRole,
+        BackgroundRole,
         PositionMsRole,
         DurationMsRole,
         ProgressRole,
         LastEngagementAtMsRole,
         DeepLinkRole,
         ProviderRole,
+        ProviderNameRole,
         IdsRole,
         SeriesRole,
         EpisodeRole
@@ -78,7 +82,7 @@ Q_SIGNALS:
 
 private:
     struct Card {
-        QString provider; // name of the feed file that produced this card
+        QString provider; // feed slug (the file that produced this card)
         QJsonObject json; // full card object, so unknown fields survive
         // Commonly used fields pre-extracted for cheap role access:
         QString id;
@@ -88,22 +92,25 @@ private:
         QString subtitle;
         QString poster;
         QString thumb;
+        QString background;
         QString deepLink;
+        QString providerName;
         qint64 positionMs = -1;
         qint64 durationMs = -1;
         qint64 lastEngagementAtMs = 0;
+        qint64 expiresAtMs = 0;
         QVariantMap ids;
         QJsonObject series;
         QJsonObject episode;
-        // Cross-feed dedup key (see class comment)
-        QString dedupKey;
+        // Cross-feed dedup keys: one "namespace:value" portable id per entry,
+        // or a single per-feed fallback (see class comment).
+        QStringList portableKeys;
     };
 
     QString feedDirectoryPath() const;
     void scheduleRefresh();
     void loadFeedFile(const QString &path, const QString &provider, QList<Card> &out) const;
-    static QString computeDedupKey(const QString &provider, const QString &cardId, const QJsonObject &ids, const QString &type, const QJsonObject &episode);
-    static QString portableId(const QJsonObject &ids, const QStringList &namespaces);
+    static QStringList computePortableKeys(const QString &provider, const QString &cardId, const QJsonObject &ids);
 
     QFileSystemWatcher *m_watcher = nullptr;
     QTimer m_debounce;
