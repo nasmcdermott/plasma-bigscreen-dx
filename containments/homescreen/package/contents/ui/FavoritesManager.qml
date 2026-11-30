@@ -139,7 +139,7 @@ Window {
                         spacing: Kirigami.Units.largeSpacing
                         keyNavigationEnabled: true
 
-                        KeyNavigation.right: [favsContainerAddSection, showRecentToggle, hiddenAppsList][root.currentPageIndex]
+                        KeyNavigation.right: [favsContainerAddSection, showWatchNextToggle, hiddenAppsList][root.currentPageIndex]
 
                         model: [i18n("Favorites"), i18n("Launcher Sections"), i18n("Hidden Apps")]
 
@@ -329,6 +329,22 @@ Window {
                         }
 
                         Bigscreen.SwitchDelegate {
+                            id: showWatchNextToggle
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+
+                            text: i18n("Show Watch Next")
+                            description: i18n("Media recommendations from installed apps appear in a row on the home screen")
+                            checked: Plasmoid.configuration.showWatchNext
+
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.down: showRecentToggle
+
+                            onToggled: BigLauncherDbusAdapterInterface.setShowWatchNext(checked)
+                        }
+
+                        Bigscreen.SwitchDelegate {
                             id: showRecentToggle
                             Layout.fillWidth: true
                             Layout.leftMargin: Kirigami.Units.gridUnit
@@ -339,6 +355,7 @@ Window {
                             checked: Plasmoid.configuration.showRecent
 
                             KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: showWatchNextToggle
                             KeyNavigation.down: showApplicationsToggle
 
                             onToggled: BigLauncherDbusAdapterInterface.setShowRecent(checked)

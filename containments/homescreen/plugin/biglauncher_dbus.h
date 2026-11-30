@@ -37,6 +37,9 @@ public Q_SLOTS: // METHODS
     Q_SCRIPTABLE void useWallpaperBlur(const bool &wallpaperBlur);
     Q_SCRIPTABLE bool wallpaperBlurActive();
 
+    Q_SCRIPTABLE void setShowWatchNext(const bool &showWatchNext);
+    Q_SCRIPTABLE bool showWatchNextActive();
+
     Q_SCRIPTABLE void setShowRecent(const bool &showRecent);
     Q_SCRIPTABLE bool showRecentActive();
 
@@ -68,6 +71,7 @@ public Q_SLOTS: // METHODS
 Q_SIGNALS: // SIGNALS
     Q_SCRIPTABLE void useColoredTilesChanged(const bool &msgUseColoredTiles);
     Q_SCRIPTABLE void useWallpaperBlurChanged(const bool &msgUseWallpaperBlur);
+    Q_SCRIPTABLE void showWatchNextChanged(const bool &msgShowWatchNext);
     Q_SCRIPTABLE void showRecentChanged(const bool &msgShowRecent);
     Q_SCRIPTABLE void showApplicationsChanged(const bool &msgShowApplications);
     Q_SCRIPTABLE void showGamesChanged(const bool &msgShowGames);

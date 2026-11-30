@@ -75,6 +75,18 @@ bool BigLauncherDbusAdapterInterface::wallpaperBlurActive()
     return m_config.readEntry("wallpaperBlur", false);
 }
 
+void BigLauncherDbusAdapterInterface::setShowWatchNext(const bool &showWatchNext)
+{
+    m_config.writeEntry("showWatchNext", showWatchNext);
+    m_config.sync();
+    Q_EMIT showWatchNextChanged(showWatchNext);
+}
+
+bool BigLauncherDbusAdapterInterface::showWatchNextActive()
+{
+    return m_config.readEntry("showWatchNext", true);
+}
+
 void BigLauncherDbusAdapterInterface::setShowRecent(const bool &showRecent)
 {
     m_config.writeEntry("showRecent", showRecent);

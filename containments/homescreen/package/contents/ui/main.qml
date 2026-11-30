@@ -60,6 +60,9 @@ ContainmentItem {
         function onUseWallpaperBlurChanged(wallpaperBlur) {
             Plasmoid.configuration.wallpaperBlur = wallpaperBlur;
         }
+        function onShowWatchNextChanged(showWatchNext) {
+            Plasmoid.configuration.showWatchNext = showWatchNext;
+        }
         function onShowRecentChanged(showRecent) {
             Plasmoid.configuration.showRecent = showRecent;
         }
