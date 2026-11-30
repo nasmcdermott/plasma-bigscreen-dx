@@ -365,6 +365,24 @@ void WatchNextFeedModel::parseFeedDocument(const QJsonObject &root, const QStrin
             card.providerName = m_feedDisplayNames.value(provider);
         }
 
+        // Descriptive metadata, read §4-leniently (unknown/absent fields are
+        // non-fatal and never reject the card):
+        //   "genres": array of strings (proposed spec addition)
+        //   "releaseYear": integer; "year" accepted as a lenient alias
+        if (obj.value("genres"_L1).isArray()) {
+            const QJsonArray genreList = obj.value("genres"_L1).toArray();
+            for (const QJsonValue &g : genreList) {
+                if (g.isString()) {
+                    card.genres.append(g.toString());
+                }
+            }
+        }
+        if (obj.value("releaseYear"_L1).isDouble()) {
+            card.releaseYear = obj.value("releaseYear"_L1).toInt();
+        } else if (obj.value("year"_L1).isDouble()) {
+            card.releaseYear = obj.value("year"_L1).toInt();
+        }
+
         // Title/subtitle semantics (§3): for episodes, `title` is the episode
         // title and `series.title` carries the show name, so the show name is
         // the card's main label and the episode info is the subtitle. Without
@@ -390,8 +408,22 @@ void WatchNextFeedModel::parseFeedDocument(const QJsonObject &root, const QStrin
                 card.title = seriesTitle;
                 card.subtitle = episodeInfo;
             }
-        } else if (!card.providerName.isEmpty()) {
-            card.subtitle = card.providerName;
+        } else {
+            // Non-episode cards carry no episode info; a descriptive line
+            // (genres · release year) is the most useful subtitle, with the
+            // provider name as fallback (matches how streaming rows label
+            // movie tiles).
+            QStringList meta;
+            for (int i = 0; i < 2 && i < card.genres.size(); ++i) {
+                meta.append(card.genres.at(i));
+            }
+            if (card.releaseYear > 0) {
+                meta.append(QString::number(card.releaseYear));
+            }
+            card.subtitle = meta.join(u" \u00b7 "_s);
+            if (card.subtitle.isEmpty()) {
+                card.subtitle = card.providerName;
+            }
         }
 
         card.portableKeys = computePortableKeys(provider, card.id, obj.value("ids"_L1).toObject());

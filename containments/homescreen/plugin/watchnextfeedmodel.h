@@ -125,6 +125,10 @@ private:
         QString background;
         QString deepLink;
         QString providerName;
+        // Optional descriptive metadata (proposed spec addition; §4-lenient —
+        // cards without them keep the provider-name/slug fallback):
+        QStringList genres;
+        int releaseYear = 0;
         qint64 positionMs = -1;
         qint64 durationMs = -1;
         qint64 lastEngagementAtMs = 0;
