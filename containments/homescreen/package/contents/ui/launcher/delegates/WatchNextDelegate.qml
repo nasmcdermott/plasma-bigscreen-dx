@@ -21,8 +21,11 @@ IconDelegate {
 
     property var modelData: typeof model !== "undefined" ? model : null
 
-    // Prefer the portrait poster (2:3); fall back to the landscape thumb.
-    artwork: modelData ? ((modelData.poster ?? "") || (modelData.thumb ?? "")) : ""
+    // Fire-TV-home-style row: cards are 16:9 landscape stills, so prefer the
+    // landscape artwork slots; the portrait poster is only a last resort and
+    // gets cropped to the card (PreserveAspectCrop) when it is all a producer
+    // sent (spec §3: poster 2:3, thumb/background 16:9).
+    artwork: modelData ? ((modelData.thumb ?? "") || (modelData.background ?? "") || (modelData.poster ?? "")) : ""
     text: modelData ? (modelData.title ?? "") : ""
     subtitle: modelData ? ((modelData.subtitle ?? "") || (modelData.providerName ?? "") || (modelData.provider ?? "")) : ""
     useIconColors: false
@@ -44,10 +47,13 @@ IconDelegate {
 
     cardOverlay: Component {
         Item {
-            // Kind badge, top-left of the artwork
+            // Kind badge, top-left of the artwork. "continue" cards are not
+            // badged: the progress bar and the row's title already say it
+            // (matches the Fire TV reference row, where continuing items are
+            // unbadged and other card kinds stand out).
             Rectangle {
                 id: kindBadge
-                visible: delegate.kind.length > 0
+                visible: delegate.kind.length > 0 && delegate.kind !== "continue"
                 anchors {
                     top: parent.top
                     left: parent.left
@@ -76,7 +82,8 @@ IconDelegate {
                 }
             }
 
-            // Resume progress bar along the bottom of the artwork
+            // Resume progress bar along the bottom of the artwork: a thin
+            // full-width bar like the Fire TV / Netflix continue-watching rows
             Rectangle {
                 id: progressTrack
                 visible: delegate.progress > 0
@@ -85,13 +92,13 @@ IconDelegate {
                     right: parent.right
                     bottom: parent.bottom
                 }
-                height: Kirigami.Units.smallSpacing * 1.5
+                height: 4
                 color: Qt.rgba(0, 0, 0, 0.5)
 
                 Rectangle {
                     width: parent.width * delegate.progress
                     height: parent.height
-                    color: Kirigami.Theme.highlightColor
+                    color: "white"
                 }
             }
         }
