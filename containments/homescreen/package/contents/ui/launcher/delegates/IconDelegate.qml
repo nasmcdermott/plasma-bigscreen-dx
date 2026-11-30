@@ -34,6 +34,9 @@ QQC2.ItemDelegate {
     property bool forceCurrent: false // force "current" visual state
     readonly property bool isCurrent: (listView && modelIndex >= 0 && listView.currentIndex == modelIndex && activeFocus && !listView.moving) || forceCurrent
 
+    // Optional overlay drawn on top of the artwork (badges, progress bars, ...)
+    property Component cardOverlay: null
+
     // Raised above the row, for moving a favorite
     property bool lifted: false
 
@@ -161,7 +164,16 @@ QQC2.ItemDelegate {
 
             radius: Kirigami.Units.cornerRadius * 2
 
-            source: delegate.artwork.length > 0 ? "file://" + delegate.artwork : ""
+            // Artwork may be a local path (file:// prefix added) or an absolute URL (remote feed artwork)
+            source: {
+                if (delegate.artwork.length === 0) {
+                    return "";
+                }
+                if (delegate.artwork.includes("://")) {
+                    return delegate.artwork;
+                }
+                return "file://" + delegate.artwork;
+            }
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             sourceSize.width: width * Screen.devicePixelRatio
@@ -204,6 +216,12 @@ QQC2.ItemDelegate {
                         imagePalette.source = iconItem.source;
                     }
                 }
+            }
+
+            // Optional subclass-provided overlay, sized to the artwork
+            Loader {
+                anchors.fill: parent
+                sourceComponent: delegate.cardOverlay
             }
 
             // Long press animation

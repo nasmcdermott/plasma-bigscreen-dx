@@ -12,6 +12,7 @@ set(homescreen_SRCS
     applicationlistmodel.cpp applicationlistmodel.h
     favslistmodel.cpp favslistmodel.h
     shortcuts.cpp shortcuts.h
+    watchnextfeedmodel.cpp watchnextfeedmodel.h
 )
 
 # DBus Interface

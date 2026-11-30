@@ -1,0 +1,70 @@
+{
+  "spec": "watch-next",
+  "version": 1,
+  "updatedAtMs": 1764489500000,
+  "cards": [
+    {
+      "id": "completed-1",
+      "kind": "continue",
+      "type": "movie",
+      "title": "Completed item (position == duration)",
+      "positionMs": 5400000,
+      "durationMs": 5400000,
+      "lastEngagementAtMs": 1764489500000,
+      "deepLink": "https://service.example.com/watch/completed-1"
+    },
+    {
+      "id": "no-artwork-1",
+      "kind": "continue",
+      "type": "movie",
+      "title": "No Artwork At All",
+      "lastEngagementAtMs": 1764489400000,
+      "deepLink": "https://service.example.com/watch/no-artwork-1"
+    },
+    {
+      "id": "future-1",
+      "kind": "new",
+      "type": "series",
+      "title": "Unknown kind handling test",
+      "kind-extra-note": "unknown kinds are non-fatal; this card is kind=new",
+      "custom-extension": { "anything": true },
+      "lastEngagementAtMs": 1764489300000,
+      "deepLink": "https://service.example.com/watch/future-1"
+    },
+    {
+      "id": "bad-card-missing-deeplink",
+      "kind": "continue",
+      "type": "movie",
+      "title": "This card must be skipped (no deepLink)"
+    },
+    {
+      "id": "bad-card-missing-title",
+      "kind": "continue",
+      "type": "movie",
+      "deepLink": "https://service.example.com/watch/x"
+    },
+    "not-even-an-object",
+    {
+      "id": "watchlist-1",
+      "kind": "watchlist",
+      "type": "series",
+      "title": "Saved For Later",
+      "artwork": { "poster": "https://image.example.org/saved.jpg" },
+      "lastEngagementAtMs": 1764489200000,
+      "deepLink": "https://service.example.com/watchlist/watchlist-1"
+    },
+    {
+      "id": "dup-across-feeds",
+      "kind": "continue",
+      "type": "episode",
+      "title": "Dedup test (older engagement, same imdb+episode as sample-service)",
+      "ids": { "imdb": "tt0903747" },
+      "series": { "title": "Breaking Bad", "imdb": "tt0903747" },
+      "episode": { "season": 1, "number": 1, "title": "Pilot" },
+      "positionMs": 100000,
+      "durationMs": 3300000,
+      "lastEngagementAtMs": 1764400000000,
+      "deepLink": "https://other.example.org/watch/tt0903747/S01E01"
+    }
+  ]
+}

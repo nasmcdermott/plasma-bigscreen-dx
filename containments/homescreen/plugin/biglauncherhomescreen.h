@@ -17,12 +17,14 @@ class FavsListModel;
 class SessionManagement;
 class Shortcuts;
 class BigLauncherDbusAdapterInterface;
+class WatchNextFeedModel;
 
 class HomeScreen : public Plasma::Containment
 {
     Q_OBJECT
     Q_PROPERTY(ApplicationListSearchModel *applicationListModel READ applicationListModel CONSTANT)
     Q_PROPERTY(FavsListModel *favsListModel READ favsListModel CONSTANT)
+    Q_PROPERTY(WatchNextFeedModel *watchNextModel READ watchNextModel CONSTANT)
 
 public:
     HomeScreen(QObject *parent, const KPluginMetaData &data, const QVariantList &args);
@@ -32,6 +34,7 @@ public:
     BigLauncherDbusAdapterInterface *bigLauncherDbusAdapterInterface() const;
     FavsListModel *favsListModel() const;
     Shortcuts *shortcuts() const;
+    WatchNextFeedModel *watchNextModel() const;
 
     Q_INVOKABLE void openSettings(QString module = QString{});
     Q_INVOKABLE void openSearch();
@@ -58,4 +61,5 @@ private:
     ApplicationListSearchModel *m_applicationListModel;
     SessionManagement *m_session;
     FavsListModel *m_favsListModel;
+    WatchNextFeedModel *m_watchNextModel;
 };

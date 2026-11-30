@@ -9,6 +9,7 @@
 #include "applicationlistmodel.h"
 #include "favslistmodel.h"
 #include "shortcuts.h"
+#include "watchnextfeedmodel.h"
 
 #include <QProcess>
 #include <QQmlEngine>
@@ -49,6 +50,7 @@ HomeScreen::HomeScreen(QObject *parent, const KPluginMetaData &data, const QVari
     , m_applicationListModel(new ApplicationListSearchModel(this, new ApplicationListModel(this)))
     , m_session(new SessionManagement(this))
     , m_favsListModel(new FavsListModel(FavsManager::instance(), this))
+    , m_watchNextModel(new WatchNextFeedModel(this))
 {
     // Initialize DBus adapter with configuration
     BigLauncherDbusAdapterInterface::instance()->init(config().group(QStringLiteral("General")));
@@ -64,6 +66,7 @@ HomeScreen::HomeScreen(QObject *parent, const KPluginMetaData &data, const QVari
                                                            "ApplicationListSearchModel",
                                                            QStringLiteral("Cannot create an item of type ApplicationListSearchModel"));
     qmlRegisterUncreatableType<FavsListModel>(uri, 1, 0, "FavsListModel", QStringLiteral("Cannot create an item of type FavsListModel"));
+    qmlRegisterUncreatableType<WatchNextFeedModel>(uri, 1, 0, "WatchNextFeedModel", QStringLiteral("Cannot create an item of type WatchNextFeedModel"));
 
     setHasConfigurationInterface(true);
 }
@@ -80,6 +83,11 @@ ApplicationListSearchModel *HomeScreen::applicationListModel() const
 FavsListModel *HomeScreen::favsListModel() const
 {
     return m_favsListModel;
+}
+
+WatchNextFeedModel *HomeScreen::watchNextModel() const
+{
+    return m_watchNextModel;
 }
 
 void HomeScreen::openSettings(QString module)

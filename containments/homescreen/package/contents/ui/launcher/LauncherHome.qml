@@ -70,7 +70,7 @@ FocusScope {
     }
 
     function activateAppView() {
-        favAppsView.currentViewDownwards?.forceActiveFocus();
+        (watchNextView.visible ? watchNextView : favAppsView).currentViewDownwards?.forceActiveFocus();
     }
 
     // Rows above the focused row fade out, rows below are dimmed
@@ -140,7 +140,7 @@ FocusScope {
             right: parent.right
         }
         property Item currentSection
-        readonly property Item firstSection: favAppsView.currentViewDownwards
+        readonly property Item firstSection: (watchNextView.visible ? watchNextView : favAppsView).currentViewDownwards
 
         y: parent.y + parent.height;
         function intendedY() {
@@ -180,17 +180,47 @@ FocusScope {
             id: listsContainer
             spacing: Kirigami.Units.largeSpacing * 3
 
+            // Watch Next row: media recommendations from producer feeds
+            // (Watch-Next Feed spec, drop directory ~/.local/state/watch-next/)
+            DelegateListView {
+                id: watchNextView
+                property var currentViewUpwards: visible ? watchNextView : root.navigationUp
+                property var currentViewDownwards: visible ? watchNextView : favAppsView.currentViewDownwards
+
+                title: i18n("Watch Next")
+                titleVisible: root.amountOfVisibleRows == 1 ? false : true
+
+                opacity: root.sectionOpacity(watchNextView)
+                Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
+
+                visible: Plasmoid.configuration.showWatchNext && count > 0
+                enabled: count > 0
+                model: Plasmoid.watchNextModel
+
+                currentIndex: 0
+                focus: visible
+                onActiveFocusChanged: if (activeFocus)
+                    launcherHomeColumn.currentSection = watchNextView
+
+                delegate: Delegates.WatchNextDelegate {
+                    property real sectionOpacity: 1.0
+                }
+
+                navigationUp: root.navigationUp
+                navigationDown: favAppsView.currentViewDownwards
+            }
+
             DelegateListView {
                 id: favAppsView
                 // Recursively get the next visible view
-                property var currentViewUpwards: visible ? favAppsView : root.navigationUp
+                property var currentViewUpwards: visible ? favAppsView : watchNextView.currentViewUpwards
                 property var currentViewDownwards: visible ? favAppsView : recentView.currentViewDownwards
 
                 title: i18n("Favorites")
                 titleVisible: root.amountOfVisibleRows == 1 ? false : true
                 model: Plasmoid.favsListModel
                 currentIndex: 0
-                focus: visible
+                focus: visible && (watchNextView.currentViewUpwards === root.navigationUp)
                 onActiveFocusChanged: if (activeFocus)
                     launcherHomeColumn.currentSection = favAppsView
 
@@ -210,7 +240,7 @@ FocusScope {
                 opacity: root.sectionOpacity(favAppsView)
                 Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
 
-                navigationUp: root.navigationUp
+                navigationUp: watchNextView.currentViewUpwards
                 navigationDown: recentView.currentViewDownwards
             }
 
@@ -246,6 +276,8 @@ FocusScope {
                 visible: Plasmoid.configuration.showRecent && count > 0
                 currentIndex: 0
                 focus: visible && (favAppsView.currentViewUpwards === root.navigationUp)
+                onActiveFocusChanged: if (activeFocus)
+                    launcherHomeColumn.currentSection = recentView
                 onActiveFocusChanged: if (activeFocus)
                     launcherHomeColumn.currentSection = recentView
 
