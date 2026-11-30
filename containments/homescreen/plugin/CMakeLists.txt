@@ -40,6 +40,7 @@ target_link_libraries(org.kde.bigscreen.homescreen
     Qt::DBus
     Qt::Network
     Qt::Quick
+    KF6::DNSSD
     Plasma::Plasma
     KF6::I18n
     KF6::Notifications

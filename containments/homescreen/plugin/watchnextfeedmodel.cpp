@@ -5,6 +5,8 @@
 
 #include "watchnextfeedmodel.h"
 
+#include <KDNSSD/ServiceBrowser>
+
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
@@ -84,10 +86,26 @@ void WatchNextFeedModel::setHttpFeedUrls(const QList<QUrl> &urls)
             valid.append(url);
         }
     }
-    if (valid == m_httpFeedUrls) {
+    if (valid == m_configFeedUrls) {
         return;
     }
-    m_httpFeedUrls = valid;
+    m_configFeedUrls = valid;
+    rebuildHttpFeedUrls();
+}
+
+void WatchNextFeedModel::rebuildHttpFeedUrls()
+{
+    // Active fetch list = configured feeds ∪ mDNS-discovered feeds.
+    QList<QUrl> merged = m_configFeedUrls;
+    for (const QUrl &url : m_mdnsFeedUrls) {
+        if (!merged.contains(url)) {
+            merged.append(url);
+        }
+    }
+    if (merged == m_httpFeedUrls) {
+        return;
+    }
+    m_httpFeedUrls = merged;
     m_httpLastFetchMs.clear();
     // Drop cached documents of feeds that are no longer configured.
     for (const QString &key : m_httpCards.keys()) {
@@ -99,6 +117,80 @@ void WatchNextFeedModel::setHttpFeedUrls(const QList<QUrl> &urls)
     if (!m_httpFeedUrls.isEmpty()) {
         scheduleHttpFetches(true);
     }
+}
+
+bool WatchNextFeedModel::mdnsDiscoveryEnabled() const
+{
+    return m_mdnsBrowser != nullptr;
+}
+
+void WatchNextFeedModel::setMdnsDiscoveryEnabled(bool enabled)
+{
+    if (enabled == mdnsDiscoveryEnabled()) {
+        return;
+    }
+    if (!enabled) {
+        if (m_mdnsBrowser) {
+            m_mdnsBrowser->deleteLater();
+            m_mdnsBrowser = nullptr;
+        }
+        m_mdnsFeedUrls.clear();
+        rebuildHttpFeedUrls();
+        return;
+    }
+
+    // §1.3: service type _watchnext._tcp; autoResolve so each discovered
+    // service resolves into hostName()/port()/textData() automatically.
+    m_mdnsBrowser = new KDNSSD::ServiceBrowser(QStringLiteral("_watchnext._tcp"), true);
+    m_mdnsBrowser->setParent(this);
+    connect(m_mdnsBrowser, &KDNSSD::ServiceBrowser::serviceAdded, this, &WatchNextFeedModel::handleMdnsService);
+    connect(m_mdnsBrowser, &KDNSSD::ServiceBrowser::serviceRemoved, this, [this](KDNSSD::RemoteService::Ptr service) {
+        m_mdnsFeedUrls.remove(service->serviceName());
+        rebuildHttpFeedUrls();
+    });
+    m_mdnsBrowser->startBrowse();
+}
+
+void WatchNextFeedModel::handleMdnsService(KDNSSD::RemoteService::Ptr service)
+{
+    if (!service) {
+        return;
+    }
+
+    // The service may resolve after discovery; rebuild once it has host/port.
+    if (!service->isResolved()) {
+        connect(service.data(), &KDNSSD::RemoteService::resolved, this, [this, service](bool successful) {
+            if (successful) {
+                handleMdnsService(service);
+            }
+        });
+        service->resolveAsync();
+        return;
+    }
+
+    // §1.3: TXT path= (defaults to /v1/watch-next.json); token=1 services
+    // require out-of-band auth this consumer does not hold yet — skipped.
+    const QMap<QString, QByteArray> txt = service->textData();
+    if (txt.value(u"token"_s) == QByteArrayLiteral("1")) {
+        return;
+    }
+
+    QString path = QString::fromUtf8(txt.value(u"path"_s));
+    if (path.isEmpty()) {
+        path = QStringLiteral("/v1/watch-next.json");
+    }
+
+    QUrl url;
+    url.setScheme(u"http"_s);
+    url.setHost(service->hostName());
+    url.setPort(service->port());
+    url.setPath(path);
+    if (!url.isValid() || service->hostName().isEmpty() || service->port() <= 0) {
+        return;
+    }
+
+    m_mdnsFeedUrls.insert(service->serviceName(), url);
+    rebuildHttpFeedUrls();
 }
 
 QList<QUrl> WatchNextFeedModel::httpFeedUrls() const

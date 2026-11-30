@@ -23,6 +23,9 @@
     <entry name="watchNextHttpFeeds" type="String">
         <default></default>
     </entry>
+    <entry name="watchNextMdnsDiscovery" type="Bool">
+        <default>true</default>
+    </entry>
     <entry name="showRecent" type="Bool">
         <default>true</default>
     </entry>

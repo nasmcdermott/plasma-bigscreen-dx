@@ -8,12 +8,17 @@
 
 #include <QAbstractListModel>
 #include <QFileSystemWatcher>
+#include <KDNSSD/RemoteService>
 #include <QHash>
 #include <QJsonObject>
 #include <QList>
 #include <QNetworkAccessManager>
 #include <QTimer>
 #include <QUrl>
+
+namespace KDNSSD {
+class ServiceBrowser;
+}
 
 /**
  * WatchNextFeedModel - the Bigscreen-side consumer of the "Watch-Next Feed"
@@ -65,6 +70,14 @@ public:
      */
     void setHttpFeedUrls(const QList<QUrl> &urls);
     QList<QUrl> httpFeedUrls() const;
+
+    /**
+     * mDNS discovery (spec §1.3): browse _watchnext._tcp and feed discovered
+     * URLs into the same HTTP pipeline. Complements the configured URLs;
+     * discovery is on by default in the reference consumer.
+     */
+    void setMdnsDiscoveryEnabled(bool enabled);
+    bool mdnsDiscoveryEnabled() const;
 
     /**
      * Replays the card's deepLink through the platform's URI handlers
@@ -135,10 +148,18 @@ private:
 
     // HTTP transport (spec §1.2)
     QNetworkAccessManager *m_http = nullptr;
-    QList<QUrl> m_httpFeedUrls;
+    QList<QUrl> m_configFeedUrls;  // from config (HomeScreen)
+    QList<QUrl> m_httpFeedUrls;    // config ∪ mDNS, the active fetch list
     QHash<QString, qint64> m_httpLastFetchMs; // per feed URL
     QTimer m_httpPollTimer;
     int m_httpFetchesInFlight = 0;
+
+    // mDNS discovery (spec §1.3)
+    KDNSSD::ServiceBrowser *m_mdnsBrowser = nullptr;
+    QHash<QString, QUrl> m_mdnsFeedUrls; // "serviceName" → feed URL
+
+    void rebuildHttpFeedUrls();
+    void handleMdnsService(KDNSSD::RemoteService::Ptr service);
 
     void scheduleHttpFetches(bool force = false);
     void fetchHttpFeed(const QUrl &feedUrl);

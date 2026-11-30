@@ -51,6 +51,7 @@ find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
     Svg
     DBusAddons
     IconThemes
+    DNSSD
 )
 
 find_package(KF6Screen CONFIG REQUIRED)

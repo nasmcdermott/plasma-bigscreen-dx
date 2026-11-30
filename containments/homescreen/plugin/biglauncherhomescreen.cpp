@@ -72,6 +72,8 @@ HomeScreen::HomeScreen(QObject *parent, const KPluginMetaData &data, const QVari
         }
     }
     m_watchNextModel->setHttpFeedUrls(httpFeedUrls);
+    // mDNS discovery of cross-machine producers (spec §1.3) is on by default.
+    m_watchNextModel->setMdnsDiscoveryEnabled(generalConfig.readEntry("watchNextMdnsDiscovery", true));
 
     const char *uri = "org.kde.private.biglauncher";
     qmlRegisterSingletonType<Shortcuts>(uri, 1, 0, "Shortcuts", shortcutsSingletonProvider);
