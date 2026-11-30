@@ -1,20 +1,32 @@
 {
   "spec": "watch-next",
   "version": 1,
-  "updatedAtMs": 1764489800000,
+  "updatedAtMs": 4102358400000,
   "cards": [
     {
       "id": "bigscreen:tt0903747",
       "kind": "continue",
       "type": "episode",
       "title": "Baelor",
-      "ids": { "imdb": "tt0903747", "tmdb": "1399" },
-      "series": { "id": "tt0903747", "title": "Game of Thrones" },
-      "episode": { "season": 1, "number": 9, "title": "Baelor" },
-      "artwork": { "poster": "/tmp/bigscreen-test-artwork/poster-got.jpg" },
+      "ids": {
+        "imdb": "tt0903747",
+        "tmdb": "1399"
+      },
+      "series": {
+        "id": "tt0903747",
+        "title": "Game of Thrones"
+      },
+      "episode": {
+        "season": 1,
+        "number": 9,
+        "title": "Baelor"
+      },
+      "artwork": {
+        "poster": "/tmp/bigscreen-test-artwork/poster-got.jpg"
+      },
       "positionMs": 2400000,
       "durationMs": 3300000,
-      "lastEngagementAtMs": 1764489900000,
+      "lastEngagementAtMs": 4102358400000,
       "deepLink": "nuvio://play?type=series&id=tt0903747"
     }
   ]
