@@ -54,6 +54,9 @@ Item {
         // Resolution is triggered from onHeroDataChanged (not here) to keep
         // side effects out of this binding.
         if (heroData.type === "app") {
+            const o = activeOverride;
+            if (o && o.sgdb === false) return o.hero || "";      // disabled
+            if (o && o.hero) return o.hero;                      // custom
             return appHeroCache[heroData.title]?.h ?? ""; // "" = known miss
         }
         return "";
@@ -67,6 +70,9 @@ Item {
             return heroData.logo || "";
         }
         if (heroData.type === "app") {
+            const o = activeOverride;
+            if (o && o.sgdb === false) return o.logo || "";
+            if (o && o.logo) return o.logo;
             return appHeroCache[heroData.title]?.l ?? "";
         }
         return "";
@@ -74,6 +80,48 @@ Item {
 
     // Bumped on every cache mutation so hero bindings re-evaluate
     property int cacheVersion: 0
+
+    // Per-app image overrides, keyed by storageId:
+    // { "<storageId>": { sgdb: bool, hero: url, logo: url } }
+    signal overridesChanged()
+
+    function overridesMap() {
+        try {
+            return JSON.parse(Plasmoid.configuration.sgdbOverrides || "{}");
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function appOverride(storageId) {
+        if (!storageId) return null;
+        return overridesMap()[storageId] ?? null;
+    }
+
+    function setAppOverride(storageId, title, patch) {
+        const map = overridesMap();
+        const current = map[storageId] || {};
+        for (const key in patch) {
+            current[key] = patch[key];
+        }
+        map[storageId] = current;
+        Plasmoid.configuration.sgdbOverrides = JSON.stringify(map);
+        // Drop the title's cached SGDB entry so the change takes effect now
+        if (title && appHeroCache[title] !== undefined) {
+            delete appHeroCache[title];
+        }
+        saveHeroMap();
+        cacheVersion++;
+        overridesChanged();
+    }
+
+    // The focused app's override (recomputed with the cache version so
+    // edits made from the quick settings re-evaluate the hero bindings)
+    readonly property var activeOverride: {
+        cacheVersion;
+        if (!heroData || heroData.type !== "app" || !heroData.storageId) return null;
+        return appOverride(heroData.storageId);
+    }
 
     onHeroDataChanged: {
         if (!heroData || heroData.type !== "app" || heroData.title === ""
@@ -84,6 +132,10 @@ Item {
         // learn the app's description — a bare-title hit can pick a wrong
         // game entry and then block the better phrase search.
         if (!prefetchDone && pendingSubtitles[heroData.title] === undefined) {
+            return;
+        }
+        // SGDB disabled for this app: keep its hero empty
+        if (activeOverride && activeOverride.sgdb === false) {
             return;
         }
         resolveAppHero(heroData.title, heroData.subtitle || "");
@@ -132,9 +184,11 @@ Item {
             source: root.heroLogo
             fillMode: Image.PreserveAspectFit
             asynchronous: true
+            // Cap the decoded height so implicit width is proportional —
+            // a max-height on a full-width item made aspect-fit center each
+            // logo at a different spot depending on its aspect ratio.
+            sourceSize.height: Kirigami.Units.gridUnit * 5
             Layout.alignment: Qt.AlignLeft
-            Layout.maximumWidth: parent.width
-            Layout.maximumHeight: Kirigami.Units.gridUnit * 5
             Layout.bottomMargin: visible ? Kirigami.Units.smallSpacing : 0
         }
 

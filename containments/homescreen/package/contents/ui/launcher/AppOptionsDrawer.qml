@@ -27,6 +27,15 @@ Bigscreen.SidebarOverlay {
     readonly property bool favorite: favoriteIds.includes(storageId)
     property var favoriteIds: []
 
+    // HomeHero API for per-app SGDB overrides (set by LauncherMenu)
+    property var heroApi: null
+    property int overrideEpoch: 0
+
+    readonly property var currentOverride: {
+        overrideEpoch; // recompute when overrides change
+        return heroApi ? heroApi.appOverride(storageId) : null;
+    }
+
     // Input is ignored until the select button that opened the drawer is let go so that holding it doesn't also choose the first action
     property bool armed: false
 
@@ -91,6 +100,19 @@ Bigscreen.SidebarOverlay {
             Plasmoid.applicationListModel.setApplicationBlocklisted(root.storageId, true);
             Plasmoid.showOSD(i18n("%1 hidden. Show it again from Edit Home Screen.", root.name), "view-hidden-symbolic");
             break;
+        case "toggleSgdb":
+            if (root.heroApi) {
+                const disabled = root.currentOverride && root.currentOverride.sgdb === false;
+                root.heroApi.setAppOverride(root.storageId, root.name, { sgdb: disabled });
+                Plasmoid.showOSD(disabled
+                    ? i18n("SteamGridDB images enabled for %1", root.name)
+                    : i18n("SteamGridDB images disabled for %1", root.name),
+                    disabled ? "view-visible" : "view-hidden");
+            }
+            break;
+        case "customizeImages":
+            imagesDialog.openFor(root.storageId, root.name);
+            break;
         }
     }
 
@@ -114,7 +136,18 @@ Bigscreen.SidebarOverlay {
             ? { action: "removeFavorite", text: i18n("Remove from Favorites"), description: "", icon: "non-starred-symbolic" }
             : { action: "addFavorite", text: i18n("Add to Favorites"), icon: "starred-symbolic" });
         list.push({ action: "hide", text: i18n("Hide from Homescreen"), icon: "view-hidden-symbolic" });
+        const sgdbDisabled = root.currentOverride && root.currentOverride.sgdb === false;
+        list.push(sgdbDisabled
+            ? { action: "toggleSgdb", text: i18n("Enable SGDB Images"), icon: "view-visible" }
+            : { action: "toggleSgdb", text: i18n("Disable SGDB Images"), icon: "image-missing" });
+        list.push({ action: "customizeImages", text: i18n("Customize Images..."), icon: "edit-image" });
         return list;
+    }
+
+    AppImagesDialog {
+        id: imagesDialog
+        parent: root.windowOverlay
+        heroApi: root.heroApi
     }
 
     Timer {

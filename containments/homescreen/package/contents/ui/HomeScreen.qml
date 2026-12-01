@@ -107,6 +107,7 @@ Item {
     // Applications grid
     LauncherMenu {
         id: launcher
+        heroApi: homeHero
         anchors {
             fill: parent
             topMargin: header.shrunkHeight

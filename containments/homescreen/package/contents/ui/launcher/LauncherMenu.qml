@@ -41,6 +41,9 @@ FocusScope {
     }
     property int currentView: LauncherMenu.CurrentView.Home;
 
+    // HomeHero override API, set by HomeScreen
+    property var heroApi: null
+
     function showOptions(app, mover) {
         optionsDrawer.mover = mover;
         optionsDrawer.openFor(app, root.Window.activeFocusItem);
@@ -51,6 +54,7 @@ FocusScope {
     AppOptionsDrawer {
         id: optionsDrawer
         parent: root.windowOverlay
+        heroApi: root.heroApi
 
         // Favorite card to move with the "Move" action
         property Item mover

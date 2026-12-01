@@ -65,7 +65,9 @@ FocusScope {
             type: "app",
             title: tile.text ?? "",
             subtitle: tile.subtitle ?? "",
-            icon: tile.iconImage ?? ""
+            icon: tile.iconImage ?? "",
+            storageId: item.applicationStorageId
+                ?? item.modelData?.ApplicationStorageIdRole ?? ""
         };
     }
 

@@ -50,6 +50,9 @@
     <entry name="sgdbHeroMap" type="String">
         <default>{}</default>
     </entry>
+    <entry name="sgdbOverrides" type="String">
+        <default>{}</default>
+    </entry>
     <entry name="showRecent" type="Bool">
         <default>true</default>
     </entry>
