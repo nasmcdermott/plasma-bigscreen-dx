@@ -51,13 +51,26 @@ Item {
         }
         // App: SGDB hero; without a key (or a miss) the wallpaper shows
         // through — a stretched app icon over a full screen looks bad.
+        // Resolution is triggered from onHeroDataChanged (not here) to keep
+        // side effects out of this binding.
         if (heroData.type === "app") {
-            const cached = appHeroCache[heroData.title];
-            if (cached !== undefined) return cached; // "" = known miss
-            if (sgdbApiKey !== "") resolveAppHero(heroData.title);
-            return "";
+            return appHeroCache[heroData.title] ?? ""; // "" = known miss
         }
         return "";
+    }
+
+    onHeroDataChanged: {
+        if (!heroData || heroData.type !== "app" || heroData.title === ""
+                || sgdbApiKey === "" || appHeroCache[heroData.title] !== undefined) {
+            return;
+        }
+        // Don't resolve from focus before the prefetch has had a chance to
+        // learn the app's description — a bare-title hit can pick a wrong
+        // game entry and then block the better phrase search.
+        if (!prefetchDone && pendingSubtitles[heroData.title] === undefined) {
+            return;
+        }
+        resolveAppHero(heroData.title, heroData.subtitle || "");
     }
 
     Image {
@@ -124,12 +137,12 @@ Item {
     function loadHeroMap() {
         try {
             const saved = JSON.parse(Plasmoid.configuration.sgdbHeroMap || "{}");
-            // Version bump: drop cached misses from older matching logic so
-            // they retry with the multi-candidate search.
-            const stale = saved["_v"] !== 1;
+            // Version bump: drop cached results from older matching logic so
+            // they retry with the phrase-first ranked search.
+            const stale = saved["_v"] !== 7;
             for (const title in saved) {
                 if (title === "_v") continue;
-                if (stale && saved[title] === "") continue;
+                if (stale) continue;
                 appHeroCache[title] = saved[title];
             }
             if (stale) saveHeroMap();
@@ -138,55 +151,102 @@ Item {
     }
 
     function saveHeroMap() {
-        appHeroCache["_v"] = 1;
+        appHeroCache["_v"] = 7;
         Plasmoid.configuration.sgdbHeroMap = JSON.stringify(appHeroCache);
     }
 
-    // Clean an app title into a plausible game/storefront search term:
-    // drop parenthesised/bracketed qualifiers and common non-game suffixes.
-    function heroSearchTerm(title) {
-        return title
+    // Clean a term into a plausible game/storefront search phrase: drop
+    // parenthesised/bracketed qualifiers and common non-game suffixes.
+    function heroSearchTerm(term) {
+        return term
             .replace(/[\(\[].*?[\)\]]/g, " ")
             .replace(/\b(Browser|Player|Manager|Client|Launcher|Edition|App)\b/g, " ")
             .replace(/\s+/g, " ").trim();
     }
 
-    function resolveAppHero(title) {
+    // SGDB entry names carry type suffixes like "Dolphin (Program)"; strip
+    // them so "Dolphin" matches the file-manager program entry exactly.
+    function normalizedEntryName(name) {
+        return name.replace(/[\(\[].*?[\)\]]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+    }
+
+    function resolveAppHero(title, subtitle) {
         if (sgdbApiKey === "" || title === "" || resolvingFor === title
                 || appHeroCache[title] !== undefined) {
             return;
         }
+        pendingSubtitles[title] = subtitle || pendingSubtitles[title] || "";
         resolvingFor = title;
+        // Phrase-first: the app's own description disambiguates ("Dolphin"
+        // + "File Manager" lands on the file manager's program entry); the
+        // plain title search is the fallback phase.
+        const phases = [];
+        if (pendingSubtitles[title] !== "") {
+            phases.push(heroSearchTerm(title + " " + pendingSubtitles[title]));
+        }
+        phases.push(heroSearchTerm(title));
+        searchHeroesFor(title, phases, 0);
+    }
+
+    // Walks the ranked candidates of phases[phaseIndex]; on exhaustion
+    // moves to the next phrase phase.
+    function searchHeroesFor(title, phases, phaseIndex) {
+        const term = phases[phaseIndex];
         const url = "https://www.steamgriddb.com/api/v2/search/autocomplete/" +
-            encodeURIComponent(heroSearchTerm(title));
+            encodeURIComponent(term);
         const xhr = new XMLHttpRequest();
         xhr.open("GET", url);
         xhr.setRequestHeader("Authorization", "Bearer " + sgdbApiKey);
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE) return;
+            let ranked = [];
             try {
                 const resp = JSON.parse(xhr.responseText);
                 if (resp.success && resp.data && resp.data.length > 0) {
-                    // The first autocomplete hit often has no hero art (e.g.
-                    // "Dolphin" the file manager term vs entries that do);
-                    // walk the first few candidates until one has heroes.
-                    const ids = resp.data.slice(0, 4).map(c => c.id);
-                    fetchHeroForGame(title, ids, 0);
-                    return; // fetchHeroForGame stores the cache entry
+                    // Rank by name similarity, with the app's own description
+                    // outweighing parenthetical qualifiers: for "Dolphin" the
+                    // file-manager entry (name mentions "file") must beat the
+                    // emulator entry ("(Emulator)" strips to an exact match).
+                    const target = normalizedEntryName(title);
+                    const subtitleWords = (pendingSubtitles[title] || "")
+                        .toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 4);
+                    const candidates = resp.data.slice(0, 10).map(c => {
+                        const raw = c.name.toLowerCase();
+                        const base = raw.indexOf(target) === -1 ? 9
+                            : raw === target ? 0
+                            : normalizedEntryName(c.name) === target ? 2
+                            : normalizedEntryName(c.name).indexOf(target) === 0 ? 3 : 4;
+                        const relevant = subtitleWords.some(w => raw.includes(w.slice(0, 4)));
+                        return { id: c.id, rank: base * 2 - (relevant ? 3 : 0) };
+                    });
+                    candidates.sort((a, b) => a.rank - b.rank);
+                    ranked = candidates.map(c => c.id);
                 }
-            } catch (e) { /* fall through to miss */ }
-            resolvingFor = "";
-            appHeroCache[title] = ""; // known miss: don't refetch every focus
-            saveHeroMap();
+            } catch (e) { /* fall through */ }
+            if (ranked.length > 0) {
+                fetchHeroForGame(title, ranked, 0, phases, phaseIndex);
+            } else {
+                nextHeroPhase(title, phases, phaseIndex);
+            }
         };
         xhr.send();
     }
 
-    function fetchHeroForGame(title, candidateIds, candidateIndex) {
-        if (candidateIndex >= candidateIds.length) {
-            appHeroCache[title] = "";
-            saveHeroMap();
+    function nextHeroPhase(title, phases, phaseIndex) {
+        if (phaseIndex + 1 < phases.length) {
+            searchHeroesFor(title, phases, phaseIndex + 1);
+        } else {
             resolvingFor = "";
+            appHeroCache[title] = ""; // known miss: don't refetch every focus
+            saveHeroMap();
+        }
+    }
+
+    property var pendingSubtitles: ({})
+
+    function fetchHeroForGame(title, candidateIds, candidateIndex, phases, phaseIndex) {
+        if (candidateIndex >= candidateIds.length) {
+            nextHeroPhase(title, phases, phaseIndex);
             return;
         }
         const xhr = new XMLHttpRequest();
@@ -196,39 +256,46 @@ Item {
         xhr.setRequestHeader("Authorization", "Bearer " + sgdbApiKey);
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE) return;
+            let found = null;
             try {
                 const resp = JSON.parse(xhr.responseText);
                 if (resp.success && resp.data && resp.data.length > 0) {
-                    // Wide hero picked for quality vs. decode cost: webp when
-                    // offered, otherwise the smallest candidate ≥ Full HD.
+                    // Prefer a real, crisp backdrop: official style first,
+                    // then community score, then the widest image (skipping
+                    // joke/NSFW and animated assets, and anything < 1600px).
                     let best = null;
                     for (const candidate of resp.data) {
                         if (candidate.width < 1600) continue;
-                        const isWebp = (candidate.mime || "").includes("webp");
+                        if (candidate.humor || candidate.nsfw) continue;
+                        if ((candidate.mime || "").includes("gif")) continue;
+                        const official = candidate.style === "official" ? 0 : 1;
                         if (!best
-                            || (isWebp && !(best.mime || "").includes("webp"))
-                            || (candidate.width < best.width && isWebp === (best.mime || "").includes("webp"))) {
+                            || official < (best.style === "official" ? 0 : 1)
+                            || (official === (best.style === "official" ? 0 : 1)
+                                && ((candidate.score || 0) > (best.score || 0)
+                                    || ((candidate.score || 0) === (best.score || 0)
+                                        && candidate.width > best.width)))) {
                             best = candidate;
                         }
                     }
-                    appHeroCache[title] = best ? best.url : "";
-                    saveHeroMap();
-                } else {
-                    // No heroes for this candidate: try the next one.
-                    fetchHeroForGame(title, candidateIds, candidateIndex + 1);
-                    return;
+                    found = best ? best.url : null;
                 }
-            } catch (e) {
-                fetchHeroForGame(title, candidateIds, candidateIndex + 1);
-                return;
+            } catch (e) { /* fall through */ }
+            if (found !== null) {
+                appHeroCache[title] = found;
+                saveHeroMap();
+                resolvingFor = "";
+            } else {
+                fetchHeroForGame(title, candidateIds, candidateIndex + 1, phases, phaseIndex);
             }
-            resolvingFor = "";
         };
         xhr.send();
     }
 
     // Prefetch: resolve heroes for every installed app shortly after the
     // shell starts, staggered so browsing the app rows later is instant.
+    property bool prefetchDone: false
+
     Timer {
         id: prefetchTimer
         interval: 600
@@ -237,18 +304,24 @@ Item {
         onTriggered: {
             if (sgdbApiKey === "") {
                 stop();
+                root.prefetchDone = true;
                 return;
             }
             const list = Plasmoid.applicationListModel;
             const total = list.rowCount ? list.rowCount() : 0;
             if (nextIndex >= total) {
                 stop();
+                root.prefetchDone = true;
                 return;
             }
-            const title = (list.itemMap(nextIndex) || {}).name || "";
+            const map = list.itemMap(nextIndex) || {};
+            const title = map.name || "";
             nextIndex++;
-            if (title !== "" && appHeroCache[title] === undefined) {
-                resolveAppHero(title);
+            if (title !== "") {
+                pendingSubtitles[title] = map.comment || "";
+                if (appHeroCache[title] === undefined) {
+                    resolveAppHero(title, map.comment || "");
+                }
             }
         }
     }
