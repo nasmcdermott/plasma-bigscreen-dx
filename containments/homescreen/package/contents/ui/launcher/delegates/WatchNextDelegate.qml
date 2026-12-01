@@ -36,6 +36,20 @@ IconDelegate {
     readonly property string kind: modelData ? (modelData.kind ?? "") : ""
     readonly property real progress: modelData ? (modelData.progress ?? 0) : 0
 
+    // Source badge: which app the content is sourced from. The model role is
+    // the provider's display name (spec §3 provider.name, §1.3 TXT name=).
+    // Icons resolve from the provider's desktop entry; the map below covers
+    // known producers. Unknown names show a neutral source glyph so the
+    // origin is still visible (waydroid-sourced cards will carry the Android
+    // app's icon once the bridge publishes provider.icon; see
+    // docs/waydroid-leanback-bridge.md).
+    readonly property string providerName: modelData ? (modelData.providerName ?? "") : ""
+    readonly property string providerIconName: {
+        const n = delegate.providerName.toLowerCase();
+        if (n.indexOf("nuvio") >= 0) return "com.nuvio.media.desktop";
+        return "";
+    }
+
     // A placeholder icon while the artwork loads (or when there is none)
     iconImage: delegate.kind === "watchlist" ? "favorite" : "media-playback-start"
 
@@ -105,6 +119,29 @@ IconDelegate {
                     width: parent.width * delegate.progress
                     height: parent.height
                     color: "white"
+                }
+            }
+
+            // Source badge, bottom-right of the artwork: the provider's app
+            // icon in the same translucent pill language as the kind badge,
+            // nudged above the progress bar on continue cards.
+            Rectangle {
+                id: sourceBadge
+                visible: delegate.providerName.length > 0
+                anchors {
+                    right: parent.right
+                    bottom: parent.bottom
+                    margins: Kirigami.Units.smallSpacing + (delegate.progress > 0 ? progressTrack.height : 0)
+                }
+                width: Kirigami.Units.gridUnit * 1.5
+                height: width
+                radius: height / 2
+                color: Qt.rgba(0, 0, 0, 0.6)
+
+                Kirigami.Icon {
+                    anchors.fill: parent
+                    anchors.margins: Kirigami.Units.smallSpacing * 0.75
+                    source: delegate.providerIconName || "video-display"
                 }
             }
         }
