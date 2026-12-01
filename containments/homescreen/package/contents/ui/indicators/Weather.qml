@@ -97,9 +97,9 @@ Item {
                 if (resp.results && resp.results.length > 0) {
                     latitude = resp.results[0].latitude;
                     longitude = resp.results[0].longitude;
-                    // Full region: "City, State" (geocode result's admin1)
+                    // "City, ST" — abbreviated state/territory where known
                     const city = resp.results[0].name;
-                    const region = resp.results[0].admin1;
+                    const region = abbreviateRegion(resp.results[0].admin1);
                     resolvedLocation = region ? (city + ", " + region) : city;
                     geocodedFor = configuredLocation;
                     refreshWeather();
@@ -148,6 +148,34 @@ Item {
             }
         };
         xhr.send();
+    }
+
+    // US state/territory abbreviations (Open-Meteo only supplies the full
+    // admin1 name); anything outside the map keeps its full name.
+    function abbreviateRegion(name) {
+        if (!name) return name;
+        const abbrev = {
+            "Alabama": "AL", "Alaska": "AK", "Arizona": "AZ", "Arkansas": "AR",
+            "California": "CA", "Colorado": "CO", "Connecticut": "CT",
+            "Delaware": "DE", "Florida": "FL", "Georgia": "GA", "Hawaii": "HI",
+            "Idaho": "ID", "Illinois": "IL", "Indiana": "IN", "Iowa": "IA",
+            "Kansas": "KS", "Kentucky": "KY", "Louisiana": "LA", "Maine": "ME",
+            "Maryland": "MD", "Massachusetts": "MA", "Michigan": "MI",
+            "Minnesota": "MN", "Mississippi": "MS", "Missouri": "MO",
+            "Montana": "MT", "Nebraska": "NE", "Nevada": "NV",
+            "New Hampshire": "NH", "New Jersey": "NJ", "New Mexico": "NM",
+            "New York": "NY", "North Carolina": "NC", "North Dakota": "ND",
+            "Ohio": "OH", "Oklahoma": "OK", "Oregon": "OR",
+            "Pennsylvania": "PA", "Rhode Island": "RI", "South Carolina": "SC",
+            "South Dakota": "SD", "Tennessee": "TN", "Texas": "TX", "Utah": "UT",
+            "Vermont": "VT", "Virginia": "VA", "Washington": "WA",
+            "West Virginia": "WV", "Wisconsin": "WI", "Wyoming": "WY",
+            "District of Columbia": "DC",
+            "American Samoa": "AS", "Guam": "GU",
+            "Northern Mariana Islands": "MP", "Puerto Rico": "PR",
+            "U.S. Virgin Islands": "VI"
+        };
+        return abbrev[name] || name;
     }
 
     // WMO weather interpretation codes (0-99) → Plasma weather icons.
