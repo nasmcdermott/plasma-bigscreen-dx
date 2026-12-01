@@ -313,9 +313,9 @@ Window {
                                 }
                             }
 
-                            // Reorder column: arrows move the highlighted app
-                            // through the favorites row (same semantics as the
-                            // in-row mover)
+                            // Reorder column: OK picks up the highlighted app
+                            // (focus ring), Up/Down walk it through the list,
+                            // OK again drops it, Back puts it back.
                             ListView {
                                 id: favsReorderSection
 
@@ -329,6 +329,45 @@ Window {
                                 keyNavigationEnabled: false
                                 snapMode: ListView.SnapOneItem
                                 spacing: Kirigami.Units.smallSpacing
+
+                                // Pick-up state
+                                property bool moving: false
+                                property int originalIndex: -1
+
+                                function moveCurrent(delta) {
+                                    const target = currentIndex + delta;
+                                    if (target < 0 || target >= count) {
+                                        return;
+                                    }
+                                    FavsManager.moveFav(Plasmoid.favsListModel.itemMap(currentIndex), target);
+                                    currentIndex = target;
+                                    Bigscreen.NavigationRumble.playNavigationRumble();
+                                }
+
+                                function pickUp() {
+                                    if (moving) {
+                                        moving = false;
+                                        originalIndex = -1;
+                                        Bigscreen.NavigationRumble.playConfirmRumble();
+                                    } else {
+                                        moving = true;
+                                        originalIndex = currentIndex;
+                                        forceActiveFocus();
+                                        Bigscreen.NavigationSoundEffects.playMovingSound();
+                                    }
+                                }
+
+                                function cancelMoving() {
+                                    if (!moving) {
+                                        return;
+                                    }
+                                    moving = false;
+                                    if (originalIndex >= 0 && currentIndex !== originalIndex) {
+                                        FavsManager.moveFav(Plasmoid.favsListModel.itemMap(currentIndex), originalIndex);
+                                        currentIndex = originalIndex;
+                                    }
+                                    originalIndex = -1;
+                                }
 
                                 Kirigami.Theme.inherit: false
                                 Kirigami.Theme.colorSet: Kirigami.Theme.Window
@@ -347,36 +386,80 @@ Window {
                                         elide: Text.ElideRight
                                     }
                                     Controls.Label {
-                                        text: i18n("Use \u25C0 \u25B6 to move the highlighted app")
-                                        color: Kirigami.Theme.disabledTextColor
+                                        text: favsReorderSection.moving
+                                            ? i18n("Move with \u25B2 \u25BC — OK to place, Back to cancel")
+                                            : i18n("OK picks up an app, then \u25B2 \u25BC to move it")
+                                        color: favsReorderSection.moving
+                                            ? Kirigami.Theme.highlightColor
+                                            : Kirigami.Theme.disabledTextColor
                                         elide: Text.ElideRight
+                                        wrapMode: Text.WordWrap
                                     }
                                 }
 
                                 delegate: Bigscreen.ButtonDelegate {
+                                    id: reorderTile
                                     width: favsReorderSection.width
                                     text: model.ApplicationNameRole
                                     icon.name: model.ApplicationIconRole
-                                    trailing: Kirigami.Icon {
-                                        source: "transform-move-horizontal-symbolic"
-                                        implicitWidth: Kirigami.Units.iconSizes.smallMedium
-                                        implicitHeight: Kirigami.Units.iconSizes.smallMedium
+
+                                    onClicked: favsReorderSection.pickUp()
+
+                                    // Obvious ring around the app being moved
+                                    background: Rectangle {
+                                        radius: Kirigami.Units.smallSpacing
+                                        color: reorderTile.activeFocus || reorderTile.highlighted
+                                            ? Kirigami.Theme.highlightColor
+                                            : "transparent"
+                                        opacity: reorderTile.activeFocus || reorderTile.highlighted ? 0.25 : 0
+
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            radius: parent.radius
+                                            color: "transparent"
+                                            border.color: Kirigami.Theme.highlightColor
+                                            border.width: favsReorderSection.moving && reorderTile.ListView.isCurrentItem
+                                                ? Kirigami.Units.smallSpacing
+                                                : 0
+                                        }
                                     }
                                 }
 
-                                Keys.onLeftPressed: (event) => {
-                                    if (currentIndex > 0) {
-                                        FavsManager.moveFav(Plasmoid.favsListModel.itemMap(currentIndex), currentIndex - 1);
-                                        Bigscreen.NavigationRumble.playNavigationRumble();
+                                Keys.onLeftPressed: (event) => { event.accepted = moving; }
+                                Keys.onRightPressed: (event) => { event.accepted = moving; }
+                                Keys.onReturnPressed: (event) => { pickUp(); event.accepted = true; }
+                                Keys.onEnterPressed: (event) => { pickUp(); event.accepted = true; }
+                                Keys.onUpPressed: (event) => {
+                                    if (moving) {
+                                        moveCurrent(-1);
+                                        event.accepted = true;
+                                    } else {
+                                        event.accepted = false;
                                     }
-                                    event.accepted = true;
                                 }
-                                Keys.onRightPressed: (event) => {
-                                    if (currentIndex < count - 1) {
-                                        FavsManager.moveFav(Plasmoid.favsListModel.itemMap(currentIndex), currentIndex + 1);
-                                        Bigscreen.NavigationRumble.playNavigationRumble();
+                                Keys.onDownPressed: (event) => {
+                                    if (moving) {
+                                        moveCurrent(1);
+                                        event.accepted = true;
+                                    } else {
+                                        event.accepted = false;
                                     }
-                                    event.accepted = true;
+                                }
+                                Keys.onBackPressed: (event) => {
+                                    if (moving) {
+                                        cancelMoving();
+                                        event.accepted = true;
+                                    } else {
+                                        event.accepted = false;
+                                    }
+                                }
+                                Keys.onEscapePressed: (event) => {
+                                    if (moving) {
+                                        cancelMoving();
+                                        event.accepted = true;
+                                    } else {
+                                        event.accepted = false;
+                                    }
                                 }
                             }
                         }

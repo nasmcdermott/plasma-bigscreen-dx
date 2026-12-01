@@ -144,7 +144,9 @@ Item {
 
     function fetchHeroForGame(gameId) {
         const xhr = new XMLHttpRequest();
-        xhr.open("GET", "https://www.steamgriddb.com/api/v2/heroes/steam/" + gameId);
+        // /heroes/game/ takes the SGDB internal id that autocomplete returns
+        // (unlike /heroes/steam/, which takes Steam appids)
+        xhr.open("GET", "https://www.steamgriddb.com/api/v2/heroes/game/" + gameId);
         xhr.setRequestHeader("Authorization", "Bearer " + sgdbApiKey);
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE) return;
