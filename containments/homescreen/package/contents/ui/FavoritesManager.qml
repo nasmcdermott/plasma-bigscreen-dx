@@ -455,7 +455,7 @@ Window {
 
                             KeyNavigation.left: pagePickerList
                             KeyNavigation.up: weatherUnitsToggle
-                            KeyNavigation.down: sgdbKeyField
+                            KeyNavigation.down: sgdbKeyInput
 
                             onToggled: BigLauncherDbusAdapterInterface.setShowHero(checked)
                         }
@@ -520,7 +520,7 @@ Window {
                             checked: Plasmoid.configuration.showWatchNext
 
                             KeyNavigation.left: pagePickerList
-                            KeyNavigation.up: weatherUnitsToggle
+                            KeyNavigation.up: sgdbKeyInput
                             KeyNavigation.down: showRecentToggle
 
                             onToggled: BigLauncherDbusAdapterInterface.setShowWatchNext(checked)
