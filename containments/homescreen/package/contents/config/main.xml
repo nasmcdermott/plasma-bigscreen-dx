@@ -35,6 +35,9 @@
     <entry name="weatherUnits" type="String">
         <default>celsius</default>
     </entry>
+    <entry name="showWeatherLocation" type="Bool">
+        <default>true</default>
+    </entry>
     <entry name="showRecent" type="Bool">
         <default>true</default>
     </entry>

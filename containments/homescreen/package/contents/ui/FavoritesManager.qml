@@ -403,7 +403,25 @@ Window {
 
                             KeyNavigation.left: pagePickerList
                             KeyNavigation.up: showWeatherToggle
+                            KeyNavigation.down: showWeatherLocationToggle
+                        }
+
+                        Bigscreen.SwitchDelegate {
+                            id: showWeatherLocationToggle
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+
+                            text: i18n("Show Location in Weather")
+                            description: checked ? i18n("Location name shown left of the temperature")
+                                                 : i18n("Only the temperature and condition are shown")
+                            checked: Plasmoid.configuration.showWeatherLocation
+
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: weatherLocationField
                             KeyNavigation.down: weatherUnitsToggle
+
+                            onToggled: BigLauncherDbusAdapterInterface.setShowWeatherLocation(checked)
                         }
 
                         Bigscreen.SwitchDelegate {
@@ -417,7 +435,7 @@ Window {
                             checked: Plasmoid.configuration.weatherUnits === "fahrenheit"
 
                             KeyNavigation.left: pagePickerList
-                            KeyNavigation.up: weatherLocationField
+                            KeyNavigation.up: showWeatherLocationToggle
                             KeyNavigation.down: showWatchNextToggle
 
                             onToggled: BigLauncherDbusAdapterInterface.setWeatherUnits(checked ? "fahrenheit" : "celsius")

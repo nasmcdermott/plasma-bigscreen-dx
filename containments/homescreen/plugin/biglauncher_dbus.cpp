@@ -123,6 +123,18 @@ QString BigLauncherDbusAdapterInterface::weatherUnitsActive()
     return m_config.readEntry("weatherUnits", QStringLiteral("celsius"));
 }
 
+void BigLauncherDbusAdapterInterface::setShowWeatherLocation(const bool &showWeatherLocation)
+{
+    m_config.writeEntry("showWeatherLocation", showWeatherLocation);
+    m_config.sync();
+    Q_EMIT showWeatherLocationChanged(showWeatherLocation);
+}
+
+bool BigLauncherDbusAdapterInterface::showWeatherLocationActive()
+{
+    return m_config.readEntry("showWeatherLocation", true);
+}
+
 void BigLauncherDbusAdapterInterface::setShowRecent(const bool &showRecent)
 {
     m_config.writeEntry("showRecent", showRecent);

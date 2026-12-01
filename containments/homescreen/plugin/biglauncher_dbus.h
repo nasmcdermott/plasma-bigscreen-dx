@@ -49,6 +49,9 @@ public Q_SLOTS: // METHODS
     Q_SCRIPTABLE void setWeatherUnits(const QString &weatherUnits);
     Q_SCRIPTABLE QString weatherUnitsActive();
 
+    Q_SCRIPTABLE void setShowWeatherLocation(const bool &showWeatherLocation);
+    Q_SCRIPTABLE bool showWeatherLocationActive();
+
     Q_SCRIPTABLE void setShowRecent(const bool &showRecent);
     Q_SCRIPTABLE bool showRecentActive();
 
@@ -84,6 +87,7 @@ Q_SIGNALS: // SIGNALS
     Q_SCRIPTABLE void showWeatherChanged(const bool &msgShowWeather);
     Q_SCRIPTABLE void weatherLocationChanged(const QString &msgWeatherLocation);
     Q_SCRIPTABLE void weatherUnitsChanged(const QString &msgWeatherUnits);
+    Q_SCRIPTABLE void showWeatherLocationChanged(const bool &msgShowWeatherLocation);
     Q_SCRIPTABLE void showRecentChanged(const bool &msgShowRecent);
     Q_SCRIPTABLE void showApplicationsChanged(const bool &msgShowApplications);
     Q_SCRIPTABLE void showGamesChanged(const bool &msgShowGames);

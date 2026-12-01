@@ -21,12 +21,19 @@ Item {
     readonly property bool showWeather: Plasmoid.configuration.showWeather
     readonly property string configuredLocation: Plasmoid.configuration.weatherLocation.trim()
     readonly property bool useFahrenheit: Plasmoid.configuration.weatherUnits === "fahrenheit"
+    readonly property bool showLocation: Plasmoid.configuration.showWeatherLocation
+
+    // Resolved place name from the geocode result (cleaner than the raw
+    // input, which may carry state/country suffixes); falls back to the
+    // user's typed string until a geocode succeeds.
+    property string resolvedLocation: ""
 
     // Display model
     property string temperatureText: ""
     property string conditionIcon: ""
     property string conditionText: ""
     readonly property bool hasData: temperatureText !== ""
+    readonly property string displayLocation: showLocation && resolvedLocation !== "" ? resolvedLocation : ""
 
     // Geocode state
     property real latitude: 0
@@ -49,6 +56,7 @@ Item {
         temperatureText = "";
         conditionIcon = "";
         conditionText = "";
+        resolvedLocation = "";
         geocodeTimer.restart();
         refreshTimer.restart();
     }
@@ -89,6 +97,7 @@ Item {
                 if (resp.results && resp.results.length > 0) {
                     latitude = resp.results[0].latitude;
                     longitude = resp.results[0].longitude;
+                    resolvedLocation = resp.results[0].name;
                     geocodedFor = configuredLocation;
                     refreshWeather();
                 } else {
@@ -122,8 +131,11 @@ Item {
                 const resp = JSON.parse(xhr.responseText);
                 console.warn("[Weather] forecast status:", xhr.status);
                 if (resp.current && typeof resp.current.temperature_2m === "number") {
-                    temperatureText = i18nc("temperature", "%1°",
-                        Math.round(resp.current.temperature_2m));
+                    // Unit is always spelled out per the user's preference
+                    // ("49°F" / "8°C"), not just the degree symbol.
+                    temperatureText = i18nc("temperature", "%1°%2",
+                        Math.round(resp.current.temperature_2m),
+                        useFahrenheit ? "F" : "C");
                     const code = resp.current.weather_code;
                     conditionIcon = wmoIcon(code, resp.current.is_day === 1);
                     conditionText = wmoText(code);
@@ -178,6 +190,13 @@ Item {
             visible: root.conditionIcon !== ""
             implicitWidth: Kirigami.Units.iconSizes.smallMedium
             implicitHeight: Kirigami.Units.iconSizes.smallMedium
+        }
+
+        Kirigami.Heading {
+            anchors.verticalCenter: parent.verticalCenter
+            level: 3
+            visible: root.displayLocation !== ""
+            text: root.displayLocation
         }
 
         Kirigami.Heading {
