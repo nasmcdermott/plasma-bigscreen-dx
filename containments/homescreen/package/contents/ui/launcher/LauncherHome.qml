@@ -74,6 +74,15 @@ FocusScope {
         favAppsView.currentViewDownwards?.forceActiveFocus();
     }
 
+    // When the shell window becomes active again (e.g. returning from a
+    // launched application), a feed refresh may have destroyed the focused
+    // media delegate while we were inactive — re-home the focus.
+    Window.onActiveChanged: {
+        if (Window.active && !Window.window.activeFocusItem) {
+            activateAppView();
+        }
+    }
+
     // Rows above the focused row fade out, rows below are dimmed
     function sectionOpacity(section: Item): real {
         const current = launcherHomeColumn.currentSection;

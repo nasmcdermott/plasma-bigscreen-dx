@@ -97,7 +97,10 @@ Item {
                 if (resp.results && resp.results.length > 0) {
                     latitude = resp.results[0].latitude;
                     longitude = resp.results[0].longitude;
-                    resolvedLocation = resp.results[0].name;
+                    // Full region: "City, State" (geocode result's admin1)
+                    const city = resp.results[0].name;
+                    const region = resp.results[0].admin1;
+                    resolvedLocation = region ? (city + ", " + region) : city;
                     geocodedFor = configuredLocation;
                     refreshWeather();
                 } else {
@@ -179,22 +182,19 @@ Item {
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
 
+    // Text-only line: "City, State  49°F". No icon; the label color matches
+    // the clock/date styling of the header it sits in.
+    property color labelColor: "white"
+
     Row {
         id: row
         spacing: Kirigami.Units.smallSpacing
 
-        Kirigami.Icon {
-            anchors.verticalCenter: parent.verticalCenter
-            source: root.conditionIcon
-            isMask: false
-            visible: root.conditionIcon !== ""
-            implicitWidth: Kirigami.Units.iconSizes.smallMedium
-            implicitHeight: Kirigami.Units.iconSizes.smallMedium
-        }
-
         Kirigami.Heading {
             anchors.verticalCenter: parent.verticalCenter
             level: 3
+            font.pixelSize: 22
+            color: root.labelColor
             visible: root.displayLocation !== ""
             text: root.displayLocation
         }
@@ -202,6 +202,8 @@ Item {
         Kirigami.Heading {
             anchors.verticalCenter: parent.verticalCenter
             level: 3
+            font.pixelSize: 22
+            color: root.labelColor
             text: root.temperatureText
         }
     }

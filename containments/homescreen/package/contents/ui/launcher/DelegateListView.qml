@@ -71,6 +71,15 @@ FocusScope {
         currentItem.forceActiveFocus();
     }
 
+    // Feed publishers can reset their model any time (e.g. while a launched
+    // app runs), destroying the delegate that held focus. Re-acquire a
+    // current item so the row keeps handling keys instead of going dead.
+    onCountChanged: {
+        if (root.activeFocus && !currentItem && count > 0) {
+            view.currentIndex = 0;
+        }
+    }
+
     Kirigami.Heading {
         id: header
         anchors {

@@ -136,6 +136,7 @@ Item {
         Indicators.Weather {
             id: rowWeather
             visible: available
+            labelColor: Qt.rgba(1, 1, 1, 0.7)
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -177,11 +178,13 @@ Item {
             text: root.dateString
         }
 
-        // Weather line right under the clock (column state)
+        // Weather line right under the clock (column state), aligned with
+        // the date label's left edge (same HACK margin as columnDateLabel)
         Indicators.Weather {
             id: columnWeather
             visible: available
             Layout.alignment: Qt.AlignLeft
+            Layout.leftMargin: columnTimeLabel.text.startsWith('1') ? Kirigami.Units.largeSpacing : 0
         }
     }
 }
