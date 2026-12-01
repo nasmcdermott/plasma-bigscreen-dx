@@ -326,7 +326,7 @@ Window {
 
                                 model: Plasmoid.favsListModel
                                 clip: true
-                                keyNavigationEnabled: false
+                                keyNavigationEnabled: true
                                 snapMode: ListView.SnapOneItem
                                 spacing: Kirigami.Units.smallSpacing
 
@@ -429,6 +429,9 @@ Window {
                                 Keys.onRightPressed: (event) => { event.accepted = moving; }
                                 Keys.onReturnPressed: (event) => { pickUp(); event.accepted = true; }
                                 Keys.onEnterPressed: (event) => { pickUp(); event.accepted = true; }
+                                // While not moving, built-in key navigation
+                                // walks focus between entries; while moving,
+                                // the same arrows reorder instead.
                                 Keys.onUpPressed: (event) => {
                                     if (moving) {
                                         moveCurrent(-1);

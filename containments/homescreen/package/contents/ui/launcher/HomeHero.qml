@@ -53,8 +53,8 @@ Item {
         // through — a stretched app icon over a full screen looks bad.
         if (heroData.type === "app") {
             const cached = appHeroCache[heroData.title];
-            if (cached) return cached;
-            if (sgdbApiKey !== "") resolveAppHero(heroData.title, heroData.icon);
+            if (cached !== undefined) return cached; // "" = known miss
+            if (sgdbApiKey !== "") resolveAppHero(heroData.title);
             return "";
         }
         return "";
@@ -117,13 +117,41 @@ Item {
     }
 
     // --- SteamGridDB resolution ------------------------------------------
-    function resolveAppHero(title, icon) {
-        if (sgdbApiKey === "" || title === "" || resolvingFor === title) {
+    // Cache maps app title → hero url, or "" for a known miss. Persisted in
+    // the applet config so lookups learned once are instant from then on.
+    Component.onCompleted: loadHeroMap()
+
+    function loadHeroMap() {
+        try {
+            const saved = JSON.parse(Plasmoid.configuration.sgdbHeroMap || "{}");
+            for (const title in saved) {
+                appHeroCache[title] = saved[title];
+            }
+        } catch (e) { /* corrupt map: ignore */ }
+        prefetchTimer.restart();
+    }
+
+    function saveHeroMap() {
+        Plasmoid.configuration.sgdbHeroMap = JSON.stringify(appHeroCache);
+    }
+
+    // Clean an app title into a plausible game/storefront search term:
+    // drop parenthesised/bracketed qualifiers and common non-game suffixes.
+    function heroSearchTerm(title) {
+        return title
+            .replace(/[\(\[].*?[\)\]]/g, " ")
+            .replace(/\b(Browser|Player|Manager|Client|Launcher|Edition|App)\b/g, " ")
+            .replace(/\s+/g, " ").trim();
+    }
+
+    function resolveAppHero(title) {
+        if (sgdbApiKey === "" || title === "" || resolvingFor === title
+                || appHeroCache[title] !== undefined) {
             return;
         }
         resolvingFor = title;
         const url = "https://www.steamgriddb.com/api/v2/search/autocomplete/" +
-            encodeURIComponent(title);
+            encodeURIComponent(heroSearchTerm(title));
         const xhr = new XMLHttpRequest();
         xhr.open("GET", url);
         xhr.setRequestHeader("Authorization", "Bearer " + sgdbApiKey);
@@ -132,17 +160,18 @@ Item {
             try {
                 const resp = JSON.parse(xhr.responseText);
                 if (resp.success && resp.data && resp.data.length > 0) {
-                    fetchHeroForGame(resp.data[0].id);
+                    fetchHeroForGame(title, resp.data[0].id);
                     return; // fetchHeroForGame stores the cache entry
                 }
-            } catch (e) { /* fall through to icon fallback */ }
+            } catch (e) { /* fall through to miss */ }
             resolvingFor = "";
-            if (icon) appHeroCache[title] = icon;
+            appHeroCache[title] = ""; // known miss: don't refetch every focus
+            saveHeroMap();
         };
         xhr.send();
     }
 
-    function fetchHeroForGame(gameId) {
+    function fetchHeroForGame(title, gameId) {
         const xhr = new XMLHttpRequest();
         // /heroes/game/ takes the SGDB internal id that autocomplete returns
         // (unlike /heroes/steam/, which takes Steam appids)
@@ -153,12 +182,56 @@ Item {
             try {
                 const resp = JSON.parse(xhr.responseText);
                 if (resp.success && resp.data && resp.data.length > 0) {
-                    // Prefer a wide hero; the first entry is the popular one
-                    appHeroCache[resolvingFor] = resp.data[0].url;
+                    // Wide hero picked for quality vs. decode cost: webp when
+                    // offered, otherwise the smallest candidate ≥ Full HD.
+                    let best = null;
+                    for (const candidate of resp.data) {
+                        if (candidate.width < 1600) continue;
+                        const isWebp = (candidate.mime || "").includes("webp");
+                        if (!best
+                            || (isWebp && !(best.mime || "").includes("webp"))
+                            || (candidate.width < best.width && isWebp === (best.mime || "").includes("webp"))) {
+                            best = candidate;
+                        }
+                    }
+                    appHeroCache[title] = best ? best.url : "";
+                    saveHeroMap();
+                } else {
+                    appHeroCache[title] = "";
+                    saveHeroMap();
                 }
-            } catch (e) { /* leave unresolved → icon fallback */ }
+            } catch (e) {
+                appHeroCache[title] = "";
+                saveHeroMap();
+            }
             resolvingFor = "";
         };
         xhr.send();
+    }
+
+    // Prefetch: resolve heroes for every installed app shortly after the
+    // shell starts, staggered so browsing the app rows later is instant.
+    Timer {
+        id: prefetchTimer
+        interval: 600
+        repeat: true
+        property int nextIndex: 0
+        onTriggered: {
+            if (sgdbApiKey === "") {
+                stop();
+                return;
+            }
+            const list = Plasmoid.applicationListModel;
+            const total = list.rowCount ? list.rowCount() : 0;
+            if (nextIndex >= total) {
+                stop();
+                return;
+            }
+            const title = (list.itemMap(nextIndex) || {}).name || "";
+            nextIndex++;
+            if (title !== "" && appHeroCache[title] === undefined) {
+                resolveAppHero(title);
+            }
+        }
     }
 }
