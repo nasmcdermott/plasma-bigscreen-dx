@@ -40,6 +40,31 @@ FocusScope {
     // Whether the view has scrolled down at least one row
     readonly property bool scrolledDown: launcherHomeColumn.currentSection && launcherHomeColumn.currentSection !== favAppsView.currentViewDownwards
 
+    // Data for the hero band: the focused row's current item. Media rows
+    // expose card roles through the delegate's modelData; app rows expose
+    // name/icon on the delegate itself.
+    readonly property var heroData: {
+        const row = launcherHomeColumn.currentSection;
+        const item = row ? row.currentItem : null;
+        if (!item) return null;
+        if (row === watchNextView || row === nextUpView) {
+            const md = item.modelData ?? null;
+            if (!md) return null;
+            return {
+                type: "media",
+                title: md.title ?? "",
+                subtitle: md.subtitle ?? "",
+                art: md.background ?? md.thumb ?? md.poster ?? ""
+            };
+        }
+        return {
+            type: "app",
+            title: item.text ?? "",
+            subtitle: item.subtitle ?? "",
+            icon: item.iconImage ?? ""
+        };
+    }
+
     readonly property int amountOfVisibleRows: {
         let amountVisible = 0;
         for (var i = 0; i < listsContainer.children.length; i++) {
@@ -141,6 +166,18 @@ FocusScope {
         function onBlocklistChanged() {
             recentModel.invalidateFilter();
         }
+    }
+
+    // Nuvio-style hero band behind the rows (media art / SteamGridDB)
+    HomeHero {
+        id: homeHero
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+        }
+        height: root.topReservedHeight > 0 ? root.topReservedHeight : implicitHeight
+        heroData: root.heroData
     }
 
     ColumnLayout {

@@ -75,6 +75,12 @@ ContainmentItem {
         function onShowWeatherLocationChanged(showWeatherLocation) {
             Plasmoid.configuration.showWeatherLocation = showWeatherLocation;
         }
+        function onShowHeroChanged(showHero) {
+            Plasmoid.configuration.showHero = showHero;
+        }
+        function onSteamGridDbApiKeyChanged(steamGridDbApiKey) {
+            Plasmoid.configuration.steamGridDbApiKey = steamGridDbApiKey;
+        }
         function onShowRecentChanged(showRecent) {
             Plasmoid.configuration.showRecent = showRecent;
         }

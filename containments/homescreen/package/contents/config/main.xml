@@ -38,6 +38,12 @@
     <entry name="showWeatherLocation" type="Bool">
         <default>true</default>
     </entry>
+    <entry name="showHero" type="Bool">
+        <default>true</default>
+    </entry>
+    <entry name="steamGridDbApiKey" type="String">
+        <default></default>
+    </entry>
     <entry name="showRecent" type="Bool">
         <default>true</default>
     </entry>

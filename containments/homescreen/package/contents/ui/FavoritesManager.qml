@@ -438,9 +438,75 @@ Window {
 
                             KeyNavigation.left: pagePickerList
                             KeyNavigation.up: showWeatherLocationToggle
-                            KeyNavigation.down: showWatchNextToggle
+                            KeyNavigation.down: showHeroToggle
 
                             onToggled: BigLauncherDbusAdapterInterface.setWeatherUnits(checked ? "fahrenheit" : "celsius")
+                        }
+
+                        Bigscreen.SwitchDelegate {
+                            id: showHeroToggle
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+
+                            text: i18n("Show Hero")
+                            description: i18n("Immersive artwork band behind the rows; app art via SteamGridDB")
+                            checked: Plasmoid.configuration.showHero
+
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: weatherUnitsToggle
+                            KeyNavigation.down: sgdbKeyField
+
+                            onToggled: BigLauncherDbusAdapterInterface.setShowHero(checked)
+                        }
+
+                        RowLayout {
+                            id: sgdbKeyField
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            spacing: Kirigami.Units.largeSpacing
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: Kirigami.Units.smallSpacing
+
+                                Controls.Label {
+                                    text: i18n("SteamGridDB API Key")
+                                    color: "white"
+                                }
+                                Controls.Label {
+                                    Layout.fillWidth: true
+                                    text: i18n("Free key from steamgriddb.com — powers hero art for applications")
+                                    color: Qt.rgba(1, 1, 1, 0.6)
+                                    font.pixelSize: 14
+                                    wrapMode: Text.Wrap
+                                }
+                            }
+
+                            Controls.TextField {
+                                id: sgdbKeyInput
+                                Layout.preferredWidth: Kirigami.Units.gridUnit * 9
+                                echoMode: TextInput.Password
+                                text: Plasmoid.configuration.steamGridDbApiKey
+                                placeholderText: i18n("API key")
+                                onEditingFinished: {
+                                    if (text !== Plasmoid.configuration.steamGridDbApiKey) {
+                                        BigLauncherDbusAdapterInterface.setSteamGridDbApiKey(text);
+                                    }
+                                }
+                                onActiveFocusChanged: {
+                                    if (!Keyboards.KWinVirtualKeyboard.available) {
+                                        return;
+                                    }
+                                    Keyboards.KWinVirtualKeyboard.mode = activeFocus
+                                        ? Keyboards.KWinVirtualKeyboard.AnyInput
+                                        : Keyboards.KWinVirtualKeyboard.Never;
+                                }
+                                KeyNavigation.left: pagePickerList
+                                KeyNavigation.up: showHeroToggle
+                                KeyNavigation.down: showWatchNextToggle
+                            }
                         }
 
                         Bigscreen.SwitchDelegate {

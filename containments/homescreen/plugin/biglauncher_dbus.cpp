@@ -135,6 +135,30 @@ bool BigLauncherDbusAdapterInterface::showWeatherLocationActive()
     return m_config.readEntry("showWeatherLocation", true);
 }
 
+void BigLauncherDbusAdapterInterface::setShowHero(const bool &showHero)
+{
+    m_config.writeEntry("showHero", showHero);
+    m_config.sync();
+    Q_EMIT showHeroChanged(showHero);
+}
+
+bool BigLauncherDbusAdapterInterface::showHeroActive()
+{
+    return m_config.readEntry("showHero", true);
+}
+
+void BigLauncherDbusAdapterInterface::setSteamGridDbApiKey(const QString &steamGridDbApiKey)
+{
+    m_config.writeEntry("steamGridDbApiKey", steamGridDbApiKey);
+    m_config.sync();
+    Q_EMIT steamGridDbApiKeyChanged(steamGridDbApiKey);
+}
+
+QString BigLauncherDbusAdapterInterface::steamGridDbApiKeyActive()
+{
+    return m_config.readEntry("steamGridDbApiKey", QString());
+}
+
 void BigLauncherDbusAdapterInterface::setShowRecent(const bool &showRecent)
 {
     m_config.writeEntry("showRecent", showRecent);
