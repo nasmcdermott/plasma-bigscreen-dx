@@ -344,14 +344,13 @@ Window {
                             onToggled: BigLauncherDbusAdapterInterface.setShowWeather(checked)
                         }
 
-                        Bigscreen.InlineMessage {
+                        Kirigami.InlineMessage {
                             id: weatherLocationHint
                             Layout.fillWidth: true
                             Layout.leftMargin: Kirigami.Units.gridUnit
                             Layout.rightMargin: Kirigami.Units.gridUnit
                             visible: showWeatherToggle.checked && Plasmoid.configuration.weatherLocation.trim() === ""
                             type: Kirigami.MessageType.Information
-                            iconSource: "weather-clear"
                             text: i18n("Set a location below to show the weather")
                         }
 
