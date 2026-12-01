@@ -168,18 +168,6 @@ FocusScope {
         }
     }
 
-    // Nuvio-style hero band behind the rows (media art / SteamGridDB)
-    HomeHero {
-        id: homeHero
-        anchors {
-            top: parent.top
-            left: parent.left
-            right: parent.right
-        }
-        height: root.topReservedHeight > 0 ? root.topReservedHeight : implicitHeight
-        heroData: root.heroData
-    }
-
     ColumnLayout {
         id: launcherHomeColumn
         anchors {

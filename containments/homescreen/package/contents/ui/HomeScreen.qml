@@ -76,6 +76,15 @@ Item {
         }
     ]
 
+    // Full-screen immersive backdrop behind header and rows (media art via
+    // the focused card, app art via SteamGridDB)
+    HomeHero {
+        id: homeHero
+        anchors.fill: parent
+        heroData: launcher.heroData
+        titleTopMargin: header.largeHeight + Kirigami.Units.gridUnit
+    }
+
     HomeHeader {
         id: header
         anchors {

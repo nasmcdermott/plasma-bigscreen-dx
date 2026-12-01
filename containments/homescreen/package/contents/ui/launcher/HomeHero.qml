@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Bigscreen DX Agent <agent@plasma-bigscreen-dx.local>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// Nuvio-style immersive hero band behind the home rows.
+// Nuvio-style immersive hero: a full-screen backdrop behind the whole
+// home (header, clock and rows on top).
 //
 // Media focus: shows the focused card's landscape art (background → thumb →
 // poster) with its title/subtitle. App focus: resolves hero art from
-// SteamGridDB (free API; needs a user-supplied key) and falls back to the
-// app's icon. A gradient scrim keeps the rows readable and the fade keeps
-// focus moves smooth.
+// SteamGridDB (free API; needs a user-supplied key); without a key the
+// wallpaper shows through and only the title overlay is drawn. A gradient
+// scrim keeps the clock, title and rows readable.
 
 import QtQuick
 import QtQuick.Layouts
@@ -35,7 +36,7 @@ Item {
     property string resolvingFor: ""
 
     width: parent ? parent.width : 0
-    implicitHeight: Kirigami.Units.gridUnit * 9
+    implicitHeight: parent ? parent.height : 0
 
     opacity: enabled_ ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
@@ -48,12 +49,13 @@ Item {
         if (heroData.type === "media") {
             return heroData.art || "";
         }
-        // App: SGDB hero, else the app icon as a last resort
+        // App: SGDB hero; without a key (or a miss) the wallpaper shows
+        // through — a stretched app icon over a full screen looks bad.
         if (heroData.type === "app") {
             const cached = appHeroCache[heroData.title];
             if (cached) return cached;
             if (sgdbApiKey !== "") resolveAppHero(heroData.title, heroData.icon);
-            return heroData.icon || "";
+            return "";
         }
         return "";
     }
@@ -68,31 +70,36 @@ Item {
         Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
     }
 
-    // Scrim: darken toward the bottom so title and rows stay readable
+    // Scrim: darken the top (clock/title legibility) and the bottom (rows)
     LinearGradient {
         anchors.fill: parent
         start: Qt.point(0, 0)
         end: Qt.point(0, root.height)
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.55) }
-            GradientStop { position: 0.55; color: Qt.rgba(0, 0, 0, 0.25) }
-            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.75) }
+            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.45) }
+            GradientStop { position: 0.35; color: Qt.rgba(0, 0, 0, 0.15) }
+            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.65) }
         }
     }
 
-    // --- Title / subtitle -------------------------------------------------
+    // --- Title / subtitle: upper-left, under the clock --------------------
+    property real titleTopMargin: 0
+
     ColumnLayout {
         anchors {
             left: parent.left
-            bottom: parent.bottom
-            margins: Kirigami.Units.gridUnit
+            top: parent.top
+            leftMargin: Kirigami.Units.gridUnit * 4
+            topMargin: root.titleTopMargin
+            rightMargin: Kirigami.Units.gridUnit * 4
         }
-        width: parent.width - Kirigami.Units.gridUnit * 2
+        width: parent.width - Kirigami.Units.gridUnit * 8
         spacing: 0
 
         Kirigami.Heading {
             level: 1
-            font.pixelSize: 34
+            font.pixelSize: 40
+            font.weight: Font.DemiBold
             color: "white"
             elide: Text.ElideRight
             Layout.fillWidth: true

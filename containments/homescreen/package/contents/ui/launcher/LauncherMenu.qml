@@ -32,6 +32,9 @@ FocusScope {
     readonly property bool scrolledDown:
         currentView == LauncherMenu.CurrentView.Home ? launcherHome.scrolledDown : true
 
+    // Hero data pass-through for the full-screen backdrop in HomeScreen
+    readonly property var heroData: launcherHome.heroData
+
     enum CurrentView {
         Home = 0,
         Grid = 1
