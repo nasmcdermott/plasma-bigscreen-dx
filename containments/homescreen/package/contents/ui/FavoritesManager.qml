@@ -340,7 +340,7 @@ Window {
                             checked: Plasmoid.configuration.showWeather
 
                             KeyNavigation.left: pagePickerList
-                            KeyNavigation.down: weatherLocationField
+                            KeyNavigation.down: weatherLocationInput
 
                             onToggled: BigLauncherDbusAdapterInterface.setShowWeather(checked)
                         }
@@ -399,11 +399,13 @@ Window {
                                         ? Keyboards.KWinVirtualKeyboard.AnyInput
                                         : Keyboards.KWinVirtualKeyboard.Never;
                                 }
+                                // Key navigation lives on the (focusable) text
+                                // field itself — the surrounding row is a plain
+                                // layout and cannot take focus.
+                                KeyNavigation.left: pagePickerList
+                                KeyNavigation.up: showWeatherToggle
+                                KeyNavigation.down: showWeatherLocationToggle
                             }
-
-                            KeyNavigation.left: pagePickerList
-                            KeyNavigation.up: showWeatherToggle
-                            KeyNavigation.down: showWeatherLocationToggle
                         }
 
                         Bigscreen.SwitchDelegate {
@@ -418,7 +420,7 @@ Window {
                             checked: Plasmoid.configuration.showWeatherLocation
 
                             KeyNavigation.left: pagePickerList
-                            KeyNavigation.up: weatherLocationField
+                            KeyNavigation.up: weatherLocationInput
                             KeyNavigation.down: weatherUnitsToggle
 
                             onToggled: BigLauncherDbusAdapterInterface.setShowWeatherLocation(checked)
