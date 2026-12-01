@@ -22,8 +22,11 @@ Bigscreen.SidebarOverlay {
     // Whether the app can be moved (favorites row)
     property bool canMove: false
 
+    // Drawer content: "actions" list or the embedded "customize" panel —
+    // one overlay, swapped content; never a second stacked popup.
+    property string mode: "actions"
+
     signal moveRequested()
-    signal customizeRequested()
 
     readonly property bool favorite: favoriteIds.includes(storageId)
     property var favoriteIds: []
@@ -63,19 +66,29 @@ Bigscreen.SidebarOverlay {
 
         const ids = [];
         const favs = Plasmoid.favsListModel;
-        for (let i = 0; i < favs.count; ++i) {
-            ids.push(favs.itemMap(i).storageId);
+        if (favs) {
+            for (let i = 0; i < favs.count; ++i) {
+                ids.push(favs.itemMap(i).storageId);
+            }
         }
         favoriteIds = ids;
 
         armed = false;
         armTimer.restart();
+        mode = "actions";
         actionList.currentIndex = 0;
         open();
     }
 
     function trigger(action: string) {
         if (!armed) {
+            return;
+        }
+        if (action === "customizeImages") {
+            Bigscreen.NavigationSoundEffects.playClickedSound();
+            Bigscreen.NavigationRumble.playConfirmRumble();
+            mode = "customize";
+            imagesPanel.begin(root.storageId, root.name);
             return;
         }
         Bigscreen.NavigationSoundEffects.playClickedSound();
@@ -111,11 +124,6 @@ Bigscreen.SidebarOverlay {
                     disabled ? "view-visible" : "view-hidden");
             }
             break;
-        case "customizeImages":
-            // The dialog opens after this drawer has closed (it must not
-            // stack on top of it) — LauncherMenu handles the handoff.
-            root.customizeRequested();
-            break;
         }
     }
 
@@ -147,17 +155,16 @@ Bigscreen.SidebarOverlay {
         return list;
     }
 
-    AppImagesDialog {
-        id: imagesDialog
-        parent: root.windowOverlay
-        heroApi: root.heroApi
-    }
-
     Timer {
         id: armTimer
         interval: 1000
         onTriggered: root.armed = true
     }
+
+    // Back closes the drawer only from the actions list; in customize
+    // mode this handler is disabled and the panel's own Back handler
+    // returns to the actions list instead.
+    Bigscreen.BackHandler.enabled: root.visible && root.mode === "actions"
 
     openFocusItem: actionList
 
@@ -167,12 +174,15 @@ Bigscreen.SidebarOverlay {
         subtitle: root.running ? i18n("Running") : root.description
     }
 
-    content: ListView {
-        id: actionList
-        keyNavigationEnabled: true
-        spacing: Kirigami.Units.smallSpacing
-        clip: true
-        model: root.actions
+    content: Item {
+        ListView {
+            id: actionList
+            anchors.fill: parent
+            visible: root.mode === "actions"
+            keyNavigationEnabled: true
+            spacing: Kirigami.Units.smallSpacing
+            clip: true
+            model: root.actions
 
         Keys.onReleased: (event) => {
             if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !event.isAutoRepeat) {
@@ -180,14 +190,27 @@ Bigscreen.SidebarOverlay {
             }
         }
 
-        delegate: Bigscreen.ButtonDelegate {
-            required property var modelData
+            delegate: Bigscreen.ButtonDelegate {
+                required property var modelData
 
-            width: actionList.width
-            text: modelData.text
-            icon.name: modelData.icon
+                width: actionList.width
+                text: modelData.text
+                icon.name: modelData.icon
 
-            onClicked: root.trigger(modelData.action)
+                onClicked: root.trigger(modelData.action)
+            }
+        }
+
+        AppImagesDialog {
+            id: imagesPanel
+            anchors.fill: parent
+            visible: root.mode === "customize"
+            heroApi: root.heroApi
+
+            onBackRequested: {
+                root.mode = "actions";
+                actionList.forceActiveFocus();
+            }
         }
     }
 }

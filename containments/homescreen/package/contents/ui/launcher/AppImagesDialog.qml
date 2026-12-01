@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Bigscreen DX Agent <agent@plasma-bigscreen-dx.local>
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// Quick-settings dialog: set custom hero/logo image URLs for an app that
-// has no SteamGridDB entry (or just better art you found yourself).
+// Embedded panel of the app quick-settings drawer: custom hero/logo image
+// URLs for apps that have no SteamGridDB entry (or better art found
+// elsewhere). Replaces the actions list in the same drawer — never a
+// second stacked overlay. Back/Escape returns to the actions list.
 
 import QtQuick
 import QtQuick.Layouts
@@ -13,22 +15,28 @@ import org.kde.bigscreen as Bigscreen
 import org.kde.plasma.workspace.keyboardlayout as Keyboards
 import org.kde.plasma.plasmoid
 
-Bigscreen.SidebarOverlay {
+Item {
     id: root
 
     property var heroApi: null
     property string storageId: ""
     property string title: ""
 
-    function openFor(storageId: string, title: string) {
+    signal backRequested()
+
+    function begin(storageId: string, title: string) {
         root.storageId = storageId;
         root.title = title;
         const o = heroApi ? heroApi.appOverride(storageId) : null;
         heroUrlField.text = (o && o.hero) || "";
         logoUrlField.text = (o && o.logo) || "";
-        open();
-        // Focus after open() so the overlay is visible when the OSK rises
-        heroUrlField.forceActiveFocus();
+        // Focus the Save button, NOT a text field: a focused text field
+        // raises the OSK, whose input-method layer eats Escape and the
+        // arrow keys — leaving keyboard/remote users with no way out.
+        // Fields are one arrow press away; the OSK rises deliberately.
+        Qt.callLater(function() {
+            saveButton.forceActiveFocus();
+        });
     }
 
     function save() {
@@ -39,21 +47,15 @@ Bigscreen.SidebarOverlay {
             });
             Plasmoid.showOSD(i18n("Updated images for %1", root.title), "edit-image");
         }
-        close();
+        backRequested();
     }
 
-    Bigscreen.BackHandler.enabled: true
-    Bigscreen.BackHandler.onActivated: root.close()
+    // Back returns to the actions list; only while this panel is showing
+    Bigscreen.BackHandler.enabled: root.visible
+    Bigscreen.BackHandler.onActivated: root.backRequested()
 
-    openFocusItem: heroUrlField
-
-    header: Bigscreen.SidebarOverlayHeader {
-        title: i18n("Customize Images")
-        subtitle: root.title
-    }
-
-    content: ColumnLayout {
-        width: root.width - Kirigami.Units.gridUnit * 2
+    ColumnLayout {
+        anchors.fill: parent
 
         Controls.Label {
             text: i18n("Hero Image URL")
@@ -71,6 +73,9 @@ Bigscreen.SidebarOverlay {
                     ? Keyboards.KWinVirtualKeyboard.AnyInput
                     : Keyboards.KWinVirtualKeyboard.Never;
             }
+            Keys.onEscapePressed: (event) => { root.backRequested(); event.accepted = true; }
+            Keys.onBackPressed: (event) => { root.backRequested(); event.accepted = true; }
+            Keys.onDownPressed: (event) => { logoUrlField.forceActiveFocus(); event.accepted = true; }
             KeyNavigation.down: logoUrlField
         }
 
@@ -90,33 +95,60 @@ Bigscreen.SidebarOverlay {
                     ? Keyboards.KWinVirtualKeyboard.AnyInput
                     : Keyboards.KWinVirtualKeyboard.Never;
             }
+            Keys.onEscapePressed: (event) => { root.backRequested(); event.accepted = true; }
+            Keys.onBackPressed: (event) => { root.backRequested(); event.accepted = true; }
+            Keys.onUpPressed: (event) => { heroUrlField.forceActiveFocus(); event.accepted = true; }
+            Keys.onDownPressed: (event) => { saveButton.forceActiveFocus(); event.accepted = true; }
             KeyNavigation.up: heroUrlField
             KeyNavigation.down: saveButton
+
         }
 
         Item { Layout.fillHeight: true }
 
         Bigscreen.ButtonDelegate {
             id: saveButton
+            objectName: "saveImages"
             width: parent.width
             text: i18n("Save Images")
             icon.name: "dialog-ok-apply"
+            Keys.onUpPressed: (event) => { logoUrlField.forceActiveFocus(); event.accepted = true; }
+            Keys.onDownPressed: (event) => { resetButton.forceActiveFocus(); event.accepted = true; }
             KeyNavigation.up: logoUrlField
             KeyNavigation.down: resetButton
+            Keys.onEscapePressed: (event) => { root.backRequested(); event.accepted = true; }
+            Keys.onBackPressed: (event) => { root.backRequested(); event.accepted = true; }
             onClicked: root.save()
         }
         Bigscreen.ButtonDelegate {
             id: resetButton
+            objectName: "resetImages"
             width: parent.width
             text: i18n("Reset to Default")
             icon.name: "edit-undo"
+            Keys.onUpPressed: (event) => { saveButton.forceActiveFocus(); event.accepted = true; }
+            Keys.onDownPressed: (event) => { backButton.forceActiveFocus(); event.accepted = true; }
             KeyNavigation.up: saveButton
+            KeyNavigation.down: backButton
+            Keys.onEscapePressed: (event) => { root.backRequested(); event.accepted = true; }
+            Keys.onBackPressed: (event) => { root.backRequested(); event.accepted = true; }
             onClicked: {
                 if (heroApi) {
                     heroApi.setAppOverride(root.storageId, root.title, { hero: "", logo: "" });
                 }
-                close();
+                backRequested();
             }
+        }
+
+        Bigscreen.ButtonDelegate {
+            id: backButton
+            objectName: "backToActions"
+            width: parent.width
+            text: i18n("Back to App Options")
+            icon.name: "go-previous"
+            Keys.onUpPressed: (event) => { resetButton.forceActiveFocus(); event.accepted = true; }
+            KeyNavigation.up: resetButton
+            onClicked: root.backRequested()
         }
     }
 }

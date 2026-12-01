@@ -25,11 +25,22 @@ order:
    **zero** `error when loading applet` / `is not a type` / `Cannot assign`
    / `multiple times` / unexpected `ReferenceError` lines. The pre-existing
    upstream `updateFavoriteStorageIds` error is the only acceptable noise.
-5. **Neighbour check**: list the features adjacent to what you touched and
+5. **Walk the user path with real input** — no UI change is "done" until the
+   complete user cycle has been driven with injected input (`wtype`/`ydotool`
+   against the live shell, or a focused harness window), verified by
+   screenshots or journal output, not by reading code:
+   - open the surface → navigate it with arrows → commit the action,
+   - **cancel and back out of it** (Back/Escape) from every state it can be
+     entered from — a surface the user cannot leave is a bricked shell,
+   - confirm focus lands somewhere navigable after it closes.
+   If driving real input is genuinely impossible, say so explicitly and
+   mark the feature "unverified — needs the user to test"; never claim a
+   flow works because the code reads correctly.
+6. **Neighbour check**: list the features adjacent to what you touched and
    verify each still works (e.g. touching the hero → check rows, favorites,
    weather, settings pages still render and navigate). A feature the user
    used this session is a feature that must still work after the change.
-6. **State honesty**: report anything the user must re-do after the change
+7. **State honesty**: report anything the user must re-do after the change
    (cache wipes, restarts, reboots) and anything you observed regress.
 
 ## Live-session rules (this machine runs Bigscreen as its real session)
@@ -47,6 +58,19 @@ order:
   when it happens.
 - Restarting the shell also restarts their media playback context. Check
   whether Nuvio is playing before restarting; wait if so.
+
+## UI design rules (keyboard / remote / gamepad first)
+
+- One modal surface at a time. New panels **replace** the surface they were
+  opened from (same overlay, swapped content) instead of stacking a second
+  overlay on top; never hand focus across two live overlays.
+- Every surface defines its exit path up front (Back/Escape → where?), and
+  the exit target must be a navigable focus point — not a dead focus void.
+- Text fields raise the OSK on focus and return it to Never on blur; arrows
+  must move between fields and buttons without the mouse ever being needed.
+- Use `Connections` (not use-site `onX` handlers) when adding signal
+  handlers to a component that already defines one, or the component's
+  internal handler is silently replaced.
 
 ## Machine-state gotchas
 
