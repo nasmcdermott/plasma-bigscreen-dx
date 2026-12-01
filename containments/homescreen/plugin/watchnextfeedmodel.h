@@ -152,6 +152,7 @@ private:
     void scheduleRefresh();
     void loadFeedFile(const QString &path, const QString &provider, QList<Card> &out) const;
     static QStringList computePortableKeys(const QString &provider, const QString &cardId, const QJsonObject &ids);
+    static QStringList kindScopedKeys(const QString &kind, const QStringList &portableKeys);
 
     QFileSystemWatcher *m_watcher = nullptr;
     QTimer m_debounce;

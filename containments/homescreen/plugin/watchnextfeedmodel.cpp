@@ -592,10 +592,11 @@ void WatchNextFeedModel::refresh()
         cards.append(it.value());
     }
 
-    // Cross-feed dedup, consumer-side per spec §5: cards sharing any portable
-    // id key are the same title (series-level — one card per series, matching
-    // Android's rule); the most recently engaged card wins. Keys are unioned
-    // so a chain A~B~C resolves to a single row entry.
+    // Cross-feed dedup, consumer-side per spec §5 (amended): cards sharing
+    // any portable id key are the same title within one kind (one card per
+    // series PER KIND — kinds render as separate rows, so a series' next card
+    // must coexist with its continue card); the most recently engaged card
+    // wins. Keys are unioned so a chain A~B~C resolves to a single entry.
     QList<Card> merged;
     QHash<QString, int> keyToIndex;
     merged.reserve(cards.size());
@@ -605,8 +606,12 @@ void WatchNextFeedModel::refresh()
             continue;
         }
 
+        // Dedup scope is (series, kind): a series may appear in more than one
+        // kind row simultaneously (e.g. next + continue), but never twice in
+        // the same row.
+        const QStringList cardKeys = kindScopedKeys(card.kind, card.portableKeys);
         int existing = -1;
-        for (const QString &key : card.portableKeys) {
+        for (const QString &key : cardKeys) {
             if (keyToIndex.contains(key)) {
                 existing = keyToIndex.value(key);
                 break;
@@ -615,7 +620,7 @@ void WatchNextFeedModel::refresh()
 
         if (existing < 0) {
             const int newIndex = merged.size();
-            for (const QString &key : card.portableKeys) {
+            for (const QString &key : cardKeys) {
                 keyToIndex.insert(key, newIndex);
             }
             merged.append(std::move(card));
@@ -623,7 +628,7 @@ void WatchNextFeedModel::refresh()
         }
 
         Card &winner = merged[existing];
-        const QStringList winnerKeys = winner.portableKeys;
+        const QStringList winnerKeys = kindScopedKeys(winner.kind, winner.portableKeys);
         if (card.lastEngagementAtMs > winner.lastEngagementAtMs) {
             winner = std::move(card);
         }
@@ -631,7 +636,7 @@ void WatchNextFeedModel::refresh()
         for (const QString &key : winnerKeys) {
             keyToIndex.insert(key, existing);
         }
-        for (const QString &key : winner.portableKeys) {
+        for (const QString &key : kindScopedKeys(winner.kind, winner.portableKeys)) {
             keyToIndex.insert(key, existing);
         }
     }
@@ -667,6 +672,18 @@ void WatchNextFeedModel::loadFeedFile(const QString &path, const QString &provid
         return; // §4 rule 4: skip the file entirely, others survive.
     }
     parseFeedDocument(doc.object(), provider, out);
+}
+
+QStringList WatchNextFeedModel::kindScopedKeys(const QString &kind, const QStringList &portableKeys)
+{
+    // §5 (amended): dedup scope is (series, kind). An unknown/absent kind uses
+    // an empty scope so such cards still dedup among themselves.
+    QStringList keys;
+    keys.reserve(portableKeys.size());
+    for (const QString &key : portableKeys) {
+        keys.append(kind + u':' + key);
+    }
+    return keys;
 }
 
 QStringList WatchNextFeedModel::computePortableKeys(const QString &provider, const QString &cardId, const QJsonObject &ids)
