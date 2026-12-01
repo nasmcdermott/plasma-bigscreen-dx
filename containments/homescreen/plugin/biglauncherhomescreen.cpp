@@ -10,6 +10,7 @@
 #include "favslistmodel.h"
 #include "shortcuts.h"
 #include "watchnextfeedmodel.h"
+#include "watchnextkindfiltermodel.h"
 
 #include <QUrl>
 
@@ -53,7 +54,18 @@ HomeScreen::HomeScreen(QObject *parent, const KPluginMetaData &data, const QVari
     , m_session(new SessionManagement(this))
     , m_favsListModel(new FavsListModel(FavsManager::instance(), this))
     , m_watchNextModel(new WatchNextFeedModel(this))
+    // Kind-split views for the row layout (Android TV home convention):
+    // "Watch Next" = continue/new/watchlist, "Next up for you" = next.
+    , m_watchNextRowModel(new WatchNextKindFilterModel(this))
+    , m_nextUpModel(new WatchNextKindFilterModel(this))
 {
+    m_watchNextRowModel->setSourceModel(m_watchNextModel);
+    m_watchNextRowModel->setKind(QStringLiteral("next"));
+    m_watchNextRowModel->setExclude(true);
+    m_nextUpModel->setSourceModel(m_watchNextModel);
+    m_nextUpModel->setKind(QStringLiteral("next"));
+    m_nextUpModel->setExclude(false);
+
     // Initialize DBus adapter with configuration
     const KConfigGroup generalConfig = config().group(QStringLiteral("General"));
     BigLauncherDbusAdapterInterface::instance()->init(generalConfig);
@@ -87,6 +99,7 @@ HomeScreen::HomeScreen(QObject *parent, const KPluginMetaData &data, const QVari
                                                            QStringLiteral("Cannot create an item of type ApplicationListSearchModel"));
     qmlRegisterUncreatableType<FavsListModel>(uri, 1, 0, "FavsListModel", QStringLiteral("Cannot create an item of type FavsListModel"));
     qmlRegisterUncreatableType<WatchNextFeedModel>(uri, 1, 0, "WatchNextFeedModel", QStringLiteral("Cannot create an item of type WatchNextFeedModel"));
+    qmlRegisterUncreatableType<WatchNextKindFilterModel>(uri, 1, 0, "WatchNextKindFilterModel", QStringLiteral("Cannot create an item of type WatchNextKindFilterModel"));
 
     setHasConfigurationInterface(true);
 }
@@ -108,6 +121,16 @@ FavsListModel *HomeScreen::favsListModel() const
 WatchNextFeedModel *HomeScreen::watchNextModel() const
 {
     return m_watchNextModel;
+}
+
+WatchNextKindFilterModel *HomeScreen::watchNextRowModel() const
+{
+    return m_watchNextRowModel;
+}
+
+WatchNextKindFilterModel *HomeScreen::nextUpModel() const
+{
+    return m_nextUpModel;
 }
 
 void HomeScreen::openSettings(QString module)

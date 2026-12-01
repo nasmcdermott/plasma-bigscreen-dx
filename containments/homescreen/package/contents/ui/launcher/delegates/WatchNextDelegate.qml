@@ -40,8 +40,12 @@ IconDelegate {
     onClicked: {
         Bigscreen.NavigationSoundEffects.playClickedSound();
         Bigscreen.NavigationRumble.playConfirmRumble();
-        if (delegate.modelIndex >= 0) {
-            Plasmoid.watchNextModel.openDeepLink(delegate.modelIndex);
+        // The row's model may be a kind-filter proxy (Watch Next vs "Next up
+        // for you" rows), so address the card by its stable id rather than a
+        // view row index.
+        const cardId = delegate.modelData ? (delegate.modelData.cardId ?? "") : "";
+        if (cardId.length > 0) {
+            Plasmoid.watchNextModel.openDeepLinkForCardId(cardId);
         }
     }
 

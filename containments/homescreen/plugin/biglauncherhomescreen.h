@@ -18,6 +18,7 @@ class SessionManagement;
 class Shortcuts;
 class BigLauncherDbusAdapterInterface;
 class WatchNextFeedModel;
+class WatchNextKindFilterModel;
 
 class HomeScreen : public Plasma::Containment
 {
@@ -25,6 +26,11 @@ class HomeScreen : public Plasma::Containment
     Q_PROPERTY(ApplicationListSearchModel *applicationListModel READ applicationListModel CONSTANT)
     Q_PROPERTY(FavsListModel *favsListModel READ favsListModel CONSTANT)
     Q_PROPERTY(WatchNextFeedModel *watchNextModel READ watchNextModel CONSTANT)
+    // Kind-split views of watchNextModel (see WatchNextKindFilterModel):
+    // the Watch Next row without "next" cards, and the "Next up for you"
+    // row with only "next" cards.
+    Q_PROPERTY(WatchNextKindFilterModel *watchNextRowModel READ watchNextRowModel CONSTANT)
+    Q_PROPERTY(WatchNextKindFilterModel *nextUpModel READ nextUpModel CONSTANT)
 
 public:
     HomeScreen(QObject *parent, const KPluginMetaData &data, const QVariantList &args);
@@ -35,6 +41,8 @@ public:
     FavsListModel *favsListModel() const;
     Shortcuts *shortcuts() const;
     WatchNextFeedModel *watchNextModel() const;
+    WatchNextKindFilterModel *watchNextRowModel() const;
+    WatchNextKindFilterModel *nextUpModel() const;
 
     Q_INVOKABLE void openSettings(QString module = QString{});
     Q_INVOKABLE void openSearch();
@@ -62,4 +70,6 @@ private:
     SessionManagement *m_session;
     FavsListModel *m_favsListModel;
     WatchNextFeedModel *m_watchNextModel;
+    WatchNextKindFilterModel *m_watchNextRowModel;
+    WatchNextKindFilterModel *m_nextUpModel;
 };

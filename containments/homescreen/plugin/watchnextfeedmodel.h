@@ -85,6 +85,13 @@ public:
      * mechanism: the consumer does no link resolution itself.
      */
     Q_INVOKABLE void openDeepLink(int index);
+    /**
+     * Replays the deepLink of the card with the given card id. Views that
+     * present this model through kind-filter proxies (the separate Watch Next
+     * / "Next up for you" rows) use this instead of openDeepLink(index),
+     * since their row indexes are proxy rows.
+     */
+    Q_INVOKABLE void openDeepLinkForCardId(const QString &cardId);
 
     enum Roles {
         CardIdRole = Qt::UserRole + 1,

@@ -533,6 +533,18 @@ void WatchNextFeedModel::openDeepLink(int index)
     QDesktopServices::openUrl(url);
 }
 
+void WatchNextFeedModel::openDeepLinkForCardId(const QString &cardId)
+{
+    // Stable handle for delegates inside filtered views (e.g. the kind-split
+    // rows), where view indexes are proxy rows, not this model's rows.
+    for (int i = 0; i < m_cards.count(); ++i) {
+        if (m_cards.at(i).id == cardId) {
+            openDeepLink(i);
+            return;
+        }
+    }
+}
+
 void WatchNextFeedModel::scheduleRefresh()
 {
     m_debounce.start();
