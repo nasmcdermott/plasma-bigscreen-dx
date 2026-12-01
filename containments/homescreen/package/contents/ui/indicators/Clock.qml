@@ -16,10 +16,9 @@ import "." as Indicators
 
 Item {
     id: root
-    // Weather visibility contributes to the clock block's height only when shown
-    readonly property bool showWeather: Plasmoid.configuration.showWeather
-    implicitHeight: clockColumn.visible ? clockColumn.implicitHeight + (showWeather && columnWeather.visible ? columnWeather.implicitHeight : 0)
-                                        : clockRow.implicitHeight
+    // clockColumn already includes the weather line, so the column height
+    // accounts for it; the row state keeps the weather inline.
+    implicitHeight: clockColumn.visible ? clockColumn.implicitHeight : clockRow.implicitHeight
     implicitWidth: clockColumn.visible ? clockColumn.implicitWidth : clockRow.implicitWidth
 
     // Expose value that doesn't animate
@@ -54,7 +53,9 @@ Item {
         )
     }
 
-    Component.onCompleted: updateClock(); // update right at startup
+    Component.onCompleted: {
+        updateClock(); // update right at startup
+    }
 
     // update clock when libclock ticks
     Connections {
@@ -134,7 +135,7 @@ Item {
         // Weather inline in the shrunk header state
         Indicators.Weather {
             id: rowWeather
-            visible: root.showWeather && available
+            visible: available
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -179,7 +180,7 @@ Item {
         // Weather line right under the clock (column state)
         Indicators.Weather {
             id: columnWeather
-            visible: root.showWeather && available
+            visible: available
             Layout.alignment: Qt.AlignLeft
         }
     }

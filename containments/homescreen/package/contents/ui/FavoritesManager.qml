@@ -11,6 +11,7 @@ import QtQuick.Controls as Controls
 
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
+import org.kde.plasma.workspace.keyboardlayout as Keyboards
 import org.kde.private.biglauncher
 import org.kde.layershell as LayerShell
 import org.kde.plasma.plasmoid
@@ -387,6 +388,16 @@ Window {
                                     if (text !== Plasmoid.configuration.weatherLocation) {
                                         BigLauncherDbusAdapterInterface.setWeatherLocation(text);
                                     }
+                                }
+                                // Bring the on-screen keyboard up while this
+                                // field is focused, drop it after leaving.
+                                onActiveFocusChanged: {
+                                    if (!Keyboards.KWinVirtualKeyboard.available) {
+                                        return;
+                                    }
+                                    Keyboards.KWinVirtualKeyboard.mode = activeFocus
+                                        ? Keyboards.KWinVirtualKeyboard.AnyInput
+                                        : Keyboards.KWinVirtualKeyboard.Never;
                                 }
                             }
 

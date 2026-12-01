@@ -80,7 +80,7 @@ Item {
         const xhr = new XMLHttpRequest();
         xhr.open("GET", url);
         xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.Done) {
+            if (xhr.readyState !== XMLHttpRequest.DONE) {
                 return;
             }
             geocodePending = false;
@@ -91,9 +91,11 @@ Item {
                     longitude = resp.results[0].longitude;
                     geocodedFor = configuredLocation;
                     refreshWeather();
+                } else {
+                    console.warn("Weather: no geocode results for", configuredLocation);
                 }
             } catch (e) {
-                // Unparseable response: stay without weather until the next cycle.
+                console.warn("Weather: geocode failed:", e);
             }
         };
         xhr.send();
@@ -113,11 +115,12 @@ Item {
         const xhr = new XMLHttpRequest();
         xhr.open("GET", url);
         xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.Done) {
+            if (xhr.readyState !== XMLHttpRequest.DONE) {
                 return;
             }
             try {
                 const resp = JSON.parse(xhr.responseText);
+                console.warn("[Weather] forecast status:", xhr.status);
                 if (resp.current && typeof resp.current.temperature_2m === "number") {
                     temperatureText = i18nc("temperature", "%1°",
                         Math.round(resp.current.temperature_2m));
@@ -126,7 +129,7 @@ Item {
                     conditionText = wmoText(code);
                 }
             } catch (e) {
-                // Keep the last data until a successful refresh.
+                console.warn("Weather: forecast failed:", e);
             }
         };
         xhr.send();
