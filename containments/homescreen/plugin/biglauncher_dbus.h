@@ -58,6 +58,9 @@ public Q_SLOTS: // METHODS
     Q_SCRIPTABLE void setSteamGridDbApiKey(const QString &steamGridDbApiKey);
     Q_SCRIPTABLE QString steamGridDbApiKeyActive();
 
+    Q_SCRIPTABLE void setBoldRowTitles(const bool &boldRowTitles);
+    Q_SCRIPTABLE bool boldRowTitlesActive();
+
     Q_SCRIPTABLE void setShowRecent(const bool &showRecent);
     Q_SCRIPTABLE bool showRecentActive();
 
@@ -96,6 +99,7 @@ Q_SIGNALS: // SIGNALS
     Q_SCRIPTABLE void showWeatherLocationChanged(const bool &msgShowWeatherLocation);
     Q_SCRIPTABLE void showHeroChanged(const bool &msgShowHero);
     Q_SCRIPTABLE void steamGridDbApiKeyChanged(const QString &msgSteamGridDbApiKey);
+    Q_SCRIPTABLE void boldRowTitlesChanged(const bool &msgBoldRowTitles);
     Q_SCRIPTABLE void showRecentChanged(const bool &msgShowRecent);
     Q_SCRIPTABLE void showApplicationsChanged(const bool &msgShowApplications);
     Q_SCRIPTABLE void showGamesChanged(const bool &msgShowGames);

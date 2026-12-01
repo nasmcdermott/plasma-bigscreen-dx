@@ -11,6 +11,7 @@ import QtQuick.Window
 import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
+import org.kde.plasma.plasmoid
 
 FocusScope {
     id: root
@@ -89,7 +90,8 @@ FocusScope {
         }
         text: title
         font.pixelSize: 30
-        font.weight: Font.Light
+        // Row-title weight setting (see "Bold Row Titles" in settings)
+        font.weight: Plasmoid.configuration.boldRowTitles ? Font.DemiBold : Font.Light
         color: 'white'
         visible: root.titleVisible
     }

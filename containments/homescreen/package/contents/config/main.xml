@@ -41,6 +41,9 @@
     <entry name="showHero" type="Bool">
         <default>true</default>
     </entry>
+    <entry name="boldRowTitles" type="Bool">
+        <default>false</default>
+    </entry>
     <entry name="steamGridDbApiKey" type="String">
         <default></default>
     </entry>

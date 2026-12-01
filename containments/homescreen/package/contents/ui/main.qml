@@ -81,6 +81,9 @@ ContainmentItem {
         function onSteamGridDbApiKeyChanged(steamGridDbApiKey) {
             Plasmoid.configuration.steamGridDbApiKey = steamGridDbApiKey;
         }
+        function onBoldRowTitlesChanged(boldRowTitles) {
+            Plasmoid.configuration.boldRowTitles = boldRowTitles;
+        }
         function onShowRecentChanged(showRecent) {
             Plasmoid.configuration.showRecent = showRecent;
         }

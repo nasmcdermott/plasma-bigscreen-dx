@@ -279,6 +279,7 @@ Window {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 KeyNavigation.left: favsContainerAddSection
+                                KeyNavigation.right: favsReorderSection
 
                                 model: Plasmoid.favsListModel
                                 clip: true
@@ -309,6 +310,73 @@ Window {
                                         FavsManager.removeFav(Plasmoid.favsListModel.itemMap(index));
                                         Bigscreen.NavigationRumble.playConfirmRumble()
                                     }
+                                }
+                            }
+
+                            // Reorder column: arrows move the highlighted app
+                            // through the favorites row (same semantics as the
+                            // in-row mover)
+                            ListView {
+                                id: favsReorderSection
+
+                                Layout.margins: Kirigami.Units.gridUnit
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                KeyNavigation.left: favsContainerRemoveSection
+
+                                model: Plasmoid.favsListModel
+                                clip: true
+                                keyNavigationEnabled: false
+                                snapMode: ListView.SnapOneItem
+                                spacing: Kirigami.Units.smallSpacing
+
+                                Kirigami.Theme.inherit: false
+                                Kirigami.Theme.colorSet: Kirigami.Theme.Window
+
+                                header: ColumnLayout {
+                                    spacing: Kirigami.Units.smallSpacing
+
+                                    Item {
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: Kirigami.Units.largeSpacing
+                                    }
+
+                                    Controls.Label {
+                                        text: i18n("Reorder Favorites")
+                                        font.pixelSize: Bigscreen.Units.headingFontPixelSize
+                                        elide: Text.ElideRight
+                                    }
+                                    Controls.Label {
+                                        text: i18n("Use \u25C0 \u25B6 to move the highlighted app")
+                                        color: Kirigami.Theme.disabledTextColor
+                                        elide: Text.ElideRight
+                                    }
+                                }
+
+                                delegate: Bigscreen.ButtonDelegate {
+                                    width: favsReorderSection.width
+                                    text: model.ApplicationNameRole
+                                    icon.name: model.ApplicationIconRole
+                                    trailing: Kirigami.Icon {
+                                        source: "transform-move-horizontal-symbolic"
+                                        implicitWidth: Kirigami.Units.iconSizes.smallMedium
+                                        implicitHeight: Kirigami.Units.iconSizes.smallMedium
+                                    }
+                                }
+
+                                Keys.onLeftPressed: (event) => {
+                                    if (currentIndex > 0) {
+                                        FavsManager.moveFav(Plasmoid.favsListModel.itemMap(currentIndex), currentIndex - 1);
+                                        Bigscreen.NavigationRumble.playNavigationRumble();
+                                    }
+                                    event.accepted = true;
+                                }
+                                Keys.onRightPressed: (event) => {
+                                    if (currentIndex < count - 1) {
+                                        FavsManager.moveFav(Plasmoid.favsListModel.itemMap(currentIndex), currentIndex + 1);
+                                        Bigscreen.NavigationRumble.playNavigationRumble();
+                                    }
+                                    event.accepted = true;
                                 }
                             }
                         }
@@ -505,8 +573,25 @@ Window {
                                 }
                                 KeyNavigation.left: pagePickerList
                                 KeyNavigation.up: showHeroToggle
-                                KeyNavigation.down: showWatchNextToggle
+                                KeyNavigation.down: boldRowTitlesToggle
                             }
+                        }
+
+                        Bigscreen.SwitchDelegate {
+                            id: boldRowTitlesToggle
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+
+                            text: i18n("Bold Row Titles")
+                            description: i18n("Thicker font for the row headings on the home screen")
+                            checked: Plasmoid.configuration.boldRowTitles
+
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: sgdbKeyInput
+                            KeyNavigation.down: showWatchNextToggle
+
+                            onToggled: BigLauncherDbusAdapterInterface.setBoldRowTitles(checked)
                         }
 
                         Bigscreen.SwitchDelegate {
@@ -520,7 +605,7 @@ Window {
                             checked: Plasmoid.configuration.showWatchNext
 
                             KeyNavigation.left: pagePickerList
-                            KeyNavigation.up: sgdbKeyInput
+                            KeyNavigation.up: boldRowTitlesToggle
                             KeyNavigation.down: showRecentToggle
 
                             onToggled: BigLauncherDbusAdapterInterface.setShowWatchNext(checked)

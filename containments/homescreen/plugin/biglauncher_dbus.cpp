@@ -159,6 +159,18 @@ QString BigLauncherDbusAdapterInterface::steamGridDbApiKeyActive()
     return m_config.readEntry("steamGridDbApiKey", QString());
 }
 
+void BigLauncherDbusAdapterInterface::setBoldRowTitles(const bool &boldRowTitles)
+{
+    m_config.writeEntry("boldRowTitles", boldRowTitles);
+    m_config.sync();
+    Q_EMIT boldRowTitlesChanged(boldRowTitles);
+}
+
+bool BigLauncherDbusAdapterInterface::boldRowTitlesActive()
+{
+    return m_config.readEntry("boldRowTitles", false);
+}
+
 void BigLauncherDbusAdapterInterface::setShowRecent(const bool &showRecent)
 {
     m_config.writeEntry("showRecent", showRecent);
