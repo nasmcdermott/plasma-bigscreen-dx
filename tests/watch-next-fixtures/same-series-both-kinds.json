@@ -1,0 +1,69 @@
+{
+ "schemaVersion": 1,
+ "generatedAtMs": 1733000000000,
+ "provider": {
+  "slug": "nuvio",
+  "name": "Nuvio"
+ },
+ "cards": [
+  {
+   "id": "sp-continue-s29e06",
+   "kind": "continue",
+   "type": "tv",
+   "title": "City Endings",
+   "ids": {
+    "tmdb": "0386676",
+    "imdb": "tt0386676"
+   },
+   "series": {
+    "title": "South Park",
+    "season": 29,
+    "episode": 6
+   },
+   "deepLink": "nuvio://play?type=tv&id=tt0386676",
+   "positionMs": 300000,
+   "durationMs": 1300000,
+   "lastEngagementAtMs": 1733000100000,
+   "thumb": "https://example.com/sp6.jpg"
+  },
+  {
+   "id": "sp-next-s29e07",
+   "kind": "next",
+   "type": "tv",
+   "title": "The Next Episode",
+   "ids": {
+    "tmdb": "0386676",
+    "imdb": "tt0386676"
+   },
+   "series": {
+    "title": "South Park",
+    "season": 29,
+    "episode": 7
+   },
+   "deepLink": "nuvio://meta?type=tv&id=tt0386676",
+   "lastEngagementAtMs": 1733000200000,
+   "thumb": "https://example.com/sp7.jpg"
+  },
+  {
+   "id": "sp-continue-dup-provider2",
+   "kind": "continue",
+   "type": "tv",
+   "title": "City Endings 2",
+   "ids": {
+    "tmdb": "0386676",
+    "imdb": "tt0386676"
+   },
+   "series": {
+    "title": "South Park",
+    "season": 29,
+    "episode": 6
+   },
+   "deepLink": "nuvio://play?type=tv&id=tt0386676",
+   "positionMs": 200000,
+   "durationMs": 1300000,
+   "lastEngagementAtMs": 1733000050000,
+   "thumb": "https://example.com/sp6b.jpg"
+  }
+ ],
+ "spec": "watch-next"
+}
