@@ -75,6 +75,15 @@ FocusScope {
         parent: root.windowOverlay
         heroApi: root.heroApi
 
+        // Favorite card to move with the "Move" action
+        property Item mover
+
+        onMoveRequested: {
+            if (mover) {
+                mover.startMoving();
+            }
+        }
+
         onCustomizeRequested: root.pendingImagesDialog = true
     }
 
@@ -84,16 +93,6 @@ FocusScope {
             if (root.pendingImagesDialog) {
                 root.pendingImagesDialog = false;
                 imagesDialog.openFor(optionsDrawer.storageId, optionsDrawer.name);
-            }
-        }
-    }
-
-        // Favorite card to move with the "Move" action
-        property Item mover
-
-        onMoveRequested: {
-            if (mover) {
-                mover.startMoving();
             }
         }
     }
