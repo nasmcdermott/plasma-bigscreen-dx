@@ -124,14 +124,21 @@ Item {
     function loadHeroMap() {
         try {
             const saved = JSON.parse(Plasmoid.configuration.sgdbHeroMap || "{}");
+            // Version bump: drop cached misses from older matching logic so
+            // they retry with the multi-candidate search.
+            const stale = saved["_v"] !== 1;
             for (const title in saved) {
+                if (title === "_v") continue;
+                if (stale && saved[title] === "") continue;
                 appHeroCache[title] = saved[title];
             }
+            if (stale) saveHeroMap();
         } catch (e) { /* corrupt map: ignore */ }
         prefetchTimer.restart();
     }
 
     function saveHeroMap() {
+        appHeroCache["_v"] = 1;
         Plasmoid.configuration.sgdbHeroMap = JSON.stringify(appHeroCache);
     }
 
@@ -160,7 +167,11 @@ Item {
             try {
                 const resp = JSON.parse(xhr.responseText);
                 if (resp.success && resp.data && resp.data.length > 0) {
-                    fetchHeroForGame(title, resp.data[0].id);
+                    // The first autocomplete hit often has no hero art (e.g.
+                    // "Dolphin" the file manager term vs entries that do);
+                    // walk the first few candidates until one has heroes.
+                    const ids = resp.data.slice(0, 4).map(c => c.id);
+                    fetchHeroForGame(title, ids, 0);
                     return; // fetchHeroForGame stores the cache entry
                 }
             } catch (e) { /* fall through to miss */ }
@@ -171,11 +182,17 @@ Item {
         xhr.send();
     }
 
-    function fetchHeroForGame(title, gameId) {
+    function fetchHeroForGame(title, candidateIds, candidateIndex) {
+        if (candidateIndex >= candidateIds.length) {
+            appHeroCache[title] = "";
+            saveHeroMap();
+            resolvingFor = "";
+            return;
+        }
         const xhr = new XMLHttpRequest();
         // /heroes/game/ takes the SGDB internal id that autocomplete returns
         // (unlike /heroes/steam/, which takes Steam appids)
-        xhr.open("GET", "https://www.steamgriddb.com/api/v2/heroes/game/" + gameId);
+        xhr.open("GET", "https://www.steamgriddb.com/api/v2/heroes/game/" + candidateIds[candidateIndex]);
         xhr.setRequestHeader("Authorization", "Bearer " + sgdbApiKey);
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE) return;
@@ -197,12 +214,13 @@ Item {
                     appHeroCache[title] = best ? best.url : "";
                     saveHeroMap();
                 } else {
-                    appHeroCache[title] = "";
-                    saveHeroMap();
+                    // No heroes for this candidate: try the next one.
+                    fetchHeroForGame(title, candidateIds, candidateIndex + 1);
+                    return;
                 }
             } catch (e) {
-                appHeroCache[title] = "";
-                saveHeroMap();
+                fetchHeroForGame(title, candidateIds, candidateIndex + 1);
+                return;
             }
             resolvingFor = "";
         };

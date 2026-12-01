@@ -57,11 +57,14 @@ FocusScope {
                 art: md.background ?? md.thumb ?? md.poster ?? ""
             };
         }
+        // The favorites row's delegate is a FavsMover that wraps the real
+        // tile; the tile exposes name/icon/subtitle.
+        const tile = item.tile ?? item;
         return {
             type: "app",
-            title: item.text ?? "",
-            subtitle: item.subtitle ?? "",
-            icon: item.iconImage ?? ""
+            title: tile.text ?? "",
+            subtitle: tile.subtitle ?? "",
+            icon: tile.iconImage ?? ""
         };
     }
 
