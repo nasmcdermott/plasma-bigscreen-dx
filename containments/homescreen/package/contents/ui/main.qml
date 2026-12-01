@@ -63,6 +63,15 @@ ContainmentItem {
         function onShowWatchNextChanged(showWatchNext) {
             Plasmoid.configuration.showWatchNext = showWatchNext;
         }
+        function onShowWeatherChanged(showWeather) {
+            Plasmoid.configuration.showWeather = showWeather;
+        }
+        function onWeatherLocationChanged(weatherLocation) {
+            Plasmoid.configuration.weatherLocation = weatherLocation;
+        }
+        function onWeatherUnitsChanged(weatherUnits) {
+            Plasmoid.configuration.weatherUnits = weatherUnits;
+        }
         function onShowRecentChanged(showRecent) {
             Plasmoid.configuration.showRecent = showRecent;
         }

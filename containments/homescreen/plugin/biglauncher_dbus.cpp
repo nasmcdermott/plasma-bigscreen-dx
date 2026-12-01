@@ -87,6 +87,42 @@ bool BigLauncherDbusAdapterInterface::showWatchNextActive()
     return m_config.readEntry("showWatchNext", true);
 }
 
+void BigLauncherDbusAdapterInterface::setShowWeather(const bool &showWeather)
+{
+    m_config.writeEntry("showWeather", showWeather);
+    m_config.sync();
+    Q_EMIT showWeatherChanged(showWeather);
+}
+
+bool BigLauncherDbusAdapterInterface::showWeatherActive()
+{
+    return m_config.readEntry("showWeather", true);
+}
+
+void BigLauncherDbusAdapterInterface::setWeatherLocation(const QString &weatherLocation)
+{
+    m_config.writeEntry("weatherLocation", weatherLocation);
+    m_config.sync();
+    Q_EMIT weatherLocationChanged(weatherLocation);
+}
+
+QString BigLauncherDbusAdapterInterface::weatherLocationActive()
+{
+    return m_config.readEntry("weatherLocation", QString());
+}
+
+void BigLauncherDbusAdapterInterface::setWeatherUnits(const QString &weatherUnits)
+{
+    m_config.writeEntry("weatherUnits", weatherUnits);
+    m_config.sync();
+    Q_EMIT weatherUnitsChanged(weatherUnits);
+}
+
+QString BigLauncherDbusAdapterInterface::weatherUnitsActive()
+{
+    return m_config.readEntry("weatherUnits", QStringLiteral("celsius"));
+}
+
 void BigLauncherDbusAdapterInterface::setShowRecent(const bool &showRecent)
 {
     m_config.writeEntry("showRecent", showRecent);

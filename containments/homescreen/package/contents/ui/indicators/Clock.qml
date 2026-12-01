@@ -11,10 +11,15 @@ import QtQml
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PC3
 import org.kde.plasma.clock
+import org.kde.plasma.plasmoid
+import "." as Indicators
 
 Item {
     id: root
-    implicitHeight: clockColumn.visible ? clockColumn.implicitHeight : clockRow.implicitHeight
+    // Weather visibility contributes to the clock block's height only when shown
+    readonly property bool showWeather: Plasmoid.configuration.showWeather
+    implicitHeight: clockColumn.visible ? clockColumn.implicitHeight + (showWeather && columnWeather.visible ? columnWeather.implicitHeight : 0)
+                                        : clockRow.implicitHeight
     implicitWidth: clockColumn.visible ? clockColumn.implicitWidth : clockRow.implicitWidth
 
     // Expose value that doesn't animate
@@ -126,6 +131,13 @@ Item {
             text: root.dateString
         }
 
+        // Weather inline in the shrunk header state
+        Indicators.Weather {
+            id: rowWeather
+            visible: root.showWeather && available
+            Layout.alignment: Qt.AlignVCenter
+        }
+
         Item {
             Layout.fillWidth: true
         }
@@ -162,6 +174,13 @@ Item {
             Layout.leftMargin: columnTimeLabel.text.startsWith('1') ? Kirigami.Units.largeSpacing : 0
 
             text: root.dateString
+        }
+
+        // Weather line right under the clock (column state)
+        Indicators.Weather {
+            id: columnWeather
+            visible: root.showWeather && available
+            Layout.alignment: Qt.AlignLeft
         }
     }
 }

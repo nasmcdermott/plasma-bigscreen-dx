@@ -1,0 +1,186 @@
+// SPDX-FileCopyrightText: 2026 Bigscreen DX Agent <agent@plasma-bigscreen-dx.local>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+// Weather line for the home header, powered by Open-Meteo (https://open-meteo.com):
+// a free, no-API-key forecast service. The configured location string is
+// resolved once via Open-Meteo's geocoding endpoint; the resolved coordinates
+// are kept for the shell session and the forecast is refreshed every 30 min.
+// Unreachable service or an unknown city simply hides the line (no noise).
+
+import QtQuick
+import QtQml
+
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasmoid
+import org.kde.plasma.clock
+
+Item {
+    id: root
+
+    readonly property bool available: showWeather && hasData
+    readonly property bool showWeather: Plasmoid.configuration.showWeather
+    readonly property string configuredLocation: Plasmoid.configuration.weatherLocation.trim()
+    readonly property bool useFahrenheit: Plasmoid.configuration.weatherUnits === "fahrenheit"
+
+    // Display model
+    property string temperatureText: ""
+    property string conditionIcon: ""
+    property string conditionText: ""
+    readonly property bool hasData: temperatureText !== ""
+
+    // Geocode state
+    property real latitude: 0
+    property real longitude: 0
+    property bool geocodePending: false
+    property string geocodedFor: "" // location string the coords belong to
+
+    Timer {
+        id: refreshTimer
+        interval: 30 * 60 * 1000
+        repeat: true
+        running: root.showWeather && root.configuredLocation !== ""
+        onTriggered: root.refreshWeather()
+    }
+
+    onConfiguredLocationChanged: {
+        // New location: drop everything and re-resolve promptly.
+        latitude = 0;
+        longitude = 0;
+        temperatureText = "";
+        conditionIcon = "";
+        conditionText = "";
+        geocodeTimer.restart();
+        refreshTimer.restart();
+    }
+    onUseFahrenheitChanged: refreshWeather()
+
+    Timer {
+        id: geocodeTimer
+        interval: 2000 // let the user finish typing before firing a request
+        onTriggered: root.refreshGeocode()
+    }
+
+    Component.onCompleted: {
+        if (configuredLocation !== "") {
+            refreshGeocode();
+        }
+    }
+
+    function refreshGeocode() {
+        if (configuredLocation === "") {
+            return;
+        }
+        if (configuredLocation === geocodedFor) {
+            refreshWeather();
+            return;
+        }
+        geocodePending = true;
+        const url = "https://geocoding-api.open-meteo.com/v1/search?name=" +
+            encodeURIComponent(configuredLocation) + "&count=1&language=en&format=json";
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", url);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== XMLHttpRequest.Done) {
+                return;
+            }
+            geocodePending = false;
+            try {
+                const resp = JSON.parse(xhr.responseText);
+                if (resp.results && resp.results.length > 0) {
+                    latitude = resp.results[0].latitude;
+                    longitude = resp.results[0].longitude;
+                    geocodedFor = configuredLocation;
+                    refreshWeather();
+                }
+            } catch (e) {
+                // Unparseable response: stay without weather until the next cycle.
+            }
+        };
+        xhr.send();
+    }
+
+    function refreshWeather() {
+        // Coords are 0/0-checked; a resolved geocode always sets both (and
+        // geocodedFor), so a non-empty geocodedFor is the “have coords” flag.
+        if (geocodePending || configuredLocation === "" || geocodedFor === "") {
+            return;
+        }
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=" + latitude +
+            "&longitude=" + longitude +
+            "&current=temperature_2m,weather_code,is_day" +
+            "&temperature_unit=" + (useFahrenheit ? "fahrenheit" : "celsius") +
+            "&timezone=auto";
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", url);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== XMLHttpRequest.Done) {
+                return;
+            }
+            try {
+                const resp = JSON.parse(xhr.responseText);
+                if (resp.current && typeof resp.current.temperature_2m === "number") {
+                    temperatureText = i18nc("temperature", "%1°",
+                        Math.round(resp.current.temperature_2m));
+                    const code = resp.current.weather_code;
+                    conditionIcon = wmoIcon(code, resp.current.is_day === 1);
+                    conditionText = wmoText(code);
+                }
+            } catch (e) {
+                // Keep the last data until a successful refresh.
+            }
+        };
+        xhr.send();
+    }
+
+    // WMO weather interpretation codes (0-99) → Plasma weather icons.
+    function wmoIcon(code, isDay) {
+        const nightSuffix = isDay ? "" : "-night";
+        if (code === 0) return "weather-clear" + nightSuffix;
+        if (code === 1 || code === 2) return "weather-few-clouds" + nightSuffix;
+        if (code === 3) return "weather-clouds" + nightSuffix;
+        if (code === 45 || code === 48) return "weather-fog";
+        if ((code >= 51 && code <= 57) || (code >= 80 && code <= 82)) return "weather-showers" + nightSuffix;
+        if ((code >= 61 && code <= 67) || code === 85 || code === 86) return "weather-snow" + (code <= 67 ? "-raster" : "");
+        if (code >= 71 && code <= 77) return "weather-snow";
+        if ((code >= 95 && code <= 99)) return "weather-storm";
+        return "weather-clouds" + nightSuffix;
+    }
+
+    function wmoText(code) {
+        if (code === 0) return i18n("Clear");
+        if (code === 1 || code === 2) return i18n("Partly cloudy");
+        if (code === 3) return i18n("Cloudy");
+        if (code === 45 || code === 48) return i18n("Fog");
+        if ((code >= 51 && code <= 57)) return i18n("Drizzle");
+        if ((code >= 61 && code <= 65)) return i18n("Rain");
+        if (code === 66 || code === 67) return i18n("Freezing rain");
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return i18n("Snow");
+        if ((code >= 80 && code <= 82)) return i18n("Showers");
+        if (code === 95) return i18n("Thunderstorm");
+        if (code === 96 || code === 99) return i18n("Thunderstorm with hail");
+        return "";
+    }
+
+    implicitWidth: row.implicitWidth
+    implicitHeight: row.implicitHeight
+
+    Row {
+        id: row
+        spacing: Kirigami.Units.smallSpacing
+
+        Kirigami.Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            source: root.conditionIcon
+            isMask: false
+            visible: root.conditionIcon !== ""
+            implicitWidth: Kirigami.Units.iconSizes.smallMedium
+            implicitHeight: Kirigami.Units.iconSizes.smallMedium
+        }
+
+        Kirigami.Heading {
+            anchors.verticalCenter: parent.verticalCenter
+            level: 3
+            text: root.temperatureText
+        }
+    }
+}

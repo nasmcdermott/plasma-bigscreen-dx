@@ -139,7 +139,7 @@ Window {
                         spacing: Kirigami.Units.largeSpacing
                         keyNavigationEnabled: true
 
-                        KeyNavigation.right: [favsContainerAddSection, showWatchNextToggle, hiddenAppsList][root.currentPageIndex]
+                        KeyNavigation.right: [favsContainerAddSection, showWeatherToggle, hiddenAppsList][root.currentPageIndex]
 
                         model: [i18n("Favorites"), i18n("Launcher Sections"), i18n("Hidden Apps")]
 
@@ -329,6 +329,91 @@ Window {
                         }
 
                         Bigscreen.SwitchDelegate {
+                            id: showWeatherToggle
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+
+                            text: i18n("Show Weather")
+                            description: i18n("Current temperature and conditions under the clock (Open-Meteo, free, no API key)")
+                            checked: Plasmoid.configuration.showWeather
+
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.down: weatherLocationField
+
+                            onToggled: BigLauncherDbusAdapterInterface.setShowWeather(checked)
+                        }
+
+                        Bigscreen.InlineMessage {
+                            id: weatherLocationHint
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            visible: showWeatherToggle.checked && Plasmoid.configuration.weatherLocation.trim() === ""
+                            type: Kirigami.MessageType.Information
+                            iconSource: "weather-clear"
+                            text: i18n("Set a location below to show the weather")
+                        }
+
+                        RowLayout {
+                            id: weatherLocationField
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            spacing: Kirigami.Units.largeSpacing
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: Kirigami.Units.smallSpacing
+
+                                Controls.Label {
+                                    text: i18n("Location")
+                                    color: "white"
+                                }
+                                Controls.Label {
+                                    Layout.fillWidth: true
+                                    text: i18n("City for the weather, e.g. \"Portland\" or \"Berlin, DE\"")
+                                    color: Qt.rgba(1, 1, 1, 0.6)
+                                    font.pixelSize: 14
+                                    wrapMode: Text.Wrap
+                                }
+                            }
+
+                            Controls.TextField {
+                                id: weatherLocationInput
+                                Layout.preferredWidth: Kirigami.Units.gridUnit * 9
+                                text: Plasmoid.configuration.weatherLocation
+                                placeholderText: i18n("City name")
+                                onEditingFinished: {
+                                    if (text !== Plasmoid.configuration.weatherLocation) {
+                                        BigLauncherDbusAdapterInterface.setWeatherLocation(text);
+                                    }
+                                }
+                            }
+
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: showWeatherToggle
+                            KeyNavigation.down: weatherUnitsToggle
+                        }
+
+                        Bigscreen.SwitchDelegate {
+                            id: weatherUnitsToggle
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+
+                            text: i18n("Fahrenheit")
+                            description: checked ? i18n("Showing Fahrenheit") : i18n("Showing Celsius")
+                            checked: Plasmoid.configuration.weatherUnits === "fahrenheit"
+
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: weatherLocationField
+                            KeyNavigation.down: showWatchNextToggle
+
+                            onToggled: BigLauncherDbusAdapterInterface.setWeatherUnits(checked ? "fahrenheit" : "celsius")
+                        }
+
+                        Bigscreen.SwitchDelegate {
                             id: showWatchNextToggle
                             Layout.fillWidth: true
                             Layout.leftMargin: Kirigami.Units.gridUnit
@@ -339,6 +424,7 @@ Window {
                             checked: Plasmoid.configuration.showWatchNext
 
                             KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: weatherUnitsToggle
                             KeyNavigation.down: showRecentToggle
 
                             onToggled: BigLauncherDbusAdapterInterface.setShowWatchNext(checked)
