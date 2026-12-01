@@ -23,6 +23,7 @@ Bigscreen.SidebarOverlay {
     property bool canMove: false
 
     signal moveRequested()
+    signal customizeRequested()
 
     readonly property bool favorite: favoriteIds.includes(storageId)
     property var favoriteIds: []
@@ -111,7 +112,9 @@ Bigscreen.SidebarOverlay {
             }
             break;
         case "customizeImages":
-            imagesDialog.openFor(root.storageId, root.name);
+            // The dialog opens after this drawer has closed (it must not
+            // stack on top of it) — LauncherMenu handles the handoff.
+            root.customizeRequested();
             break;
         }
     }

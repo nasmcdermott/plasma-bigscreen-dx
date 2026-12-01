@@ -51,10 +51,42 @@ FocusScope {
 
     readonly property Item windowOverlay: Controls.Overlay.overlay
 
+    // Customize Images opens after the drawer has fully closed, so the
+    // two overlays never stack on top of each other.
+    property bool pendingImagesDialog: false
+
+    AppImagesDialog {
+        id: imagesDialog
+        parent: root.windowOverlay
+        heroApi: root.heroApi
+    }
+
+    Connections {
+        target: imagesDialog
+        // Re-home after the dialog closes (it hides, it doesn't destroy —
+        // focus would otherwise stay inside the hidden fields)
+        function onClosed() {
+            launcherHome.activateAppView();
+        }
+    }
+
     AppOptionsDrawer {
         id: optionsDrawer
         parent: root.windowOverlay
         heroApi: root.heroApi
+
+        onCustomizeRequested: root.pendingImagesDialog = true
+    }
+
+    Connections {
+        target: optionsDrawer
+        function onClosed() {
+            if (root.pendingImagesDialog) {
+                root.pendingImagesDialog = false;
+                imagesDialog.openFor(optionsDrawer.storageId, optionsDrawer.name);
+            }
+        }
+    }
 
         // Favorite card to move with the "Move" action
         property Item mover

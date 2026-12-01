@@ -26,8 +26,9 @@ Bigscreen.SidebarOverlay {
         const o = heroApi ? heroApi.appOverride(storageId) : null;
         heroUrlField.text = (o && o.hero) || "";
         logoUrlField.text = (o && o.logo) || "";
-        heroUrlField.forceActiveFocus();
         open();
+        // Focus after open() so the overlay is visible when the OSK rises
+        heroUrlField.forceActiveFocus();
     }
 
     function save() {
