@@ -409,10 +409,11 @@ void WatchNextFeedModel::parseFeedDocument(const QJsonObject &root, const QStrin
                 card.subtitle = episodeInfo;
             }
         } else {
-            // Non-episode cards carry no episode info; a descriptive line
-            // (genres · release year) is the most useful subtitle, with the
-            // provider name as fallback (matches how streaming rows label
-            // movie tiles).
+            // Non-episode cards carry no episode info; the descriptive line
+            // (genres · release year) is the subtitle when the producer
+            // enriched the card. No provider/source fallback: a source label
+            // is not a description (user request — the row showed
+            // "Comet | ElfHosted | TB+RD" or "nuvio" until enrichment lands).
             QStringList meta;
             for (int i = 0; i < 2 && i < card.genres.size(); ++i) {
                 meta.append(card.genres.at(i));
@@ -421,9 +422,6 @@ void WatchNextFeedModel::parseFeedDocument(const QJsonObject &root, const QStrin
                 meta.append(QString::number(card.releaseYear));
             }
             card.subtitle = meta.join(u" \u00b7 "_s);
-            if (card.subtitle.isEmpty()) {
-                card.subtitle = card.providerName;
-            }
         }
 
         card.portableKeys = computePortableKeys(provider, card.id, obj.value("ids"_L1).toObject());

@@ -27,7 +27,9 @@ IconDelegate {
     // sent (spec §3: poster 2:3, thumb/background 16:9).
     artwork: modelData ? ((modelData.thumb ?? "") || (modelData.background ?? "") || (modelData.poster ?? "")) : ""
     text: modelData ? (modelData.title ?? "") : ""
-    subtitle: modelData ? ((modelData.subtitle ?? "") || (modelData.providerName ?? "") || (modelData.provider ?? "")) : ""
+    // Producer-provided subtitle only ("S# E# · epTitle" or "Genre · Genre · Year").
+    // No provider/source fallback: source labels are not descriptions (user request).
+    subtitle: modelData ? (modelData.subtitle ?? "") : ""
     useIconColors: false
 
     // Kind badge (continue | next | new | watchlist); unknown kinds show raw
