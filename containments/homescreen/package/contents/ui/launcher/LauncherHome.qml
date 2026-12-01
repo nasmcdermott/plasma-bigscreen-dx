@@ -54,6 +54,7 @@ FocusScope {
                 type: "media",
                 title: md.title ?? "",
                 subtitle: md.subtitle ?? "",
+                logo: md.logo ?? "",
                 art: md.background ?? md.thumb ?? md.poster ?? ""
             };
         }
@@ -104,10 +105,13 @@ FocusScope {
 
     // When the shell window becomes active again (e.g. returning from a
     // launched application), a feed refresh may have destroyed the focused
-    // media delegate while we were inactive — re-home the focus.
+    // media delegate while we were inactive. Re-home unconditionally: a
+    // stale/detached focus target leaves activeFocusItem non-null, which
+    // previously skipped this and left key navigation dead until the quick
+    // menu was opened and closed.
     Window.onActiveChanged: {
-        if (Window.active && !Window.window.activeFocusItem) {
-            activateAppView();
+        if (Window.active) {
+            Qt.callLater(activateAppView);
         }
     }
 
@@ -283,6 +287,10 @@ FocusScope {
 
                 visible: Plasmoid.configuration.showRecent && count > 0
                 currentIndex: 0
+                // Temporary diagnostic: why is the Recent row hidden?
+                onCountChanged: console.warn("[recent] count:", count,
+                    "showRecent:", Plasmoid.configuration.showRecent,
+                    "visible:", visible)
                 focus: visible && (favAppsView.currentViewUpwards === root.navigationUp)
                 onActiveFocusChanged: if (activeFocus)
                     launcherHomeColumn.currentSection = recentView

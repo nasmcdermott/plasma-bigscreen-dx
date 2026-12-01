@@ -54,10 +54,26 @@ Item {
         // Resolution is triggered from onHeroDataChanged (not here) to keep
         // side effects out of this binding.
         if (heroData.type === "app") {
-            return appHeroCache[heroData.title] ?? ""; // "" = known miss
+            return appHeroCache[heroData.title]?.h ?? ""; // "" = known miss
         }
         return "";
     }
+
+    // Logo (SGDB for apps; the spec's `logo` field for media when present)
+    readonly property string heroLogo: {
+        cacheVersion; // dependency: re-evaluate when the cache updates
+        if (!heroData) return "";
+        if (heroData.type === "media") {
+            return heroData.logo || "";
+        }
+        if (heroData.type === "app") {
+            return appHeroCache[heroData.title]?.l ?? "";
+        }
+        return "";
+    }
+
+    // Bumped on every cache mutation so hero bindings re-evaluate
+    property int cacheVersion: 0
 
     onHeroDataChanged: {
         if (!heroData || heroData.type !== "app" || heroData.title === ""
@@ -109,6 +125,19 @@ Item {
         width: parent.width - Kirigami.Units.gridUnit * 8
         spacing: 0
 
+        // Title logo (SGDB logo art for apps; spec `logo` for media when
+        // present), falling back to the text title
+        Image {
+            visible: root.heroLogo !== ""
+            source: root.heroLogo
+            fillMode: Image.PreserveAspectFit
+            asynchronous: true
+            Layout.alignment: Qt.AlignLeft
+            Layout.maximumWidth: parent.width
+            Layout.maximumHeight: Kirigami.Units.gridUnit * 5
+            Layout.bottomMargin: visible ? Kirigami.Units.smallSpacing : 0
+        }
+
         Kirigami.Heading {
             level: 1
             font.pixelSize: 40
@@ -116,6 +145,7 @@ Item {
             color: "white"
             elide: Text.ElideRight
             Layout.fillWidth: true
+            visible: root.heroLogo === ""
             text: heroData ? (heroData.title || "") : ""
         }
 
@@ -139,7 +169,7 @@ Item {
             const saved = JSON.parse(Plasmoid.configuration.sgdbHeroMap || "{}");
             // Version bump: drop cached results from older matching logic so
             // they retry with the phrase-first ranked search.
-            const stale = saved["_v"] !== 7;
+            const stale = saved["_v"] !== 8;
             for (const title in saved) {
                 if (title === "_v") continue;
                 if (stale) continue;
@@ -151,8 +181,9 @@ Item {
     }
 
     function saveHeroMap() {
-        appHeroCache["_v"] = 7;
+        appHeroCache["_v"] = 8;
         Plasmoid.configuration.sgdbHeroMap = JSON.stringify(appHeroCache);
+        cacheVersion++;
     }
 
     // Clean a term into a plausible game/storefront search phrase: drop
@@ -237,7 +268,7 @@ Item {
             searchHeroesFor(title, phases, phaseIndex + 1);
         } else {
             resolvingFor = "";
-            appHeroCache[title] = ""; // known miss: don't refetch every focus
+            appHeroCache[title] = { h: "", l: "" }; // known miss: don't refetch
             saveHeroMap();
         }
     }
@@ -246,6 +277,10 @@ Item {
 
     function fetchHeroForGame(title, candidateIds, candidateIndex, phases, phaseIndex) {
         if (candidateIndex >= candidateIds.length) {
+            if (appHeroCache[title] === undefined) {
+                appHeroCache[title] = { h: "", l: "" }; // known miss
+                saveHeroMap();
+            }
             nextHeroPhase(title, phases, phaseIndex);
             return;
         }
@@ -282,12 +317,50 @@ Item {
                 }
             } catch (e) { /* fall through */ }
             if (found !== null) {
-                appHeroCache[title] = found;
+                appHeroCache[title] = { h: found, l: appHeroCache[title]?.l || "" };
                 saveHeroMap();
+                fetchLogoForGame(title, candidateIds[candidateIndex]);
                 resolvingFor = "";
             } else {
                 fetchHeroForGame(title, candidateIds, candidateIndex + 1, phases, phaseIndex);
             }
+        };
+        xhr.send();
+    }
+
+    function fetchLogoForGame(title, gameId) {
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", "https://www.steamgriddb.com/api/v2/logos/game/" + gameId);
+        xhr.setRequestHeader("Authorization", "Bearer " + sgdbApiKey);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== XMLHttpRequest.DONE) return;
+            let logo = "";
+            try {
+                const resp = JSON.parse(xhr.responseText);
+                if (resp.success && resp.data && resp.data.length > 0) {
+                    // Official first, then widest; skip joke/NSFW/animated
+                    let best = null;
+                    for (const candidate of resp.data) {
+                        if (candidate.width < 400) continue;
+                        if (candidate.humor || candidate.nsfw) continue;
+                        if ((candidate.mime || "").includes("gif")) continue;
+                        const official = candidate.style === "official" ? 0 : 1;
+                        if (!best
+                            || official < (best.style === "official" ? 0 : 1)
+                            || (official === (best.style === "official" ? 0 : 1)
+                                && candidate.width > best.width)) {
+                            best = candidate;
+                        }
+                    }
+                    logo = best ? best.url : "";
+                }
+            } catch (e) { /* no logo: keep text title */ }
+            if (appHeroCache[title] === undefined) {
+                appHeroCache[title] = { h: "", l: logo };
+            } else {
+                appHeroCache[title].l = logo;
+            }
+            saveHeroMap();
         };
         xhr.send();
     }
