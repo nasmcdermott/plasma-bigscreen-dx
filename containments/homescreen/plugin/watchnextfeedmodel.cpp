@@ -13,6 +13,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
+#include <QRegularExpression>
 #include <QJsonDocument>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -363,6 +364,18 @@ void WatchNextFeedModel::parseFeedDocument(const QJsonObject &root, const QStrin
             // Feed-level display name (§1.3 TXT name=) as a lenient fallback
             // for minimal producers that omit the provider object.
             card.providerName = m_feedDisplayNames.value(provider);
+        }
+        if (card.providerName.isEmpty()) {
+            // Last resort: the provider slug (drop-dir file base name or
+            // host-based slug). Prettified for display; the source badge in
+            // the UI resolves icons from it.
+            QStringList words = provider.split(QRegularExpression(QStringLiteral("[-_\\s]")), Qt::SkipEmptyParts);
+            for (QString &w : words) {
+                if (!w.isEmpty()) {
+                    w[0] = w[0].toUpper();
+                }
+            }
+            card.providerName = words.join(QLatin1Char(' '));
         }
 
         // Descriptive metadata, read §4-leniently (unknown/absent fields are

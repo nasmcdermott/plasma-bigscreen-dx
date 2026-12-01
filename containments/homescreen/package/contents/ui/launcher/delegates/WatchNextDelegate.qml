@@ -44,9 +44,16 @@ IconDelegate {
     // app's icon once the bridge publishes provider.icon; see
     // docs/waydroid-leanback-bridge.md).
     readonly property string providerName: modelData ? (modelData.providerName ?? "") : ""
-    readonly property string providerIconName: {
-        const n = delegate.providerName.toLowerCase();
-        if (n.indexOf("nuvio") >= 0) return "com.nuvio.media.desktop";
+    // Provider display name → badge artwork. Known producers resolve to a
+    // local icon file (Image is used instead of Kirigami.Icon: live-tested,
+    // the theme-icon item rendered these sources unreliably inside the card
+    // overlay). Unknown producers resolve to "" and the badge shows a
+    // neutral source glyph. Once the spec gains provider.icon (an https URL
+    // or icon name), a producer-published icon goes through the same slot.
+    function providerIconSource(name) {
+        const n = (name ?? "").toLowerCase();
+        if (n.indexOf("nuvio") >= 0)
+            return "/usr/share/icons/hicolor/512x512/apps/com.nuvio.media.desktop.png";
         return "";
     }
 
@@ -138,10 +145,18 @@ IconDelegate {
                 radius: height / 2
                 color: Qt.rgba(0, 0, 0, 0.6)
 
-                Kirigami.Icon {
+                Image {
+                    visible: delegate.providerIconSource(delegate.providerName) !== ""
                     anchors.fill: parent
                     anchors.margins: Kirigami.Units.smallSpacing * 0.75
-                    source: delegate.providerIconName || "video-display"
+                    fillMode: Image.PreserveAspectFit
+                    source: delegate.providerIconSource(delegate.providerName)
+                }
+                Kirigami.Icon {
+                    visible: delegate.providerIconSource(delegate.providerName) === ""
+                    anchors.fill: parent
+                    anchors.margins: Kirigami.Units.smallSpacing * 0.75
+                    source: "video-display"
                 }
             }
         }
