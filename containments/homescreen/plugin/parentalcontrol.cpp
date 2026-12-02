@@ -207,10 +207,11 @@ QString ParentalControl::installPin(const QString &pin)
     if (record.isEmpty()) {
         return QStringLiteral("error:%1").arg(directError);
     }
-    QTemporaryFile tmp(QStringLiteral("bigscreen-pin-XXXXXX.conf"));
+    QTemporaryFile tmp(QStringLiteral("/tmp/bigscreen-pin-XXXXXX.conf"));
     if (!tmp.open()) {
         return QStringLiteral("error:%1").arg(tmp.errorString());
     }
+    tmp.setPermissions(QFile::ReadOwner | QFile::WriteOwner);
     if (tmp.write(record) != record.size()) {
         return QStringLiteral("error:temp write");
     }
