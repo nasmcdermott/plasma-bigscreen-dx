@@ -68,6 +68,15 @@ Bigscreen.SidebarOverlay {
         root.page = (root.page + 1) % root.digitPages.length;
     }
 
+    // Hold-OK page flip: tap submits; holding ~700ms cycles pages.
+    // (Key_Menu is a KGlobalAccel global — Tasks Overview — so on a real
+    // remote it never reaches the app; hold-OK is the input that works.)
+    Timer {
+        id: okHoldTimer
+        interval: 700
+        onTriggered: root.cyclePage()
+    }
+
     function handleDirectionKey(key) {
         const page = root.digitPages[root.page] ?? [];
         switch (key) {
@@ -327,7 +336,7 @@ Bigscreen.SidebarOverlay {
             wrapMode: Text.WordWrap
             color: Kirigami.Theme.disabledTextColor
             font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.9
-            text: i18n("Arrows type the shown digits · Menu flips pages · OK submits · Back deletes")
+            text: i18n("Arrows type the shown digits · Hold OK to flip pages · Back deletes")
         }
 
         // Fire-TV directional ring: 1 up, 2 right, 3 down, 4 left, 0 center.
@@ -343,40 +352,70 @@ Bigscreen.SidebarOverlay {
             property Item firstTile: tileUp
                 property Item submitTile: tileSubmit
 
-            component PinTile: QQC2.AbstractButton {
+            // OK (Return/Enter/Space) lives here, above the tiles, so no
+            // tile handles it: unhandled key events bubble up. A tap
+            // submits; holding ~700ms flips digit pages.
+            Keys.onPressed: (event) => {
+                const ok = event.key === Qt.Key_Return
+                    || event.key === Qt.Key_Enter
+                    || event.key === Qt.Key_Space;
+                if (ok && !event.isAutoRepeat) {
+                    okHoldTimer.restart();
+                    event.accepted = true;
+                }
+            }
+            Keys.onReleased: (event) => {
+                const ok = event.key === Qt.Key_Return
+                    || event.key === Qt.Key_Enter
+                    || event.key === Qt.Key_Space;
+                if (ok && !event.isAutoRepeat) {
+                    if (okHoldTimer.running) {
+                        okHoldTimer.stop();
+                        root.submit();
+                    }
+                    event.accepted = true;
+                }
+            }
+
+            // Plain Item + MouseArea, NOT AbstractButton: controls consume
+            // Return/Enter/Space presses before Keys handlers, which broke
+            // tap-to-submit. Item passes key events straight to Keys.
+            component PinTile: Item {
                 id: tile
 
                 property string label
                 property string actionId
                 property string digit
-                // Small tiles for the 5-9 row; the ring uses the full size.
+                // Small tiles for the bottom row; the ring uses the full size.
                 property bool small: false
 
                 implicitWidth: small ? Kirigami.Units.gridUnit * 2.6 : Kirigami.Units.gridUnit * 3.5
                 implicitHeight: implicitWidth
 
-                contentItem: QQC2.Label {
+                Rectangle {
+                    radius: width / 2
+                    anchors.fill: parent
+                    color: tile.activeFocus ? Kirigami.Theme.highlightColor : Kirigami.Theme.alternateBackgroundColor
+                    border.color: tile.activeFocus ? Kirigami.Theme.highlightColor : Kirigami.Theme.alternateBackgroundColor
+                    border.width: tile.activeFocus ? 2 : 1
+                }
+                QQC2.Label {
+                    anchors.fill: parent
                     text: tile.label
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     font.pixelSize: Kirigami.Units.gridUnit * 1.3
-                    color: tile.visualFocus ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+                    color: tile.activeFocus ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
                 }
-                background: Rectangle {
-                    radius: width / 2
-                    color: tile.visualFocus ? Kirigami.Theme.highlightColor : Kirigami.Theme.alternateBackgroundColor
-                    border.color: tile.visualFocus ? Kirigami.Theme.highlightColor
-                        : (Kirigami.Theme.separatorColor ?? tile.background.color)
-                    border.width: tile.visualFocus ? 2 : 1
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.pressTile(tile)
                 }
 
                 onFocusChanged: root.padHasFocus = focus
-                onClicked: root.pressTile(tile)
 
-                // Fire-TV-style: directions enter digits directly, any tile
-                // focused. Digits 5-9 beyond the ring still work when a real
-                // number key exists; 0 via the remote's number key or the
-                // pointer. Back deletes / returns to typing / closes.
+                // Digits (number row), directions, Back, Menu. OK/submit is
+                // handled at the ring level so it always sees press+release.
                 Keys.onPressed: (event) => {
                     const ch = event.text;
                     if (ch >= "0" && ch <= "9") {
@@ -390,7 +429,7 @@ Bigscreen.SidebarOverlay {
                         return;
                     }
                     if (event.key === Qt.Key_Menu) {
-                        root.cyclePage();
+                        if (!event.isAutoRepeat) root.cyclePage();
                         event.accepted = true;
                         return;
                     }
@@ -398,15 +437,11 @@ Bigscreen.SidebarOverlay {
                     if (digit !== null) {
                         root.pressDigit(digit);
                         event.accepted = true;
+                    } else {
+                        // Let OK/Enter/Space (and anything else) bubble to ring
+                        event.accepted = false;
                     }
                 }
-                Keys.onReturnPressed: (event) => { root.submit(); event.accepted = true; }
-                Keys.onEnterPressed: (event) => { root.submit(); event.accepted = true; }
-                Keys.onSpacePressed: (event) => { root.submit(); event.accepted = true; }
-                Keys.onLeftPressed: (event) => { root.pressDigit("4"); event.accepted = true; }
-                Keys.onRightPressed: (event) => { root.pressDigit("2"); event.accepted = true; }
-                Keys.onUpPressed: (event) => { root.pressDigit("1"); event.accepted = true; }
-                Keys.onDownPressed: (event) => { root.pressDigit("3"); event.accepted = true; }
             }
 
             readonly property real radius: (implicitWidth / 2) - Kirigami.Units.gridUnit * 1.75

@@ -45,6 +45,23 @@ Kirigami.ScrollablePage {
         root.page = (root.page + 1) % root.digitPages.length;
     }
 
+    // Hold-OK page flip: tap submits; holding 700ms cycles pages.
+    // (Key_Menu is a KGlobalAccel global — opens Tasks Overview — so the
+    // remote's menu key never reaches this page; the hold is the path.)
+    property int _okHoldCount: 0
+    Timer {
+        id: _okHoldTimer
+        interval: 700
+        onTriggered: {
+            root._okHoldCount = 0;
+            root.cyclePage();
+        }
+    }
+
+    // The settings app hands focus to this page when it becomes active;
+    // route it to the first selectable row (see Input page convention).
+    onActiveFocusChanged: if (activeFocus && !root.editing) changeButton.forceActiveFocus()
+
     function pressDigit(d) {
         if (!root.editing || root.entry.length >= 8) {
             return;
@@ -195,6 +212,19 @@ Kirigami.ScrollablePage {
                 KeyNavigation.up: cancelRow
 
                 Keys.onPressed: (event) => {
+                    const okKeys = event.key === Qt.Key_Return
+                        || event.key === Qt.Key_Enter
+                        || event.key === Qt.Key_Space;
+                    if (okKeys) {
+                        if (!event.isAutoRepeat) {
+                            root._okHoldCount = 0;
+                            _okHoldTimer.restart();
+                        } else {
+                            ++root._okHoldCount;
+                        }
+                        event.accepted = true;
+                        return;
+                    }
                     const ch = event.text;
                     if (ch >= "0" && ch <= "9") {
                         root.pressDigit(ch);
@@ -211,11 +241,7 @@ Kirigami.ScrollablePage {
                         event.accepted = true;
                         return;
                     case Qt.Key_Menu:
-                        root.cyclePage();
-                        event.accepted = true;
-                        return;
-                    case Qt.Key_Return: case Qt.Key_Enter: case Qt.Key_Space:
-                        root.submit();
+                        if (!event.isAutoRepeat) root.cyclePage();
                         event.accepted = true;
                         return;
                     }
@@ -227,6 +253,22 @@ Kirigami.ScrollablePage {
                     else if (event.key === Qt.Key_Left) d = page[3];
                     if (d !== null) {
                         root.pressDigit(d);
+                        event.accepted = true;
+                    }
+                }
+                Keys.onReleased: (event) => {
+                    const okKeys = event.key === Qt.Key_Return
+                        || event.key === Qt.Key_Enter
+                        || event.key === Qt.Key_Space;
+                    if (okKeys) {
+                        if (event.isAutoRepeat) {
+                            event.accepted = true;
+                            return;
+                        }
+                        if (_okHoldTimer.running) {
+                            _okHoldTimer.stop();
+                            root.submit();
+                        }
                         event.accepted = true;
                     }
                 }
@@ -312,7 +354,7 @@ Kirigami.ScrollablePage {
                 wrapMode: Text.WordWrap
                 color: Kirigami.Theme.disabledTextColor
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.9
-                text: i18n("Arrows type the shown digits \u00B7 Menu flips pages \u00B7 OK (\u2713) submits \u00B7 Back deletes")
+                text: i18n("Arrows type the shown digits \u00B7 Hold OK (\u2713) to flip pages \u00B7 Back deletes")
             }
 
             // Cancel row (gamepad selectable)
