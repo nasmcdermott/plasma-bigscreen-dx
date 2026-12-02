@@ -392,8 +392,10 @@ SdlDevice::~SdlDevice()
 
 void SdlDevice::updateMouseMovement()
 {
-    // Suppress mouse movement when input is suppressed
-    if (m_controller->isSuppressInput()) {
+    // Suppress mouse movement when input is suppressed, unless cursor
+    // navigation mode is on (then mounted daemons like remote helpers must
+    // not disable the mouse)
+    if (m_controller->isSuppressInput() && !ControllerManager::instance().pointerNavigationEnabled()) {
         return;
     }
 
@@ -435,8 +437,13 @@ void SdlDevice::setKey(int key, bool pressed)
     }
 
     // When suppressed, only allow selected system keys through
+    // While cursor navigation is on, directional keys and Enter are
+    // consumed as pointer input, so they bypass suppression
     if (m_controller->isSuppressInput() && (key != KEY_LEFTMETA || !ControllerManager::instance().startButtonEnabledWhenSuppressed(getUniqueIdentifier()))) {
-        return;
+        const bool pointerKey = key == KEY_UP || key == KEY_DOWN || key == KEY_LEFT || key == KEY_RIGHT || key == KEY_ENTER;
+        if (!(ControllerManager::instance().pointerNavigationEnabled() && pointerKey)) {
+            return;
+        }
     }
 
     // Turn left meta into home action directly
@@ -459,14 +466,14 @@ void SdlDevice::processButtonEvent(const SDL_GamepadButtonEvent &event)
 
     // Right stick click -> left mouse button (suppressed when input suppressed)
     if (button == SDL_GAMEPAD_BUTTON_RIGHT_STICK) {
-        if (!m_controller->isSuppressInput()) {
+        if (!m_controller->isSuppressInput() || ControllerManager::instance().pointerNavigationEnabled()) {
             ControllerManager::instance().emitPointerButton(this, BTN_LEFT, pressed);
         }
         return;
     }
     // Left stick click -> right mouse button (suppressed when input suppressed)
     if (button == SDL_GAMEPAD_BUTTON_LEFT_STICK) {
-        if (!m_controller->isSuppressInput()) {
+        if (!m_controller->isSuppressInput() || ControllerManager::instance().pointerNavigationEnabled()) {
             ControllerManager::instance().emitPointerButton(this, BTN_RIGHT, pressed);
         }
         return;
