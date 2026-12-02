@@ -181,18 +181,27 @@ Item {
         // Title logo (SGDB logo art for apps; spec `logo` for media when
         // present), falling back to the text title
         Image {
+            id: heroLogoImage
             visible: root.heroLogo !== ""
             source: root.heroLogo
             fillMode: Image.PreserveAspectFit
             asynchronous: true
-            // Cap the decoded height so implicit width is proportional —
-            // a max-height on a full-width item made aspect-fit center each
-            // logo at a different spot depending on its aspect ratio.
-            // Media logos replace the 40px title heading; decoded large
-            // enough to read on a TV without being a wall.
-            sourceSize.height: Kirigami.Units.gridUnit * 9
+            // Visual scale guide: every logo gets the same target height
+            // (the size the app logos used to render at) plus a share of
+            // the hero band's spare width. Landscape screens have far more
+            // horizontal room than vertical, so a logo may grow WIDER than
+            // the target but never taller; extra-wide logos trade height
+            // instead of ballooning. Aspect comes from the loaded image.
+            readonly property real aspect: (source.width > 0 && source.height > 0)
+                ? source.width / source.height : 2.0
+            readonly property real targetH: Kirigami.Units.gridUnit * 5.5
+            readonly property real maxW: Math.round(parent.width * 0.45)
+            Layout.preferredHeight: Math.round(Math.min(targetH, maxW / aspect))
+            Layout.preferredWidth: Math.round(Layout.preferredHeight * aspect)
             Layout.alignment: Qt.AlignLeft
             Layout.bottomMargin: visible ? Kirigami.Units.smallSpacing : 0
+            // Decode oversized so the scaled render stays sharp
+            sourceSize.height: Math.round(targetH * 2.5)
         }
 
         Kirigami.Heading {
