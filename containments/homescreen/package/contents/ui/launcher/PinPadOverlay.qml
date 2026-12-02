@@ -17,14 +17,18 @@ import org.kde.private.biglauncher
  *
  * Modes:
  *   verify - gate an action (app launch) behind the configured PIN
- *   create - set a new PIN (enter + confirm; saved via ParentalControl,
- *            which elevates through pkexec when the file is root-owned)
+ *   create - set a new PIN (enter + confirm; saved via ParentalControl to
+ *            a user-owned file, no elevation needed)
  *
  * Exit path is defined up front: Back/Escape cancels and restores the focus
  * item that had focus when the pad opened; inside the confirm phase of
- * create, Back returns to typing instead of leaving. No mouse is ever
- * needed: digits are an arrow-navigable focus chain, OK presses the focused
- * tile, Enter submits from any tile.
+ * create, Back returns to typing instead of leaving.
+ *
+ * Universal input (Fire-TV-style): direction keys enter digits directly —
+ * Up=1, Right=2, Down=3, Left=4, with key auto-repeat for repeats — so any
+ * remote or gamepad works without a number row. Number keys 0-9 still work
+ * when the device has them. Back deletes the last digit while entering,
+ * closes when the entry is empty.
  */
 Bigscreen.SidebarOverlay {
     id: root
@@ -51,7 +55,44 @@ Bigscreen.SidebarOverlay {
     // Emitted after a create-mode save succeeded; the launcher shows the OSD.
     signal pinSet()
 
-    property var openFocusItem: digitGrid.firstTile
+    // Fire-TV directional entry: directions enter digits, so the pad never
+    // needs focus navigation. Handled at the tile level (whatever holds
+    // focus); Back deletes while entering, closes when empty.
+    function handleDirectionKey(key) {
+        switch (key) {
+        case Qt.Key_Up: return "1";
+        case Qt.Key_Right: return "2";
+        case Qt.Key_Down: return "3";
+        case Qt.Key_Left: return "4";
+        }
+        return null;
+    }
+
+    // Rebind the sidebar's BackHandler: active only when Back means 'close'
+    // (empty entry, not in the create-confirm phase). While entering, Back
+    // deletes the last digit / returns to typing instead.
+    // The pad owns Back entirely: delete → return-to-typing → close. The
+    // sidebar's BackHandler stays off while the pad is up so it can't
+    // double-handle Escape.
+    Bigscreen.BackHandler.enabled: false
+
+    // Confirm phase of create: Back pops back to typing rather than closing.
+    readonly property bool backReturnsToTyping: root.mode === PinPadOverlay.Mode.Create
+        && !root.createTyping
+
+    function handleBackKey() {
+        Bigscreen.NavigationSoundEffects.playClickedSound();
+        if (root.entry.length > 0) {
+            root.backspace();
+        } else if (root.backReturnsToTyping) {
+            root.createTyping = true;
+            root.stagedPin = "";
+            root.message = i18n("Create a PIN (4-8 digits)");
+            root.errorState = false;
+        } else {
+            root.cancel();  // empty entry outside confirm phase: close the pad
+        }
+    }
 
     function restoreFocus() {
         if (restoreFocusItem && !padContains(restoreFocusItem)) {
@@ -86,14 +127,14 @@ Bigscreen.SidebarOverlay {
     // pad — otherwise we'd yank focus back mid-navigation.
     onVisibleChanged: {
         if (visible) {
-            digitGrid.firstTile.forceActiveFocus();
+            ring.firstTile.forceActiveFocus();
             regrabTimer.restart();
         }
     }
-    onOpened: if (!padHasFocus) digitGrid.firstTile.forceActiveFocus()
+    onOpened: if (!padHasFocus) ring.firstTile.forceActiveFocus()
     // Self-heal: if the pad is open but no tile holds focus (popup steering,
     // stale orphan focus from a previous open), snap back to the grid.
-    onPadHasFocusChanged: if (visible && opened && !padHasFocus) digitGrid.firstTile.forceActiveFocus()
+    onPadHasFocusChanged: if (visible && opened && !padHasFocus) ring.firstTile.forceActiveFocus()
 
     Timer {
         id: regrabTimer
@@ -102,7 +143,7 @@ Bigscreen.SidebarOverlay {
         // a previous open (padHasFocus then reads stale-true), so the flag
         // guard alone can't detect this case.
         onTriggered: {
-            if (root.visible) digitGrid.firstTile.forceActiveFocus();
+            if (root.visible) ring.firstTile.forceActiveFocus();
         }
     }
 
@@ -230,7 +271,7 @@ Bigscreen.SidebarOverlay {
                                               : i18n("Enter PIN"))
         }
 
-        // Masked entry row
+        // Masked entry row (reveals briefly on the menu key / long OK)
         QQC2.Label {
             id: dotsLabel
             Layout.alignment: Qt.AlignHCenter
@@ -239,6 +280,7 @@ Bigscreen.SidebarOverlay {
             color: root.errorState ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
             opacity: root.entry.length > 0 ? 1 : 0.4
             text: {
+                if (root.showPin) return root.entry;
                 let dots = "";
                 for (let i = 0; i < root.entry.length; ++i) {
                     dots += "\u25CF";
@@ -256,14 +298,28 @@ Bigscreen.SidebarOverlay {
             text: root.message
         }
 
-        GridLayout {
-            id: digitGrid
+        // Direction-entry hint (Fire-TV-style: any remote works)
+        QQC2.Label {
             Layout.alignment: Qt.AlignHCenter
-            columns: 3
-            columnSpacing: Kirigami.Units.smallSpacing
-            rowSpacing: Kirigami.Units.smallSpacing
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            color: Kirigami.Theme.disabledTextColor
+            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.9
+            text: i18n("Arrows type 1\u20114 · OK submits · Back deletes · Menu shows PIN")
+        }
 
-            property Item firstTile: tile11
+        // Fire-TV directional ring: 1 up, 2 right, 3 down, 4 left, 0 center.
+        // Visual echo of the input model — the direction keys type digits
+        // from anywhere; no focus navigation is needed. Digits 5\u20119 don't
+        // fit a D-pad and use the small row below (or a number key).
+        Item {
+            id: ring
+            Layout.alignment: Qt.AlignHCenter
+            implicitWidth: Kirigami.Units.gridUnit * 13
+            implicitHeight: implicitWidth
+
+            property Item firstTile: tileUp
                 property Item submitTile: tileSubmit
 
             component PinTile: QQC2.AbstractButton {
@@ -272,10 +328,10 @@ Bigscreen.SidebarOverlay {
                 property string label
                 property string actionId
                 property string digit
-                property int row
-                property int col
+                // Small tiles for the 5-9 row; the ring uses the full size.
+                property bool small: false
 
-                implicitWidth: Kirigami.Units.gridUnit * 3.5
+                implicitWidth: small ? Kirigami.Units.gridUnit * 2.6 : Kirigami.Units.gridUnit * 3.5
                 implicitHeight: implicitWidth
 
                 contentItem: QQC2.Label {
@@ -293,49 +349,91 @@ Bigscreen.SidebarOverlay {
                 }
 
                 onFocusChanged: root.padHasFocus = focus
+                onClicked: root.pressTile(tile)
 
-                function neighbor(rowOffset: int, colOffset: int) {
-                    const kids = tile.parent.children;
-                    for (let i = 0; i < kids.length; ++i) {
-                        const c = kids[i];
-                        if (c instanceof PinTile && c.row === tile.row + rowOffset
-                            && c.col === tile.col + colOffset) {
-                            return c;
-                        }
-                    }
-                    return null;
-                }
-
-                // Remote number keys enter digits from any focused tile
+                // Fire-TV-style: directions enter digits directly, any tile
+                // focused. Digits 5-9 beyond the ring still work when a real
+                // number key exists; 0 via the remote's number key or the
+                // pointer. Back deletes / returns to typing / closes.
                 Keys.onPressed: (event) => {
                     const ch = event.text;
                     if (ch >= "0" && ch <= "9") {
                         root.pressDigit(ch);
                         event.accepted = true;
+                        return;
+                    }
+                    if (event.key === Qt.Key_Escape || event.key === Qt.Key_Back) {
+                        root.handleBackKey();
+                        event.accepted = true;
+                        return;
+                    }
+                    if (event.key === Qt.Key_Menu) {
+                        root.showPinMomentarily();
+                        event.accepted = true;
+                        return;
+                    }
+                    const digit = root.handleDirectionKey(event.key);
+                    if (digit !== null) {
+                        root.pressDigit(digit);
+                        event.accepted = true;
                     }
                 }
-                Keys.onReturnPressed: (event) => { root.pressTile(tile); event.accepted = true; }
-                Keys.onEnterPressed: (event) => { root.pressTile(tile); event.accepted = true; }
-                Keys.onSpacePressed: (event) => { root.pressTile(tile); event.accepted = true; }
-                Keys.onLeftPressed: (event) => { const n = tile.neighbor(0, -1); if (n) { n.forceActiveFocus(); event.accepted = true; } }
-                Keys.onRightPressed: (event) => { const n = tile.neighbor(0, 1); if (n) { n.forceActiveFocus(); event.accepted = true; } }
-                Keys.onUpPressed: (event) => { const n = tile.neighbor(-1, 0); if (n) { n.forceActiveFocus(); event.accepted = true; } }
-                Keys.onDownPressed: (event) => { const n = tile.neighbor(1, 0); if (n) { n.forceActiveFocus(); event.accepted = true; } }
-                onClicked: root.pressTile(tile)
+                Keys.onReturnPressed: (event) => { root.submit(); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { root.submit(); event.accepted = true; }
+                Keys.onSpacePressed: (event) => { root.submit(); event.accepted = true; }
+                Keys.onLeftPressed: (event) => { root.pressDigit("4"); event.accepted = true; }
+                Keys.onRightPressed: (event) => { root.pressDigit("2"); event.accepted = true; }
+                Keys.onUpPressed: (event) => { root.pressDigit("1"); event.accepted = true; }
+                Keys.onDownPressed: (event) => { root.pressDigit("3"); event.accepted = true; }
             }
 
-            PinTile { id: tile11; label: "1"; digit: "1"; row: 0; col: 0; Layout.row: 0; Layout.column: 0 }
-            PinTile { label: "2"; digit: "2"; row: 0; col: 1; Layout.row: 0; Layout.column: 1 }
-            PinTile { label: "3"; digit: "3"; row: 0; col: 2; Layout.row: 0; Layout.column: 2 }
-            PinTile { label: "4"; digit: "4"; row: 1; col: 0; Layout.row: 1; Layout.column: 0 }
-            PinTile { label: "5"; digit: "5"; row: 1; col: 1; Layout.row: 1; Layout.column: 1 }
-            PinTile { label: "6"; digit: "6"; row: 1; col: 2; Layout.row: 1; Layout.column: 2 }
-            PinTile { label: "7"; digit: "7"; row: 2; col: 0; Layout.row: 2; Layout.column: 0 }
-            PinTile { label: "8"; digit: "8"; row: 2; col: 1; Layout.row: 2; Layout.column: 1 }
-            PinTile { label: "9"; digit: "9"; row: 2; col: 2; Layout.row: 2; Layout.column: 2 }
-            PinTile { label: "C"; actionId: "clear"; row: 3; col: 0; Layout.row: 3; Layout.column: 0 }
-            PinTile { label: "0"; digit: "0"; row: 3; col: 1; Layout.row: 3; Layout.column: 1 }
-            PinTile { id: tileSubmit; label: "\u2713"; actionId: "submit"; row: 3; col: 2; Layout.row: 3; Layout.column: 2 }
+            readonly property real radius: (implicitWidth / 2) - Kirigami.Units.gridUnit * 1.75
+
+            PinTile {
+                id: tileUp
+                label: "1"; digit: "1"
+                x: ring.width / 2 - width / 2
+                y: ring.height / 2 - ring.radius - height / 2
+            }
+            PinTile {
+                id: tileRight
+                label: "2"; digit: "2"
+                x: ring.width / 2 + ring.radius - width / 2
+                y: ring.height / 2 - height / 2
+            }
+            PinTile {
+                id: tileDown
+                label: "3"; digit: "3"
+                x: ring.width / 2 - width / 2
+                y: ring.height / 2 + ring.radius - height / 2
+            }
+            PinTile {
+                id: tileLeft
+                label: "4"; digit: "4"
+                x: ring.width / 2 - ring.radius - width / 2
+                y: ring.height / 2 - height / 2
+            }
+            PinTile {
+                id: tileZero
+                label: "0"; digit: "0"
+                x: ring.width / 2 - width / 2
+                y: ring.height / 2 - height / 2
+            }
+
+        }
+
+        // 5-9 + clear: reachable with number keys or the pointer.
+        Row {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: Kirigami.Units.smallSpacing
+
+            PinTile { label: "5"; digit: "5"; small: true }
+            PinTile { label: "6"; digit: "6"; small: true }
+            PinTile { label: "7"; digit: "7"; small: true }
+            PinTile { label: "8"; digit: "8"; small: true }
+            PinTile { label: "9"; digit: "9"; small: true }
+            PinTile { id: tileC; label: "\u232B"; actionId: "clear"; small: true }
+            PinTile { id: tileSubmit; label: "\u2713"; actionId: "submit"; small: true }
         }
     }
 
@@ -343,9 +441,23 @@ Bigscreen.SidebarOverlay {
         if (tile.digit !== "" && tile.digit !== undefined) {
             root.pressDigit(tile.digit);
         } else if (tile.actionId === "clear") {
-            root.clearEntry();
+            root.backspace();
         } else if (tile.actionId === "submit") {
             root.submit();
         }
+    }
+
+    // Briefly reveal the entered PIN (Fire TV's "(i)") — the menu key,
+    // a long OK hold, or clicking the dots shows them for 2.5s.
+    property bool showPin: false
+    function showPinMomentarily() {
+        root.showPin = true;
+        showPinTimer.restart();
+    }
+
+    Timer {
+        id: showPinTimer
+        interval: 2500
+        onTriggered: root.showPin = false
     }
 }

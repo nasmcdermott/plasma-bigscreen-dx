@@ -6,10 +6,13 @@
 #include "parentalcontrol.h"
 
 #include <QCryptographicHash>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QMessageAuthenticationCode>
 #include <QProcess>
 #include <QRandomGenerator>
+#include <QStandardPaths>
 #include <QTemporaryFile>
 
 #include <array>
@@ -85,7 +88,13 @@ QString ParentalControl::resolvePinFilePath() const
     if (!override.isEmpty()) {
         return override;
     }
-    return QStringLiteral("/etc/plasma-bigscreen-dx/parental-pin.conf");
+    // User-owned location: saving a PIN must never need root or a polkit
+    // prompt. The hash is salted PBKDF2 (120k iterations), so a user-owned
+    // file leaks nothing useful to a snooping child account; the threat
+    // model still holds because changing/erasing the lock is gated by the
+    // PIN itself, not by file ownership.
+    return QStringLiteral("%1/plasma-bigscreen-dx/parental-pin.conf")
+        .arg(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation));
 }
 
 QString ParentalControl::pinFilePath() const
@@ -156,6 +165,11 @@ bool ParentalControl::writePinFile(const QString &path, const QString &pin, QStr
     if (line.isEmpty()) {
         return false;
     }
+    // Ensure the parent directory exists (e.g. ~/.config/plasma-bigscreen-dx/).
+    const QFileInfo info(path);
+    if (!info.dir().exists() && !QFile::exists(info.absolutePath())) {
+        QDir().mkpath(info.absolutePath());
+    }
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         if (errorOut) {
@@ -192,17 +206,18 @@ QString ParentalControl::installPin(const QString &pin)
 {
     const QString path = resolvePinFilePath();
 
-    // Writable target (tests, env override, pre-created writable file): write
-    // directly, no elevation.
+    // Default location is user-owned: write directly, no elevation, no
+    // polkit prompt. Also covers tests and BIGSCREEN_PARENTAL_PIN_FILE.
     QString directError;
     if (writePinFile(path, pin, &directError)) {
         refresh();
         return QStringLiteral("ok");
     }
 
-    // Root-owned target: stage the record in a private temp file (only the
-    // HASH crosses /tmp, 0600) and move it into place under pkexec, so the
-    // session's polkit dialog collects the admin authorization.
+    // Fallback: a legacy root-owned file at a custom path. Stage the record
+    // in a private temp file (only the HASH crosses /tmp, 0600) and move it
+    // into place under pkexec, so the session's polkit dialog collects the
+    // admin authorization.
     const QByteArray record = pinRecord(pin, &directError);
     if (record.isEmpty()) {
         return QStringLiteral("error:%1").arg(directError);

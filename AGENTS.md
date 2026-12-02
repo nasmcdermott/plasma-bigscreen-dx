@@ -78,6 +78,19 @@ order:
   No fixed-height app branch. The hero band also renders the card's §3
   `summary` under the subtitle (3 lines, elided) when the feed carries it.
 
+## Parental PIN pad conventions
+
+- `PinPadOverlay` follows the Fire-TV input model: direction keys enter
+  digits (Up=1, Right=2, Down=3, Left=4), OK submits, Back deletes (close
+  when empty), Menu reveals the PIN for 2.5s. No focus navigation anywhere
+  in the pad — directions are digits. Number keys 0-9 still work when the
+  device has them; the 5-9/clear/submit row is pointer-only.
+- The pad owns Back via `Bigscreen.BackHandler.enabled: false` and handles
+  Escape in the tile Keys handler; do not re-enable the sidebar handler.
+- The PIN hash lives at `~/.config/plasma-bigscreen-dx/parental-pin.conf`
+  (PBKDF2-HMAC-SHA512, 120k iterations). Saving never needs root; pkexec is
+  only a fallback for legacy root-owned file paths.
+
 ## Machine-state gotchas
 
 - `console.log` is swallowed in release plasmashell — use `console.warn`.
