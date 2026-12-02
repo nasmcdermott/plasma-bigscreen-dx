@@ -183,6 +183,20 @@ def sync_file(path: Path, newest_by_id: dict, entries: list) -> bool:
         return False
     changed = False
     changed = add_missing_cards(feed, entries)
+    # Next-up cards ride the same truth: a series the user just engaged with
+    # floats to the top of the Next-up row. The bridge cannot synthesize NEW
+    # seeds (episode-catalog knowledge lives in Nuvio), so this only re-stamps
+    # existing next cards — never invents them.
+    for card in feed.get("cards", []):
+        if card.get("kind") != "next":
+            continue
+        sid = (card.get("series") or {}).get("id") or (card.get("ids") or {}).get("imdb")
+        if not sid:
+            continue
+        stamp = newest_by_id.get(sid)
+        if stamp and stamp > (card.get("lastEngagementAtMs") or 0):
+            card["lastEngagementAtMs"] = stamp
+            changed = True
     for card in feed.get("cards", []):
         if card.get("kind") != "continue":
             continue
