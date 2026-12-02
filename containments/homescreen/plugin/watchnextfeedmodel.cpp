@@ -689,15 +689,102 @@ void WatchNextFeedModel::refresh()
         return a.id < b.id;
     });
 
-    // Only reset when something actually changed: resetModel() disturbs view
-    // focus/selection, and the poll timer lands here regularly. Enrichment is
-    // still scheduled for a changed list (new cards may want metadata).
+    // Only touch the model when something actually changed: the poll timer
+    // lands here regularly and unchanged content must be a strict no-op.
     if (merged == m_cards) {
         return;
     }
-    beginResetModel();
-    m_cards = merged;
-    endResetModel();
+
+    // Incremental diff instead of a full reset. beginResetModel() destroys
+    // every delegate in the row, so all artwork unloads and the (large)
+    // images reload grey — visible on every publish/stamp-sync while the user
+    // is watching. Update, remove, move and insert rows instead: moved and
+    // untouched delegates keep their instances (their images never reload);
+    // only tiles whose content genuinely changed rebind.
+    const auto identity = [](const Card &c) {
+        return c.portableKeys.isEmpty()
+            ? c.kind + u':' + c.id
+            : kindScopedKeys(c.kind, c.portableKeys).value(0);
+    };
+
+    QHash<QString, Card> newById;
+    QSet<QString> newIds;
+    for (const Card &c : merged) {
+        newById.insert(identity(c), c);
+        newIds.insert(identity(c));
+    }
+
+    // 1) In-place content updates for cards that exist on both sides. The row
+    //    structure is untouched, so delegates are reused; dataChanged re-uses
+    //    unchanged Image sources without reloading them.
+    for (int i = 0; i < m_cards.size(); ++i) {
+        const auto it = newById.constFind(identity(m_cards[i]));
+        if (it != newById.constEnd() && it.value() != m_cards[i]) {
+            m_cards[i] = it.value();
+            Q_EMIT dataChanged(index(i), index(i));
+        }
+    }
+
+    // 2) Removals (descending so the still-valid indexes stay valid).
+    for (int i = m_cards.size() - 1; i >= 0; --i) {
+        if (!newIds.contains(identity(m_cards[i]))) {
+            beginRemoveRows(QModelIndex(), i, i);
+            m_cards.removeAt(i);
+            endRemoveRows();
+        }
+    }
+
+    // 3) Reorder the surviving rows into merged's relative order. Single-row
+    //    moves keep delegate instances alive in the views. Qt forbids
+    //    adjacent moves (ambiguous) — fall back to a content swap there,
+    //    which rebinds only the two tiles involved.
+    int frontier = 0;
+    for (const Card &c : merged) {
+        const QString id = identity(c);
+        int i = -1;
+        for (int k = frontier; k < m_cards.size(); ++k) {
+            if (identity(m_cards[k]) == id) {
+                i = k;
+                break;
+            }
+        }
+        if (i < 0) {
+            continue; // not matched — inserted below
+        }
+        if (i != frontier) {
+            if (qAbs(i - frontier) == 1) {
+                const Card tmp = m_cards[frontier];
+                m_cards[frontier] = m_cards[i];
+                m_cards[i] = tmp;
+                Q_EMIT dataChanged(index(frontier), index(i));
+            } else {
+                const int dest = i > frontier ? frontier + 1 : frontier;
+                beginMoveRows(QModelIndex(), i, i, QModelIndex(), dest);
+                m_cards.move(i, frontier);
+                endMoveRows();
+            }
+        }
+        ++frontier;
+    }
+
+    // 4) Insertions at their final merged positions, last to first so the
+    //    earlier positions stay valid throughout.
+    for (int j = merged.size() - 1; j >= 0; --j) {
+        if (!m_cards.contains(merged[j])) {
+            const int pos = std::min(j, static_cast<int>(m_cards.size()));
+            beginInsertRows(QModelIndex(), pos, pos);
+            m_cards.insert(pos, merged[j]);
+            endInsertRows();
+        }
+    }
+
+    if (m_cards != merged) {
+        // Defensive: a diff bug must never leave the view desynced from the
+        // model. Fall back to the full reset this diff replaces.
+        beginResetModel();
+        m_cards = merged;
+        endResetModel();
+    }
     Q_EMIT countChanged();
     scheduleMetaEnrichment();
 }
