@@ -187,16 +187,40 @@ def sync_file(path: Path, newest_by_id: dict, entries: list) -> bool:
     # floats to the top of the Next-up row. The bridge cannot synthesize NEW
     # seeds (episode-catalog knowledge lives in Nuvio), so this only re-stamps
     # existing next cards — never invents them.
+    # (pid, season, episode) -> entry, for seed-consumption checks.
+    watched_by_key = {}
+    for e in entries:
+        pid = e.get("parentMetaId")
+        s_, n_ = e.get("seasonNumber"), e.get("episodeNumber")
+        if pid and s_ is not None and n_ is not None:
+            key = (pid, s_, n_)
+            cur = watched_by_key.get(key)
+            if not cur or (e.get("lastUpdatedEpochMs") or 0) > (cur.get("lastUpdatedEpochMs") or 0):
+                watched_by_key[key] = e
+    consumed = []
     for card in feed.get("cards", []):
         if card.get("kind") != "next":
             continue
-        sid = (card.get("series") or {}).get("id") or (card.get("ids") or {}).get("imdb")
+        series = card.get("series") or {}
+        sid = series.get("id") or (card.get("ids") or {}).get("imdb")
+        ep = card.get("episode") or {}
+        entry = watched_by_key.get((sid, ep.get("season"), ep.get("number")))
+        if entry and ((entry.get("lastPositionMs") or 0) > 0 or entry.get("isCompleted")
+                      or entry.get("isEffectivelyCompleted")):
+            # The user has engaged the seeded episode itself: Nuvio's row retires
+            # the seed (it lives in the continue row now). Drop the stale seed.
+            consumed.append(card)
+            print(f"bridge: seed consumed, dropping next card {card.get('title','')[:36]}")
+            changed = True
+            continue
         if not sid:
             continue
         stamp = newest_by_id.get(sid)
         if stamp and stamp > (card.get("lastEngagementAtMs") or 0):
             card["lastEngagementAtMs"] = stamp
             changed = True
+    if consumed:
+        feed["cards"] = [c for c in feed.get("cards", []) if c not in consumed]
     for card in feed.get("cards", []):
         if card.get("kind") != "continue":
             continue
