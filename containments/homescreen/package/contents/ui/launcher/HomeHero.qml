@@ -186,22 +186,27 @@ Item {
             source: root.heroLogo
             fillMode: Image.PreserveAspectFit
             asynchronous: true
-            // Visual scale guide: every logo gets the same target height
-            // (the size the app logos used to render at) plus a share of
-            // the hero band's spare width. Landscape screens have far more
-            // horizontal room than vertical, so a logo may grow WIDER than
-            // the target but never taller; extra-wide logos trade height
-            // instead of ballooning. Aspect comes from the loaded image.
+            // Visual scale guide, live-measured against Nuvio's own hero
+            // (see thread comparison): Nuvio renders every media logo at a
+            // fixed WIDTH — ~25% of the screen — and lets the height follow
+            // the aspect (Community 126px, The Room 219px, Spider-Man 246px
+            // at 3840px wide). Media logos here do the same, capped so a
+            // portrait logo can't overgrow; app logos (SGDB, usually
+            // square-ish) keep the fixed-height rule they always had.
+            readonly property bool mediaLogo: heroData && heroData.type === "media"
             readonly property real aspect: (source.width > 0 && source.height > 0)
                 ? source.width / source.height : 2.0
-            readonly property real targetH: Kirigami.Units.gridUnit * 5.5
-            readonly property real maxW: Math.round(parent.width * 0.45)
-            Layout.preferredHeight: Math.round(Math.min(targetH, maxW / aspect))
+            readonly property real widthBudget: parent.width * 0.25
+            readonly property real mediaMaxH: Kirigami.Units.gridUnit * 10
+            readonly property real appH: Kirigami.Units.gridUnit * 5.5
+            Layout.preferredHeight: Math.round(mediaLogo
+                ? Math.min(mediaMaxH, widthBudget / Math.max(aspect, 0.3))
+                : Math.min(appH, widthBudget / Math.max(aspect, 0.3)))
             Layout.preferredWidth: Math.round(Layout.preferredHeight * aspect)
             Layout.alignment: Qt.AlignLeft
             Layout.bottomMargin: visible ? Kirigami.Units.smallSpacing : 0
             // Decode oversized so the scaled render stays sharp
-            sourceSize.height: Math.round(targetH * 2.5)
+            sourceSize.height: Math.round(Layout.preferredHeight * 2.5)
         }
 
         Kirigami.Heading {
