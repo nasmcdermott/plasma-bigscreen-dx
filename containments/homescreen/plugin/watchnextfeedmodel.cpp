@@ -16,6 +16,7 @@
 #include <QRegularExpression>
 #include <QJsonDocument>
 #include <QNetworkReply>
+#include <QUrlQuery>
 #include <QNetworkRequest>
 #include <QStandardPaths>
 #include <QUrl>
@@ -58,6 +59,7 @@ WatchNextFeedModel::WatchNextFeedModel(QObject *parent)
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(50);
     connect(&m_debounce, &QTimer::timeout, this, &WatchNextFeedModel::refresh);
+    loadMetaCache();
 
     // Consumers create the drop directory if absent so that producers have a
     // stable location to drop feeds into and the watch is live from startup.
@@ -335,6 +337,10 @@ void WatchNextFeedModel::parseFeedDocument(const QJsonObject &root, const QStrin
         card.type = obj.value("type"_L1).toString().toLower();
         card.title = obj.value("title"_L1).toString();
         card.deepLink = obj.value("deepLink"_L1).toString();
+        // §4-lenient: producer-published logo art (proposed spec field).
+        card.logo = obj.value("logo"_L1).toString();
+        // IMDb id used for the client-side genre/year enrichment.
+        card.imdbId = obj.value("ids"_L1).toObject().value("imdb"_L1).toString();
         card.positionMs = static_cast<qint64>(obj.value("positionMs"_L1).toDouble(-1));
         card.durationMs = static_cast<qint64>(obj.value("durationMs"_L1).toDouble(-1));
         card.lastEngagementAtMs = static_cast<qint64>(obj.value("lastEngagementAtMs"_L1).toDouble(0));
@@ -427,14 +433,7 @@ void WatchNextFeedModel::parseFeedDocument(const QJsonObject &root, const QStrin
             // enriched the card. No provider/source fallback: a source label
             // is not a description (user request — the row showed
             // "Comet | ElfHosted | TB+RD" or "nuvio" until enrichment lands).
-            QStringList meta;
-            for (int i = 0; i < 2 && i < card.genres.size(); ++i) {
-                meta.append(card.genres.at(i));
-            }
-            if (card.releaseYear > 0) {
-                meta.append(QString::number(card.releaseYear));
-            }
-            card.subtitle = meta.join(u" \u00b7 "_s);
+            composeMetaSubtitle(card);
         }
 
         card.portableKeys = computePortableKeys(provider, card.id, obj.value("ids"_L1).toObject());
@@ -472,6 +471,7 @@ QHash<int, QByteArray> WatchNextFeedModel::roleNames() const
     roles[LastEngagementAtMsRole] = "lastEngagementAtMs";
     roles[DeepLinkRole] = "deepLink";
     roles[ProviderRole] = "provider";
+    roles[LogoRole] = "logo";
     roles[ProviderNameRole] = "providerName";
     roles[IdsRole] = "ids";
     roles[SeriesRole] = "series";
@@ -521,6 +521,8 @@ QVariant WatchNextFeedModel::data(const QModelIndex &index, int role) const
         return card.provider;
     case ProviderNameRole:
         return card.providerName;
+    case LogoRole:
+        return card.logo;
     case IdsRole:
         return card.ids;
     case SeriesRole:
@@ -667,6 +669,7 @@ void WatchNextFeedModel::refresh()
     m_cards = merged;
     endResetModel();
     Q_EMIT countChanged();
+    scheduleMetaEnrichment();
 }
 
 void WatchNextFeedModel::loadFeedFile(const QString &path, const QString &provider, QList<Card> &out) const
@@ -716,4 +719,235 @@ QStringList WatchNextFeedModel::computePortableKeys(const QString &provider, con
         keys.append(u"provider:"_s + provider + u':' + cardId);
     }
     return keys;
+}
+
+// Client-side genre/year enrichment (keyless Wikidata SPARQL) — see header.
+void WatchNextFeedModel::composeMetaSubtitle(Card &card)
+{
+    QStringList meta;
+    for (int i = 0; i < 2 && i < card.genres.size(); ++i) {
+        meta.append(card.genres.at(i));
+    }
+    if (card.releaseYear > 0) {
+        meta.append(QString::number(card.releaseYear));
+    }
+    card.subtitle = meta.join(u" \u00b7 "_s);
+}
+
+QString WatchNextFeedModel::metaCachePath() const
+{
+    return watchNextDir() + u"/meta.json"_s;
+}
+
+void WatchNextFeedModel::loadMetaCache()
+{
+    QFile f(metaCachePath());
+    if (!f.open(QIODevice::ReadOnly)) {
+        return;
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    const QJsonObject root = doc.object();
+    for (auto it = root.constBegin(); it != root.constEnd(); ++it) {
+        const QJsonObject e = it.value().toObject();
+        QStringList genres;
+        for (const QJsonValue &g : e.value(u"genres"_s).toArray()) {
+            if (g.isString()) {
+                genres.append(g.toString());
+            }
+        }
+        Meta m; m.genres = genres; m.year = e.value(u"year"_s).toInt(); m.logo = e.value(u"logo"_s).toString();
+        m_metaCache.insert(it.key(), m);
+    }
+}
+
+void WatchNextFeedModel::saveMetaCache()
+{
+    if (!m_metaDirty) {
+        return;
+    }
+    QJsonObject root;
+    for (auto it = m_metaCache.constBegin(); it != m_metaCache.constEnd(); ++it) {
+        QJsonArray genres;
+        for (const QString &g : it.value().genres) {
+            genres.append(g);
+        }
+        QJsonObject e;
+        e.insert(u"genres"_s, genres);
+        e.insert(u"year"_s, it.value().year);
+        if (!it.value().logo.isEmpty()) e.insert(u"logo"_s, it.value().logo);
+        root.insert(it.key(), e);
+    }
+    QFile f(metaCachePath());
+    if (f.open(QIODevice::WriteOnly)) {
+        f.write(QJsonDocument(root).toJson());
+        m_metaDirty = false;
+    }
+}
+
+void WatchNextFeedModel::scheduleMetaEnrichment()
+{
+    bool changed = false;
+    QStringList missing;
+    for (int i = 0; i < m_cards.size(); ++i) {
+        const Card &c = m_cards.at(i);
+        // Episode cards keep their S/E subtitle; they only get the SERIES
+        // logo art (looked up by the series' IMDb id). Movie cards get the
+        // genre/year subtitle plus their own logo. Cards the producer
+        // already enriched are left untouched; series with no IMDb data are
+        // simply never enriched (no guessing).
+        if (!c.episode.isEmpty()) {
+            const QString seriesImdb = c.series.value(u"id"_s).toString();
+            if (seriesImdb.isEmpty() || !c.logo.isEmpty()) {
+                continue;
+            }
+            if (m_metaCache.contains(seriesImdb)) {
+                const QString logo = m_metaCache.value(seriesImdb).logo;
+                if (!logo.isEmpty()) {
+                    m_cards[i].logo = logo;
+                    const QModelIndex idx = index(i, 0);
+                    Q_EMIT dataChanged(idx, idx, {LogoRole});
+                    changed = true;
+                }
+            } else if (!m_metaInFlight.contains(seriesImdb)) {
+                missing.append(seriesImdb);
+            }
+            continue;
+        }
+        if (c.imdbId.isEmpty()) {
+            continue;
+        }
+        if (!c.genres.isEmpty() || c.releaseYear > 0) {
+            if (c.logo.isEmpty()) {
+                const QString logo = m_metaCache.value(c.imdbId).logo;
+                if (!logo.isEmpty()) {
+                    m_cards[i].logo = logo;
+                    const QModelIndex idx = index(i, 0);
+                    Q_EMIT dataChanged(idx, idx, {LogoRole});
+                    changed = true;
+                }
+            }
+            continue;
+        }
+        if (m_metaCache.contains(c.imdbId)) {
+            const Meta meta = m_metaCache.value(c.imdbId);
+            m_cards[i].genres = meta.genres;
+            m_cards[i].releaseYear = meta.year;
+            if (m_cards[i].logo.isEmpty() && !meta.logo.isEmpty()) m_cards[i].logo = meta.logo;
+            composeMetaSubtitle(m_cards[i]);
+            const QModelIndex idx = index(i, 0);
+            Q_EMIT dataChanged(idx, idx, {SubtitleRole, LogoRole});
+            changed = true;
+        } else if (!m_metaInFlight.contains(c.imdbId)) {
+            missing.append(c.imdbId);
+        }
+    }
+    if (changed) {
+        Q_EMIT countChanged(); // cheap "row content changed" nudge for the UI
+    }
+    if (!missing.isEmpty()) {
+        fetchMissingMeta(missing);
+    }
+}
+
+void WatchNextFeedModel::fetchMissingMeta(const QStringList &imdbIds)
+{
+    if (!m_http) {
+        m_http = new QNetworkAccessManager(this);
+    }
+
+    // One batched SPARQL request per chunk (Wikidata rate guidance: keep
+    // queries few and wide rather than many and narrow).
+    constexpr int kChunk = 16;
+    for (int base = 0; base < imdbIds.size(); base += kChunk) {
+        const QStringList chunk = imdbIds.mid(base, kChunk);
+        QStringList values;
+        for (const QString &id : chunk) {
+            values.append(u"\"%1\""_s.arg(id));
+        }
+        // Wikidata: P345 = IMDb id, P136 = genre, P577 = publication date.
+        const QString query = uR"(
+            SELECT ?imdb ?gLabel ?date ?logo WHERE {
+              VALUES ?imdb { %1 }
+              ?item wdt:P345 ?imdb .
+              OPTIONAL { ?item wdt:P136 ?g . ?g rdfs:label ?gLabel . FILTER(LANG(?gLabel) = "en") }
+              OPTIONAL { ?item wdt:P577 ?date }
+              OPTIONAL { ?item wdt:P154 ?logo }
+            })"_s.arg(values.join(u" "_s));
+
+        QUrl url(u"https://query.wikidata.org/sparql"_s);
+        QUrlQuery q;
+        q.addQueryItem(u"format"_s, u"json"_s);
+        q.addQueryItem(u"query"_s, query);
+        url.setQuery(q);
+
+        QNetworkRequest req(url);
+        req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                         QNetworkRequest::NoLessSafeRedirectPolicy);
+        req.setRawHeader("User-Agent",
+                         "plasma-bigscreen-dx/1.0 (watch-next genre enrichment)");
+        QNetworkReply *reply = m_http->get(req);
+        for (const QString &id : chunk) {
+            m_metaInFlight.insert(id);
+        }
+        connect(reply, &QNetworkReply::finished, this, [this, reply, chunk] {
+            reply->deleteLater();
+            const QByteArray body = reply->readAll();
+            if (reply->error() != QNetworkReply::NoError) {
+                qWarning() << "WatchNextFeedModel: meta enrichment failed:" << reply->errorString();
+                return;
+            }
+            const QJsonDocument doc = QJsonDocument::fromJson(body);
+            const QJsonArray bindings = doc.object().value(u"results"_s).toObject()
+                                            .value(u"bindings"_s).toArray();
+            // Rows repeat per (imdb, genre); date repeats on every row.
+            QHash<QString, QStringList> genres;
+            QHash<QString, int> years;
+            QHash<QString, QString> logos;
+            for (const QJsonValue &b : bindings) {
+                const QJsonObject row = b.toObject();
+                const QString imdb = row.value(u"imdb"_s).toObject().value(u"value"_s).toString();
+                if (imdb.isEmpty()) {
+                    continue;
+                }
+                const QString genre = row.value(u"gLabel"_s).toObject().value(u"value"_s).toString();
+                if (!genre.isEmpty() && !genres[imdb].contains(genre)) {
+                    genres[imdb].append(genre);
+                }
+                const QString date = row.value(u"date"_s).toObject().value(u"value"_s).toString();
+                if (!date.isEmpty() && years.value(imdb) == 0) {
+                    years[imdb] = date.left(4).toInt();
+                }
+                const QString logo = row.value(u"logo"_s).toObject().value(u"value"_s).toString();
+                if (!logo.isEmpty() && logos.value(imdb).isEmpty()) {
+                    logos[imdb] = logo;
+                }
+            }
+            // Also record IDs that returned no rows as negative cache to
+            // avoid re-querying them forever in this session.
+            for (const QString &id : chunk) { m_metaInFlight.remove(id); }
+            for (auto it = genres.constBegin(); it != genres.constEnd(); ++it) {
+                QStringList cleaned;
+                for (const QString &raw : it.value()) {
+                    QString g = raw;
+                    g.remove(QRegularExpression(QStringLiteral(",?\\s*film$")));
+                    g.remove(QRegularExpression(QStringLiteral(",?\\s*movie$")));
+                    g = g.trimmed();
+                    if (g.isEmpty()) continue;
+                    g[0] = g[0].toUpper();
+                    if (!cleaned.contains(g)) cleaned.append(g);
+                    if (cleaned.size() >= 2) break;
+                }
+                Meta m; m.genres = cleaned; m.year = years.value(it.key()); m.logo = logos.value(it.key());
+                m_metaCache.insert(it.key(), m);
+                m_metaDirty = true;
+            }
+            // Negative-cache: imdb ids seen in chunk but with no metadata rows
+            // still get an entry so we don't hammer them repeatedly.
+            for (const QString &id : chunk) {
+                if (!m_metaCache.contains(id)) { Meta m; m_metaCache.insert(id, m); m_metaDirty = true; }
+            }
+            saveMetaCache();
+            scheduleMetaEnrichment();
+        });
+    }
 }

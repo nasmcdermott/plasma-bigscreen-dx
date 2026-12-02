@@ -81,6 +81,7 @@ Item {
     // Bumped on every cache mutation so hero bindings re-evaluate
     property int cacheVersion: 0
 
+
     // Per-app image overrides, keyed by storageId:
     // { "<storageId>": { sgdb: bool, hero: url, logo: url } }
     signal overridesChanged()
@@ -187,7 +188,9 @@ Item {
             // Cap the decoded height so implicit width is proportional —
             // a max-height on a full-width item made aspect-fit center each
             // logo at a different spot depending on its aspect ratio.
-            sourceSize.height: Kirigami.Units.gridUnit * 5
+            // Media logos replace the 40px title heading; decoded large
+            // enough to read on a TV without being a wall.
+            sourceSize.height: Kirigami.Units.gridUnit * 9
             Layout.alignment: Qt.AlignLeft
             Layout.bottomMargin: visible ? Kirigami.Units.smallSpacing : 0
         }

@@ -31,6 +31,7 @@ FocusScope {
     // Space at the top covered by the header, which the hero must stay below
     property real topReservedHeight
 
+
     // Emitted when an app's card is held
     signal optionsRequested(var app, Item mover)
 

@@ -13,6 +13,7 @@
 #include <QJsonObject>
 #include <QList>
 #include <QNetworkAccessManager>
+#include <QSet>
 #include <QTimer>
 #include <QUrl>
 
@@ -111,7 +112,8 @@ public:
         ProviderNameRole,
         IdsRole,
         SeriesRole,
-        EpisodeRole
+        EpisodeRole,
+        LogoRole
     };
 
 Q_SIGNALS:
@@ -132,6 +134,12 @@ private:
         QString background;
         QString deepLink;
         QString providerName;
+        // §4-lenient: producer-published logo art replacing the title text
+        // under the card when present (text title stays the fallback).
+        QString logo;
+        // IMDb id for client-side genre/year enrichment (keyless Wikidata
+        // lookup) when the producer's feed carries no descriptive metadata.
+        QString imdbId;
         // Optional descriptive metadata (proposed spec addition; §4-lenient —
         // cards without them keep the provider-name/slug fallback):
         QStringList genres;
@@ -152,11 +160,24 @@ private:
     void scheduleRefresh();
     void loadFeedFile(const QString &path, const QString &provider, QList<Card> &out) const;
     static QStringList computePortableKeys(const QString &provider, const QString &cardId, const QJsonObject &ids);
+    static void composeMetaSubtitle(Card &card);
     static QStringList kindScopedKeys(const QString &kind, const QStringList &portableKeys);
 
     QFileSystemWatcher *m_watcher = nullptr;
     QTimer m_debounce;
     QList<Card> m_cards;
+
+    // Client-side genre/year enrichment (keyless Wikidata SPARQL). Only
+    // fills cards that carry an IMDb id and no producer-provided metadata.
+    void scheduleMetaEnrichment();
+    void loadMetaCache();
+    void saveMetaCache();
+    QString metaCachePath() const;
+    void fetchMissingMeta(const QStringList &imdbIds);
+    struct Meta { QStringList genres; int year = 0; QString logo; }; // Wikidata-enriched
+    QHash<QString, Meta> m_metaCache; // imdbId → Meta
+    QSet<QString> m_metaInFlight;
+    bool m_metaDirty = false;
 
     // HTTP transport (spec §1.2)
     QNetworkAccessManager *m_http = nullptr;
