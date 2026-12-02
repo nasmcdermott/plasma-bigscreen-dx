@@ -76,13 +76,113 @@ def card_portable_ids(card):
     return ids
 
 
-def sync_file(path: Path, newest_by_id: dict) -> bool:
+MAX_CARDS = 26          # soft total-card bound (producer caps its own list at 20;
+                        # consumer tolerates more — leave headroom for synthesized cards)
+RECENCY_WINDOW_MS = 3 * 24 * 3600 * 1000   # only resynthesize recent watches
+
+def add_missing_cards(feed: dict, entries: list) -> bool:
+    """Synthesize continue cards for recent watches the feed has no continue
+    card for (episode-of-series or movie). Built ONLY from the store entry's
+    own fields, mirroring the producer's card shape. One card per series, the
+    newest entry wins."""
+    by_key = {}
+    for e in entries:
+        pid = e.get("parentMetaId")
+        ptype = (e.get("parentMetaType") or "").lower()
+        stamp = e.get("lastUpdatedEpochMs") or 0
+        if not pid or stamp <= 0 or ptype not in ("movie", "series"):
+            continue
+        if e.get("isEffectivelyCompleted") or e.get("isCompleted"):
+            continue
+        if not (e.get("episodeTitle") or e.get("title") or "").strip() and ptype == "series":
+            continue
+        cur = by_key.get(pid)
+        if not cur or stamp > cur["lastUpdatedEpochMs"]:
+            by_key[pid] = e
+    have = set()
+    for card in feed.get("cards", []):
+        if card.get("kind") != "continue":
+            continue
+        imdb = (card.get("ids") or {}).get("imdb")
+        if imdb:
+            have.add(imdb)
+        sid = (card.get("series") or {}).get("id")
+        if sid:
+            have.add(sid)
+    added = False
+    now_ms = max((e.get("lastUpdatedEpochMs") or 0) for e in entries) if entries else 0
+    for pid, e in sorted(by_key.items(), key=lambda kv: kv[1]["lastUpdatedEpochMs"], reverse=True):
+        if len(feed.get("cards", [])) >= MAX_CARDS:
+            break
+        if pid in have:
+            continue
+        if now_ms - e["lastUpdatedEpochMs"] > RECENCY_WINDOW_MS:
+            continue
+        ptype = e.get("parentMetaType").lower()
+        video = e.get("videoId") or pid
+        if ptype == "series":
+            season = e.get("seasonNumber")
+            number = e.get("episodeNumber")
+            if season is None or number is None:
+                continue
+            card_id = f"bridge:{pid}:S{season:02d}E{number:02d}"
+            card = {
+                "id": card_id,
+                "kind": "continue",
+                "type": "episode",
+                "title": (e.get("episodeTitle") or "").strip(),
+                "ids": {"imdb": pid},
+                "series": {"id": pid, "title": e.get("title") or ""},
+                "episode": {"season": season, "number": number,
+                            "title": (e.get("episodeTitle") or "").strip()},
+                "deepLink": ("nuvio://play?type=series&id=" + pid
+                             + "&video=" + requests_quote(video)),
+            }
+        else:
+            card = {
+                "id": f"bridge:{pid}",
+                "kind": "continue",
+                "type": "movie",
+                "title": (e.get("title") or "").strip(),
+                "ids": {"imdb": pid},
+                "deepLink": f"nuvio://play?type=movie&id={pid}&video={pid}",
+            }
+        artwork = {}
+        for src, dst in (("poster", "poster"), ("episodeThumbnail", "thumb"),
+                         ("background", "background"), ("logo", "logo")):
+            v = e.get(src)
+            if v:
+                artwork[dst] = v
+        if artwork:
+            card["artwork"] = artwork
+        pos = e.get("lastPositionMs") or 0
+        dur = e.get("durationMs") or 0
+        if pos > 0:
+            card["positionMs"] = int(pos)
+        if dur > 0:
+            card["durationMs"] = int(dur)
+        card["lastEngagementAtMs"] = int(e["lastUpdatedEpochMs"])
+        card["provider"] = {"icon": "com.nuvio.media.desktop"}
+        feed.setdefault("cards", []).append(card)
+        have.add(pid)
+        added = True
+        print(f"bridge: synthesized card for {card['title'][:40]}")
+    return added
+
+
+def requests_quote(v: str) -> str:
+    from urllib.parse import quote
+    return quote(v, safe="")
+
+
+def sync_file(path: Path, newest_by_id: dict, entries: list) -> bool:
     try:
         feed = json.loads(path.read_text())
     except (OSError, json.JSONDecodeError) as e:
         print(f"bridge: {path.name} unreadable: {e}", file=sys.stderr)
         return False
     changed = False
+    changed = add_missing_cards(feed, entries)
     for card in feed.get("cards", []):
         if card.get("kind") != "continue":
             continue
@@ -126,7 +226,7 @@ def main() -> None:
         if f.name.startswith("."):
             continue
         try:
-            sync_file(f, newest_by_id)
+            sync_file(f, newest_by_id, entries)
         except Exception as e:  # never let one file kill the loop
             print(f"bridge: {f.name}: {e}", file=sys.stderr)
 
