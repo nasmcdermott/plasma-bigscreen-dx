@@ -134,20 +134,22 @@ Bigscreen.SidebarOverlay {
             }
             break;
         case "toggleLock": {
-            const locks = (Plasmoid.configuration.lockedApps ?? []).filter(id => id !== root.storageId);
-            if (!root.parentallyLocked) {
-                if (root.pinPad && !ParentalControl.pinConfigured) {
-                    // No PIN yet: the create flow must finish before a lock
-                    // takes effect, otherwise a lock with no gate is fake.
-                    root.pinPad.requestCreate();
-                    Plasmoid.showOSD(i18n("Create the PIN first, then lock %1", root.name), "object-password");
-                    return;
+            // Removing the lock is a privileged action: the PIN must be
+            // entered first, else anyone could unlock from long-press.
+            if (root.parentallyLocked) {
+                if (root.pinPad) {
+                    root.pinPad.requestVerify(root.name, function() {
+                        const locks = (Plasmoid.configuration.lockedApps ?? [])
+                            .filter(id => id !== root.storageId);
+                        Plasmoid.configuration.lockedApps = locks;
+                        Plasmoid.showOSD(i18n("%1 unlocked", root.name), "password-show-on");
+                    });
                 }
-                locks.push(root.storageId);
-                Plasmoid.showOSD(i18n("%1 locked — PIN required to open", root.name), "object-password");
-            } else {
-                Plasmoid.showOSD(i18n("%1 unlocked", root.name), "password-show-on");
+                break;
             }
+            const locks = (Plasmoid.configuration.lockedApps ?? []).filter(id => id !== root.storageId);
+            locks.push(root.storageId);
+            Plasmoid.showOSD(i18n("%1 locked — PIN required to open", root.name), "object-password");
             Plasmoid.configuration.lockedApps = locks;
             break;
         }

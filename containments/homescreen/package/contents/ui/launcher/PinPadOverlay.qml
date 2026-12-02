@@ -55,15 +55,26 @@ Bigscreen.SidebarOverlay {
     // Emitted after a create-mode save succeeded; the launcher shows the OSD.
     signal pinSet()
 
-    // Fire-TV directional entry: directions enter digits, so the pad never
-    // needs focus navigation. Handled at the tile level (whatever holds
-    // focus); Back deletes while entering, closes when empty.
+    // Fire-TV directional entry: directions enter digits directly, with key
+    // auto-repeat for repeats — so any remote or gamepad works without a
+    // number row. Digits come in pages (Menu flips): 1-4, then 5-8, then 9-0.
+    // Number keys 0-9 also work when the device has them. Back deletes the
+    // last digit while entering; closes when the entry is empty.
+    property int page: 0
+    readonly property var digitPages: [["1", "2", "3", "4"], ["5", "6", "7", "8"], ["9", "0"]]
+
+    function cyclePage() {
+        Bigscreen.NavigationSoundEffects.playClickedSound();
+        root.page = (root.page + 1) % root.digitPages.length;
+    }
+
     function handleDirectionKey(key) {
+        const page = root.digitPages[root.page] ?? [];
         switch (key) {
-        case Qt.Key_Up: return "1";
-        case Qt.Key_Right: return "2";
-        case Qt.Key_Down: return "3";
-        case Qt.Key_Left: return "4";
+        case Qt.Key_Up: return page[0] ?? null;
+        case Qt.Key_Right: return page[1] ?? null;
+        case Qt.Key_Down: return page[2] ?? null;
+        case Qt.Key_Left: return page[3] ?? null;
         }
         return null;
     }
@@ -271,7 +282,7 @@ Bigscreen.SidebarOverlay {
                                               : i18n("Enter PIN"))
         }
 
-        // Masked entry row (reveals briefly on the menu key / long OK)
+        // Masked entry row
         QQC2.Label {
             id: dotsLabel
             Layout.alignment: Qt.AlignHCenter
@@ -298,6 +309,16 @@ Bigscreen.SidebarOverlay {
             text: root.message
         }
 
+        // Page indicator (Menu flips 1-4 → 5-8 → 9-0)
+        QQC2.Label {
+            Layout.alignment: Qt.AlignHCenter
+            color: Kirigami.Theme.highlightColor
+            font.bold: true
+            text: root.page === 0 ? i18n("1\u20114")
+                : root.page === 1 ? i18n("5\u20118")
+                : i18n("9 · 0")
+        }
+
         // Direction-entry hint (Fire-TV-style: any remote works)
         QQC2.Label {
             Layout.alignment: Qt.AlignHCenter
@@ -306,7 +327,7 @@ Bigscreen.SidebarOverlay {
             wrapMode: Text.WordWrap
             color: Kirigami.Theme.disabledTextColor
             font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.9
-            text: i18n("Arrows type 1\u20114 · OK submits · Back deletes · Menu shows PIN")
+            text: i18n("Arrows type the shown digits · Menu flips pages · OK submits · Back deletes")
         }
 
         // Fire-TV directional ring: 1 up, 2 right, 3 down, 4 left, 0 center.
@@ -344,7 +365,8 @@ Bigscreen.SidebarOverlay {
                 background: Rectangle {
                     radius: width / 2
                     color: tile.visualFocus ? Kirigami.Theme.highlightColor : Kirigami.Theme.alternateBackgroundColor
-                    border.color: tile.visualFocus ? Kirigami.Theme.highlightColor : Kirigami.Theme.separatorColor
+                    border.color: tile.visualFocus ? Kirigami.Theme.highlightColor
+                        : (Kirigami.Theme.separatorColor ?? tile.background.color)
                     border.width: tile.visualFocus ? 2 : 1
                 }
 
@@ -368,7 +390,7 @@ Bigscreen.SidebarOverlay {
                         return;
                     }
                     if (event.key === Qt.Key_Menu) {
-                        root.showPinMomentarily();
+                        root.cyclePage();
                         event.accepted = true;
                         return;
                     }
@@ -389,49 +411,59 @@ Bigscreen.SidebarOverlay {
 
             readonly property real radius: (implicitWidth / 2) - Kirigami.Units.gridUnit * 1.75
 
+            // Labels trail the active page so a tile always displays the
+            // digit it enters. The center is submit (✓) on every page; page
+            // 3's right slot is "0" so a D-pad alone reaches every digit.
             PinTile {
                 id: tileUp
-                label: "1"; digit: "1"
+                readonly property string s: (root.digitPages[root.page] ?? [])[0] ?? ""
+                label: s; digit: s
                 x: ring.width / 2 - width / 2
                 y: ring.height / 2 - ring.radius - height / 2
             }
             PinTile {
                 id: tileRight
-                label: "2"; digit: "2"
+                readonly property string s: (root.digitPages[root.page] ?? [])[1] ?? ""
+                label: s; digit: s
                 x: ring.width / 2 + ring.radius - width / 2
                 y: ring.height / 2 - height / 2
             }
             PinTile {
                 id: tileDown
-                label: "3"; digit: "3"
+                readonly property string s: (root.digitPages[root.page] ?? [])[2] ?? ""
+                label: s; digit: s
                 x: ring.width / 2 - width / 2
                 y: ring.height / 2 + ring.radius - height / 2
             }
             PinTile {
                 id: tileLeft
-                label: "4"; digit: "4"
+                readonly property string s: (root.digitPages[root.page] ?? [])[3] ?? ""
+                label: s; digit: s
                 x: ring.width / 2 - ring.radius - width / 2
                 y: ring.height / 2 - height / 2
             }
             PinTile {
                 id: tileZero
-                label: "0"; digit: "0"
+                label: "\u2713"; actionId: "submit"
                 x: ring.width / 2 - width / 2
                 y: ring.height / 2 - height / 2
             }
 
         }
 
-        // 5-9 + clear: reachable with number keys or the pointer.
+        // Pointer-only extras: visible page toggle (Menu key does the same on
+        // a remote), backspace and submit.
         Row {
             Layout.alignment: Qt.AlignHCenter
             spacing: Kirigami.Units.smallSpacing
 
-            PinTile { label: "5"; digit: "5"; small: true }
-            PinTile { label: "6"; digit: "6"; small: true }
-            PinTile { label: "7"; digit: "7"; small: true }
-            PinTile { label: "8"; digit: "8"; small: true }
-            PinTile { label: "9"; digit: "9"; small: true }
+            PinTile {
+                label: root.page === 0 ? "5\u20118"
+                    : root.page === 1 ? "9·0"
+                    : "1\u20114"
+                actionId: "page"
+                small: true
+            }
             PinTile { id: tileC; label: "\u232B"; actionId: "clear"; small: true }
             PinTile { id: tileSubmit; label: "\u2713"; actionId: "submit"; small: true }
         }
@@ -444,6 +476,8 @@ Bigscreen.SidebarOverlay {
             root.backspace();
         } else if (tile.actionId === "submit") {
             root.submit();
+        } else if (tile.actionId === "page") {
+            root.cyclePage();
         }
     }
 

@@ -101,15 +101,6 @@ FocusScope {
         pinPad.requestVerify(name, proceed);
     }
 
-    function gateLaunch(storageId, name, proceed) {
-        if (!root.isLocked(storageId)) {
-            proceed();
-            return;
-        }
-        console.warn("[parental] gated:", storageId);
-        pinPad.requestVerify(name, proceed);
-    }
-
     onActiveFocusChanged: {
         if (activeFocus) {
             if (currentView == LauncherMenu.CurrentView.Home){

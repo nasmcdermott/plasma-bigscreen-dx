@@ -21,9 +21,20 @@ IconDelegate {
     property var launchGate: null
     // gateIsLocked(storageId): provided by the instantiating view (see FavsMover).
     property var gateIsLocked: null
+    function lockCheck(storageId) {
+        const check = delegate.gateIsLocked;
+        if (check) return check(storageId);
+        const locks = Plasmoid.configuration.lockedApps ?? [];
+        const bare = String(storageId).replace(/^applications:/, "");
+        for (const l of locks) {
+            if (String(l).replace(/^applications:/, "") === bare) return true;
+        }
+        return false;
+    }
+
     readonly property bool parentallyLocked: {
         const storageId = parent.modelData ? parent.modelData.ApplicationStorageIdRole : "";
-        return storageId.length > 0 ? delegate.gateIsLocked(storageId) : false;
+        return storageId.length > 0 ? delegate.lockCheck(storageId) : false;
     }
 
     function doLaunch() {

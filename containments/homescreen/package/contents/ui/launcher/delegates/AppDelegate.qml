@@ -23,8 +23,19 @@ IconDelegate {
     // gateIsLocked(storageId): provided by the instantiating view (LauncherMenu's
     // isLocked through the row wiring) so lock-matching logic stays in one place.
     property var gateIsLocked: null
+    function lockCheck(storageId) {
+        const check = delegate.gateIsLocked;
+        if (check) return check(storageId);
+        const locks = Plasmoid.configuration.lockedApps ?? [];
+        const bare = String(storageId).replace(/^applications:/, "");
+        for (const l of locks) {
+            if (String(l).replace(/^applications:/, "") === bare) return true;
+        }
+        return false;
+    }
+
     readonly property bool parentallyLocked: {
-        return applicationStorageId.length > 0 ? delegate.gateIsLocked(applicationStorageId) : false;
+        return applicationStorageId.length > 0 ? delegate.lockCheck(applicationStorageId) : false;
     }
 
     function doLaunch() {
