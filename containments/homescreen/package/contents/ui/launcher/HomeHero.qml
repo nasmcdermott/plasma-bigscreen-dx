@@ -186,22 +186,17 @@ Item {
             source: root.heroLogo
             fillMode: Image.PreserveAspectFit
             asynchronous: true
-            // Visual scale guide, live-measured against Nuvio's own hero
-            // (see thread comparison): Nuvio renders every media logo at a
-            // fixed WIDTH — ~25% of the screen — and lets the height follow
-            // the aspect (Community 126px, The Room 219px, Spider-Man 246px
-            // at 3840px wide). Media logos here do the same, capped so a
-            // portrait logo can't overgrow; app logos (SGDB, usually
-            // square-ish) keep the fixed-height rule they always had.
-            readonly property bool mediaLogo: heroData && heroData.type === "media"
+            // Visual scale, unified across media and apps (user request
+            // 2026-12-01): every hero logo — SGDB wordmark or media logo —
+            // sizes the same way Nuvio's own hero does (live-measured): a
+            // fixed WIDTH budget (~27.5% of the column: 25% × 1.1) with the
+            // height following the aspect, capped so a portrait logo can't
+            // overgrow (10 gridUnits × 1.1). No more fixed-height app branch.
             readonly property real aspect: (source.width > 0 && source.height > 0)
                 ? source.width / source.height : 2.0
-            readonly property real widthBudget: parent.width * 0.25
-            readonly property real mediaMaxH: Kirigami.Units.gridUnit * 10
-            readonly property real appH: Kirigami.Units.gridUnit * 5.5
-            Layout.preferredHeight: Math.round(mediaLogo
-                ? Math.min(mediaMaxH, widthBudget / Math.max(aspect, 0.3))
-                : Math.min(appH, widthBudget / Math.max(aspect, 0.3)))
+            readonly property real widthBudget: parent.width * 0.275
+            readonly property real maxH: Kirigami.Units.gridUnit * 11
+            Layout.preferredHeight: Math.round(Math.min(maxH, widthBudget / Math.max(aspect, 0.3)))
             Layout.preferredWidth: Math.round(Layout.preferredHeight * aspect)
             Layout.alignment: Qt.AlignLeft
             Layout.bottomMargin: visible ? Kirigami.Units.smallSpacing : 0
@@ -227,6 +222,21 @@ Item {
             Layout.fillWidth: true
             visible: text !== ""
             text: heroData ? (heroData.subtitle || "") : ""
+        }
+
+        // Synopsis (§3 `summary`, §4-lenient): the hero's description line,
+        // under the genre/episode subtitle. Media cards only — app cards carry
+        // no synopsis, and absent stays absent (§4).
+        Kirigami.Heading {
+            level: 5
+            color: Qt.rgba(1, 1, 1, 0.72)
+            wrapMode: Text.WordWrap
+            elide: Text.ElideRight
+            maximumLineCount: 3
+            Layout.fillWidth: true
+            Layout.topMargin: visible ? Kirigami.Units.smallSpacing : 0
+            visible: text !== ""
+            text: heroData ? (heroData.synopsis || "") : ""
         }
     }
 

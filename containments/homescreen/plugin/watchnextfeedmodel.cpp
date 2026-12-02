@@ -350,6 +350,8 @@ void WatchNextFeedModel::parseFeedDocument(const QJsonObject &root, const QStrin
         card.deepLink = obj.value("deepLink"_L1).toString();
         // §4-lenient: producer-published logo art (proposed spec field).
         card.logo = obj.value("logo"_L1).toString();
+        // §3 synopsis for the hero band; absent stays absent.
+        card.summary = obj.value("summary"_L1).toString().trimmed();
         // IMDb id used for the client-side genre/year enrichment.
         card.imdbId = obj.value("ids"_L1).toObject().value("imdb"_L1).toString();
         card.positionMs = static_cast<qint64>(obj.value("positionMs"_L1).toDouble(-1));
@@ -491,6 +493,7 @@ QHash<int, QByteArray> WatchNextFeedModel::roleNames() const
     roles[DeepLinkRole] = "deepLink";
     roles[ProviderRole] = "provider";
     roles[LogoRole] = "logo";
+    roles[SummaryRole] = "summary";
     roles[ProviderNameRole] = "providerName";
     roles[IdsRole] = "ids";
     roles[SeriesRole] = "series";
@@ -542,6 +545,8 @@ QVariant WatchNextFeedModel::data(const QModelIndex &index, int role) const
         return card.providerName;
     case LogoRole:
         return card.logo;
+    case SummaryRole:
+        return card.summary;
     case IdsRole:
         return card.ids;
     case SeriesRole:

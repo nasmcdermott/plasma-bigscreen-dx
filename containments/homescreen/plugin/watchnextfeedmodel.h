@@ -113,7 +113,8 @@ public:
         IdsRole,
         SeriesRole,
         EpisodeRole,
-        LogoRole
+        LogoRole,
+        SummaryRole
     };
 
 Q_SIGNALS:
@@ -137,6 +138,9 @@ private:
         // §4-lenient: producer-published logo art replacing the title text
         // under the card when present (text title stays the fallback).
         QString logo;
+        // §3 synopsis for the hero band (§4-lenient — absent stays absent; the
+        // hero shows it under the genre/episode subtitle when present).
+        QString summary;
         // IMDb id for client-side genre/year enrichment (keyless Wikidata
         // lookup) when the producer's feed carries no descriptive metadata.
         QString imdbId;

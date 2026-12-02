@@ -56,6 +56,7 @@ FocusScope {
                 title: md.title ?? "",
                 subtitle: md.subtitle ?? "",
                 logo: md.logo ?? "",
+                synopsis: md.summary ?? "",
                 art: md.background ?? md.thumb ?? md.poster ?? ""
             };
         }
