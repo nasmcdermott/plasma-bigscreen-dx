@@ -4,6 +4,7 @@
 */
 
 import QtQuick
+import QtQuick.Window
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 
@@ -53,17 +54,30 @@ Bigscreen.SidebarOverlay {
     property var openFocusItem: digitGrid.firstTile
 
     function restoreFocus() {
-        if (restoreFocusItem) {
+        if (restoreFocusItem && !padContains(restoreFocusItem)) {
             restoreFocusItem.forceActiveFocus();
-            restoreFocusItem = null;
+        } else if (restoreFocusItem) {
+            // stale (inside the pad): hand focus to the window content root
+            const w = root.contentItem ? root.contentItem.window : null;
+            if (w && w.contentItem) w.contentItem.forceActiveFocus();
         }
+        restoreFocusItem = null;
     }
 
     // Kept in sync by the tiles' onFocusChanged (reading child activeFocus
     // from a loop is unreliable; the tile knows its own state).
     property bool padHasFocus: false
-    // debug counters for the offscreen harness
     function padHasFocus() { return padHasFocus; }
+
+    // True when `item` lives inside this pad's content tree.
+    function padContains(item) {
+        let it = item;
+        while (it) {
+            if (it === root.contentItem) return true;
+            it = it.parent;
+        }
+        return false;
+    }
 
     onClosed: restoreFocus()
     // The sidebar's `opened` only fires after its 400ms slide-in; a user (or
@@ -96,6 +110,12 @@ Bigscreen.SidebarOverlay {
         root.mode = PinPadOverlay.Mode.Verify;
         root.targetName = name ?? "";
         root._verifyCallback = callback ?? null;
+        // Remember where focus came from so close can hand it back (an empty
+        // handoff leaves window focus on this pad's hiding tiles — an orphan
+        // that swallows keys until the next launch refocuses something).
+        const w = root.contentItem ? root.contentItem.window : null;
+        const afi = w ? w.activeFocusItem : null;
+        if (afi && !padContains(afi)) root.restoreFocusItem = afi;
         root.open();
     }
 
