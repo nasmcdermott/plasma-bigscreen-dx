@@ -30,7 +30,7 @@ Plasma Bigscreen is a user-friendly, open-source, Wayland desktop environment de
 * [uvcviewer](uvcviewer) - Standalone application to view camera input, paired with a UVC adapter it can view input from other devices (ex. consoles)
 * [webapp-viewer](webapp-viewer) - Application to view webapps added from the settings
 
-<img src="/screenshots/homescreen.png" width=500px/>
+<img src="screenshots/Screenshot_20261202_030000.png" width=1000px/>
 
 ### CEC and controller support
 
