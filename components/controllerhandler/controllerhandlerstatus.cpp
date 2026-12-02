@@ -54,6 +54,7 @@ void ControllerHandlerStatus::connectToService()
     bus.connect(SERVICE, PATH, IFACE, QStringLiteral("inputSuppressedChanged"), this, SLOT(onInputSuppressedChanged(bool, bool)));
     bus.connect(SERVICE, PATH, IFACE, QStringLiteral("enabledChanged"), this, SLOT(onEnabledChanged(bool)));
     bus.connect(SERVICE, PATH, IFACE, QStringLiteral("gameControllerEnabledChanged"), this, SLOT(onGameControllerEnabledChanged(bool)));
+    bus.connect(SERVICE, PATH, IFACE, QStringLiteral("pointerNavigationEnabledChanged"), this, SLOT(onPointerNavigationEnabledChanged(bool)));
     bus.connect(SERVICE, PATH, IFACE, QStringLiteral("homeActionRequested"), this, SIGNAL(homeActionRequested()));
 
     m_serviceAvailable = true;
@@ -73,6 +74,7 @@ void ControllerHandlerStatus::disconnectFromService()
         bus.disconnect(SERVICE, PATH, IFACE, QStringLiteral("inputSuppressedChanged"), this, SLOT(onInputSuppressedChanged(bool, bool)));
         bus.disconnect(SERVICE, PATH, IFACE, QStringLiteral("enabledChanged"), this, SLOT(onEnabledChanged(bool)));
         bus.disconnect(SERVICE, PATH, IFACE, QStringLiteral("gameControllerEnabledChanged"), this, SLOT(onGameControllerEnabledChanged(bool)));
+    bus.disconnect(SERVICE, PATH, IFACE, QStringLiteral("pointerNavigationEnabledChanged"), this, SLOT(onPointerNavigationEnabledChanged(bool)));
         bus.disconnect(SERVICE, PATH, IFACE, QStringLiteral("homeActionRequested"), this, SIGNAL(homeActionRequested()));
 
         delete m_dbusInterface;
@@ -97,6 +99,7 @@ void ControllerHandlerStatus::updateConnectionStatus()
     bool newInputManuallySuppressed = m_dbusInterface->property("inputManuallySuppressed").toBool();
     bool newEnabled = m_dbusInterface->property("enabled").toBool();
     bool newGameControllerEnabled = m_dbusInterface->property("gameControllerEnabled").toBool();
+    bool newPointerNavigationEnabled = m_dbusInterface->property("pointerNavigationEnabled").toBool();
 
     if (newSdlConnected != m_sdlControllerConnected) {
         m_sdlControllerConnected = newSdlConnected;
@@ -122,6 +125,11 @@ void ControllerHandlerStatus::updateConnectionStatus()
     if (newGameControllerEnabled != m_gameControllerEnabled) {
         m_gameControllerEnabled = newGameControllerEnabled;
         Q_EMIT gameControllerEnabledChanged();
+    }
+
+    if (newPointerNavigationEnabled != m_pointerNavigationEnabled) {
+        m_pointerNavigationEnabled = newPointerNavigationEnabled;
+        Q_EMIT pointerNavigationEnabledChanged();
     }
 }
 
@@ -155,6 +163,22 @@ bool ControllerHandlerStatus::enabled() const
 bool ControllerHandlerStatus::gameControllerEnabled() const
 {
     return m_gameControllerEnabled;
+}
+
+bool ControllerHandlerStatus::pointerNavigationEnabled() const
+{
+    return m_pointerNavigationEnabled;
+}
+
+void ControllerHandlerStatus::setPointerNavigationEnabled(bool enabled)
+{
+    if (!m_dbusInterface) {
+        return;
+    }
+
+    // Truth is owned by the inputhandler service; the change notification
+    // updates this property when the service emits pointerNavigationEnabledChanged.
+    m_dbusInterface->setProperty("pointerNavigationEnabled", enabled);
 }
 
 void ControllerHandlerStatus::setInputSuppressed(bool suppress)
@@ -250,6 +274,14 @@ void ControllerHandlerStatus::onGameControllerEnabledChanged(bool enabled)
     if (m_gameControllerEnabled != enabled) {
         m_gameControllerEnabled = enabled;
         Q_EMIT gameControllerEnabledChanged();
+    }
+}
+
+void ControllerHandlerStatus::onPointerNavigationEnabledChanged(bool enabled)
+{
+    if (m_pointerNavigationEnabled != enabled) {
+        m_pointerNavigationEnabled = enabled;
+        Q_EMIT pointerNavigationEnabledChanged();
     }
 }
 

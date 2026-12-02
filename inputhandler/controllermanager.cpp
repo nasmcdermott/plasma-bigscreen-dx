@@ -8,6 +8,64 @@
 #include "inputhandlersettings.h"
 #include "xdgremotedesktopsystem.h"
 
+#include <QTimer>
+
+#include <linux/input-event-codes.h>
+
+static constexpr int POINTER_MOTION_INTERVAL_MS = 25;
+static constexpr double POINTER_MOTION_STEP = 8.0;
+
+// Returns true if the key was consumed for pointer navigation.
+bool ControllerManager::processPointerNavigation(Device *device, int key, bool pressed)
+{
+    switch (key) {
+    case KEY_UP:
+    case KEY_DOWN:
+    case KEY_LEFT:
+    case KEY_RIGHT:
+        if (pressed) {
+            m_pointerNavHeldKeys.insert(key);
+        } else {
+            m_pointerNavHeldKeys.remove(key);
+        }
+
+        if (m_pointerNavHeldKeys.isEmpty()) {
+            m_pointerMotionTimer->stop();
+        } else {
+            m_pointerMotionTimer->start();
+        }
+        return true;
+    case KEY_ENTER:
+    case KEY_KPENTER:
+    case KEY_OK:
+        emitPointerButton(device, BTN_LEFT, pressed);
+        return true;
+    default:
+        return false;
+    }
+}
+
+void ControllerManager::movePointerFromHeldKeys()
+{
+    double deltaX = 0.0;
+    double deltaY = 0.0;
+
+    if (m_pointerNavHeldKeys.contains(KEY_LEFT)) {
+        deltaX -= POINTER_MOTION_STEP;
+    }
+    if (m_pointerNavHeldKeys.contains(KEY_RIGHT)) {
+        deltaX += POINTER_MOTION_STEP;
+    }
+    if (m_pointerNavHeldKeys.contains(KEY_UP)) {
+        deltaY -= POINTER_MOTION_STEP;
+    }
+    if (m_pointerNavHeldKeys.contains(KEY_DOWN)) {
+        deltaY += POINTER_MOTION_STEP;
+    }
+
+    emitPointerMotion(deltaX, deltaY);
+}
+
 ControllerManager::ControllerManager(QObject *parent)
     : QObject(parent)
 {
@@ -20,6 +78,11 @@ ControllerManager::ControllerManager(QObject *parent)
     QStringList startButtonDisabledWhenSuppressedControllers = settings->startButtonDisabledWhenSuppressedControllers();
     m_startButtonDisabledWhenSuppressedControllers =
         QSet<QString>(startButtonDisabledWhenSuppressedControllers.cbegin(), startButtonDisabledWhenSuppressedControllers.cend());
+    m_pointerNavigationEnabled = settings->pointerNavigationEnabled();
+
+    m_pointerMotionTimer = new QTimer(this);
+    m_pointerMotionTimer->setInterval(POINTER_MOTION_INTERVAL_MS);
+    connect(m_pointerMotionTimer, &QTimer::timeout, this, &ControllerManager::movePointerFromHeldKeys);
 
     resetInputSystem();
 }
@@ -139,9 +202,37 @@ void ControllerManager::emitPointerButton(int button, bool pressed)
     m_inputSystem->emitPointerButton(button, pressed);
 }
 
+bool ControllerManager::pointerNavigationEnabled() const
+{
+    return m_pointerNavigationEnabled;
+}
+
+void ControllerManager::setPointerNavigationEnabled(bool enabled)
+{
+    if (m_pointerNavigationEnabled == enabled) {
+        return;
+    }
+
+    m_pointerNavigationEnabled = enabled;
+
+    // Drop any held pointer navigation state so bindings don't get stuck
+    m_pointerNavHeldKeys.clear();
+    m_pointerMotionTimer->stop();
+    releaseAllPressedInput();
+
+    auto *settings = InputHandlerSettings::self();
+    settings->setPointerNavigationEnabled(enabled);
+    settings->save();
+    Q_EMIT pointerNavigationEnabledChanged(enabled);
+}
+
 void ControllerManager::emitKey(Device *device, int key, bool pressed)
 {
     if (!m_inputSystem || !device) {
+        return;
+    }
+
+    if (m_pointerNavigationEnabled && processPointerNavigation(device, key, pressed)) {
         return;
     }
 

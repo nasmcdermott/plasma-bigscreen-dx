@@ -18,6 +18,10 @@
         <entry name="cecEnabled" key="CecEnabled" type="Bool">
             <default>true</default>
         </entry>
+        <entry name="pointerNavigationEnabled" key="PointerNavigationEnabled" type="Bool">
+            <whatsthis><![CDATA[Route D-pad, left stick and directional keys to the mouse cursor instead of keyboard arrows, and Enter/OK to a left click.]]></whatsthis>
+            <default>false</default>
+        </entry>
         <entry name="autoSuppressInput" key="AutoSuppressInput" type="Bool">
             <default>true</default>
         </entry>

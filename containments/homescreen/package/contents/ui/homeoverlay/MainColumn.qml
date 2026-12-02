@@ -208,10 +208,10 @@ ColumnLayout {
                 id: controllerButton
                 Layout.fillWidth: true
 
-                property Item downItem: visible ? controllerButton : keyboardButton
-                property Item upItem: visible ? controllerButton : tasksButton.upItem
+                property Item downItem: visible ? cursorButton.downItem : keyboardButton.downItem
+                property Item upItem: visible ? cursorButton : tasksButton.upItem
                 KeyNavigation.up: tasksButton.upItem
-                KeyNavigation.down: keyboardButton.downItem
+                KeyNavigation.down: cursorButton.downItem
 
                 visible: ControllerHandler.ControllerHandlerStatus.sdlControllerConnected
                     && ControllerHandler.ControllerHandlerStatus.enabled
@@ -226,12 +226,36 @@ ColumnLayout {
             }
 
             Bigscreen.SwitchDelegate {
+                id: cursorButton
+                Layout.fillWidth: true
+
+                property Item downItem: visible ? cursorButton : keyboardButton
+                property Item upItem: visible ? cursorButton : controllerButton.upItem
+                KeyNavigation.up: controllerButton.upItem
+                KeyNavigation.down: keyboardButton.downItem
+
+                visible: ControllerHandler.ControllerHandlerStatus.serviceAvailable
+                    && (ControllerHandler.ControllerHandlerStatus.sdlControllerConnected
+                        || ControllerHandler.ControllerHandlerStatus.cecControllerConnected)
+                    && ControllerHandler.ControllerHandlerStatus.enabled
+                icon.name: "input-mouse-symbolic"
+                text: i18n("Cursor Navigation")
+                description: checked ? i18n("D-pad and OK move the pointer") : i18n("Arrows navigate the interface")
+
+                checked: ControllerHandler.ControllerHandlerStatus.pointerNavigationEnabled
+                onToggled: {
+                    ControllerHandler.ControllerHandlerStatus.setPointerNavigationEnabled(checked);
+                    checked = Qt.binding(() => (ControllerHandler.ControllerHandlerStatus.pointerNavigationEnabled));
+                }
+            }
+
+            Bigscreen.SwitchDelegate {
                 id: keyboardButton
                 Layout.fillWidth: true
 
                 property Item downItem: visible ? keyboardButton : settingsButton
-                property Item upItem: visible ? keyboardButton : controllerButton.upItem
-                KeyNavigation.up: controllerButton.upItem
+                property Item upItem: visible ? keyboardButton : cursorButton.upItem
+                KeyNavigation.up: cursorButton.upItem
                 KeyNavigation.down: settingsButton
 
                 visible: Keyboards.KWinVirtualKeyboard.available

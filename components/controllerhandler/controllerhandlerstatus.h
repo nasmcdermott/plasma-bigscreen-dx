@@ -21,6 +21,7 @@ class ControllerHandlerStatus : public QObject
     Q_PROPERTY(bool inputManuallySuppressed READ inputManuallySuppressed NOTIFY inputSuppressedChanged)
     Q_PROPERTY(bool enabled READ enabled NOTIFY enabledChanged)
     Q_PROPERTY(bool gameControllerEnabled READ gameControllerEnabled NOTIFY gameControllerEnabledChanged)
+    Q_PROPERTY(bool pointerNavigationEnabled READ pointerNavigationEnabled WRITE setPointerNavigationEnabled NOTIFY pointerNavigationEnabledChanged)
 
 public:
     explicit ControllerHandlerStatus(QObject *parent = nullptr);
@@ -33,6 +34,8 @@ public:
     bool inputManuallySuppressed() const;
     bool enabled() const;
     bool gameControllerEnabled() const;
+    bool pointerNavigationEnabled() const;
+    void setPointerNavigationEnabled(bool enabled);
 
     void setInputSuppressed(bool suppress);
 
@@ -49,6 +52,7 @@ Q_SIGNALS:
     void inputSuppressedChanged(bool suppressed, bool automatic);
     void enabledChanged();
     void gameControllerEnabledChanged();
+    void pointerNavigationEnabledChanged();
 
     void sdlControllerAdded(const QString &name);
     void sdlControllerRemoved(const QString &name);
@@ -66,6 +70,7 @@ private Q_SLOTS:
     void onInputSuppressedChanged(bool suppressed, bool automatic);
     void onEnabledChanged(bool enabled);
     void onGameControllerEnabledChanged(bool enabled);
+    void onPointerNavigationEnabledChanged(bool enabled);
 
 private:
     void updateConnectionStatus();
@@ -80,4 +85,5 @@ private:
     bool m_inputManuallySuppressed = false;
     bool m_enabled = true;
     bool m_gameControllerEnabled = true;
+    bool m_pointerNavigationEnabled = false;
 };

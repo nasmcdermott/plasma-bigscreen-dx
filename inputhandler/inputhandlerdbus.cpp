@@ -38,6 +38,7 @@ InputHandlerDBus::InputHandlerDBus(QObject *parent)
     connect(&ControllerManager::instance(), &ControllerManager::homeActionRequested, this, &InputHandlerDBus::homeActionRequested);
     connect(&ControllerManager::instance(), &ControllerManager::enabledChanged, this, &InputHandlerDBus::enabledChanged);
     connect(&ControllerManager::instance(), &ControllerManager::gameControllerEnabledChanged, this, &InputHandlerDBus::gameControllerEnabledChanged);
+    connect(&ControllerManager::instance(), &ControllerManager::pointerNavigationEnabledChanged, this, &InputHandlerDBus::pointerNavigationEnabledChanged);
     connect(&ControllerManager::instance(), &ControllerManager::cecEnabledChanged, this, &InputHandlerDBus::cecEnabledChanged);
     connect(&ControllerManager::instance(), &ControllerManager::connectedControllersChanged, this, &InputHandlerDBus::connectedControllersChanged);
 
@@ -155,6 +156,16 @@ bool InputHandlerDBus::isCecEnabled() const
 void InputHandlerDBus::setCecEnabled(bool enabled)
 {
     ControllerManager::instance().setCecEnabled(enabled);
+}
+
+bool InputHandlerDBus::isPointerNavigationEnabled() const
+{
+    return ControllerManager::instance().pointerNavigationEnabled();
+}
+
+void InputHandlerDBus::setPointerNavigationEnabled(bool enabled)
+{
+    ControllerManager::instance().setPointerNavigationEnabled(enabled);
 }
 
 int InputHandlerDBus::hdmiPort() const
