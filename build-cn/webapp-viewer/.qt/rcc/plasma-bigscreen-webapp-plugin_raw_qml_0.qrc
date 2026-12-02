@@ -1,0 +1,8 @@
+<RCC>
+  <qresource prefix="/qt/qml/org/kde/bigscreen/webapp/sources/">
+    <file alias="WebApp.qml">/home/nostoid/projects/plasma-bigscreen-dx/webapp-viewer/qml/WebApp.qml</file>
+    <file alias="WebAppView.qml">/home/nostoid/projects/plasma-bigscreen-dx/webapp-viewer/qml/WebAppView.qml</file>
+    <file alias="WebView.qml">/home/nostoid/projects/plasma-bigscreen-dx/webapp-viewer/qml/WebView.qml</file>
+  </qresource>
+</RCC>
+

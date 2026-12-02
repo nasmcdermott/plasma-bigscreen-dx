@@ -1,0 +1,40 @@
+file(REMOVE_RECURSE
+  "../bin/plasma-bigscreen-inputhandler"
+  "../bin/plasma-bigscreen-inputhandler.pdb"
+  "CMakeFiles/plasma-bigscreen-inputhandler_autogen.dir/AutogenUsed.txt"
+  "CMakeFiles/plasma-bigscreen-inputhandler_autogen.dir/ParseCache.txt"
+  "plasma-bigscreen-inputhandler_autogen"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/controllermanager.cpp.o"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/controllermanager.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/device.cpp.o"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/device.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/devicewatcher.cpp.o"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/devicewatcher.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/inputhandleradaptor.cpp.o"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/inputhandleradaptor.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/inputhandlerdbus.cpp.o"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/inputhandlerdbus.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/inputhandlersettings.cpp.o"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/inputhandlersettings.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/libcec/ceccontroller.cpp.o"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/libcec/ceccontroller.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/libcec/cecworker.cpp.o"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/libcec/cecworker.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/main.cpp.o"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/main.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/plasma-bigscreen-inputhandler_autogen/mocs_compilation.cpp.o"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/plasma-bigscreen-inputhandler_autogen/mocs_compilation.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/sdlcontroller.cpp.o"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/sdlcontroller.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/xdgremotedesktopsystem.cpp.o"
+  "CMakeFiles/plasma-bigscreen-inputhandler.dir/xdgremotedesktopsystem.cpp.o.d"
+  "inputhandleradaptor.cpp"
+  "inputhandleradaptor.h"
+  "moc_inputhandleradaptor.cpp"
+  "org.kde.plasma.bigscreen.inputhandler.xml"
+)
+
+# Per-language clean rules from dependency scanning.
+foreach(lang CXX)
+  include(CMakeFiles/plasma-bigscreen-inputhandler.dir/cmake_clean_${lang}.cmake OPTIONAL)
+endforeach()

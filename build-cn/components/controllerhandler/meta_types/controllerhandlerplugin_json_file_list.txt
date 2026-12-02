@@ -1,0 +1,2 @@
+/home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler/controllerhandlerplugin_autogen/include/controllerhandlerplugin_org_kde_bigscreen_controllerhandlerPlugin.moc.json
+/home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler/controllerhandlerplugin_autogen/include/moc_controllerhandlerstatus.cpp.json

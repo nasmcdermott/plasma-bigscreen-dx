@@ -1,0 +1,13 @@
+--bare
+-I
+/usr/lib64/qt6/qml
+-I
+/home/nostoid/projects/plasma-bigscreen-dx/build-cn/bin
+-I
+/home/nostoid/projects/plasma-bigscreen-dx/build-cn/bin/org/kde/bigscreen/controllerhandler
+-I
+/home/nostoid/projects/plasma-bigscreen-dx/build-cn/bin
+-I
+/usr/lib64/qt6/qml
+--resource
+/home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler/.qt/rcc/qmake_org_kde_bigscreen_controllerhandler.qrc

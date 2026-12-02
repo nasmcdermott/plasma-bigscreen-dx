@@ -1,0 +1,18 @@
+{
+    "classes": [
+        {
+            "className": "org_kde_bigscreen_controllerhandlerPlugin",
+            "lineNumber": 11,
+            "object": true,
+            "qualifiedClassName": "org_kde_bigscreen_controllerhandlerPlugin",
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QQmlEngineExtensionPlugin"
+                }
+            ]
+        }
+    ],
+    "inputFile": "controllerhandlerplugin_org_kde_bigscreen_controllerhandlerPlugin.cpp",
+    "outputRevision": 69
+}

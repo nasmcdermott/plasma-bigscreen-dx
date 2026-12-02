@@ -1,0 +1,8 @@
+module org.kde.plasma.bigscreen.uvcviewer
+typeinfo plasma-bigscreen-uvcviewer.qmltypes
+prefer :/qt/qml/org/kde/plasma/bigscreen/uvcviewer/
+Main 254.0 Main.qml
+UvcViewer 254.0 UvcViewer.qml
+CameraHomePage 254.0 CameraHomePage.qml
+depends QtQuick
+

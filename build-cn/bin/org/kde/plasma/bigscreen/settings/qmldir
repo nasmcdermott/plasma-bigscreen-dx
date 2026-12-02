@@ -1,0 +1,9 @@
+module org.kde.plasma.bigscreen.settings
+typeinfo plasma-bigscreen-settings.qmltypes
+prefer :/qt/qml/org/kde/plasma/bigscreen/settings/
+Main 254.0 Main.qml
+ConfigWindowSidebar 254.0 ConfigWindowSidebar.qml
+KCMContainer 254.0 KCMContainer.qml
+SidebarDelegate 254.0 SidebarDelegate.qml
+depends QtQuick
+

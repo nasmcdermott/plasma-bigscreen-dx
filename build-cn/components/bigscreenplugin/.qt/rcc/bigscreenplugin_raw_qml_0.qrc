@@ -1,0 +1,23 @@
+<RCC>
+  <qresource prefix="/qt/qml/org/kde/bigscreen/">
+    <file alias="Button.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/Button.qml</file>
+    <file alias="ButtonDelegate.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/ButtonDelegate.qml</file>
+    <file alias="ComboBoxDelegate.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/ComboBoxDelegate.qml</file>
+    <file alias="DelegateBackground.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/DelegateBackground.qml</file>
+    <file alias="Dialog.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/Dialog.qml</file>
+    <file alias="DialogButtonBox.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/DialogButtonBox.qml</file>
+    <file alias="ItemDelegate.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/ItemDelegate.qml</file>
+    <file alias="PopupBackground.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/PopupBackground.qml</file>
+    <file alias="ScrollablePage.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/ScrollablePage.qml</file>
+    <file alias="SidebarOverlay.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/SidebarOverlay.qml</file>
+    <file alias="SidebarOverlayHeader.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/SidebarOverlayHeader.qml</file>
+    <file alias="SwitchDelegate.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/SwitchDelegate.qml</file>
+    <file alias="TextDelegate.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/TextDelegate.qml</file>
+    <file alias="TextField.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/TextField.qml</file>
+    <file alias="Units.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/controls/Units.qml</file>
+    <file alias="AbstractDelegate.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/AbstractDelegate.qml</file>
+    <file alias="NavigationSoundEffects.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/NavigationSoundEffects.qml</file>
+    <file alias="NavigationRumble.qml">/home/nostoid/projects/plasma-bigscreen-dx/components/bigscreenplugin/qml/NavigationRumble.qml</file>
+  </qresource>
+</RCC>
+
