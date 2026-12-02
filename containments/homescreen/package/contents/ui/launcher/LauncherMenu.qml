@@ -75,12 +75,38 @@ FocusScope {
         parental: ParentalControl
     }
 
+    // Lock-check shared with every launching view.
+    // Matches "org.x.y.desktop" and Recent-row resource URIs
+    // ("applications:org.x.y.desktop") on the bare storage id.
+    function isLocked(storageId) {
+        const locks = Plasmoid.configuration.lockedApps ?? [];
+        const bare = String(storageId).replace(/^applications:/, "");
+        if (locks.includes(storageId) || locks.includes(bare)) {
+            return true;
+        }
+        for (const l of locks) {
+            if (String(l).replace(/^applications:/, "") === bare) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     function gateLaunch(storageId, name, proceed) {
-        if (!Plasmoid.configuration.lockedApps ||
-            !Plasmoid.configuration.lockedApps.includes(storageId)) {
+        if (!root.isLocked(storageId)) {
             proceed();
             return;
         }
+        console.warn("[parental] gated:", storageId);
+        pinPad.requestVerify(name, proceed);
+    }
+
+    function gateLaunch(storageId, name, proceed) {
+        if (!root.isLocked(storageId)) {
+            proceed();
+            return;
+        }
+        console.warn("[parental] gated:", storageId);
         pinPad.requestVerify(name, proceed);
     }
 
@@ -127,8 +153,10 @@ FocusScope {
 
         topReservedHeight: root.topReservedHeight
 
+        gateIsLocked: root.isLocked
         onOptionsRequested: (app, mover) => root.showOptions(app, mover)
         onLaunchGateRequested: (storageId, name, proceed) => root.gateLaunch(storageId, name, proceed)
+
 
         Behavior on opacity {
             NumberAnimation {
@@ -141,6 +169,7 @@ FocusScope {
 
     LauncherGridView {
         id: launcherGridView
+        gateIsLocked: root.isLocked
         launchGate: root.gateLaunch
         opacity: currentView == LauncherMenu.CurrentView.Grid ? 1 : 0
         visible: opacity > 0

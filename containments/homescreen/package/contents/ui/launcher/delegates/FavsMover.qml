@@ -28,6 +28,7 @@ Item {
 
     // Parental gate plumbing (set by LauncherHome): launchGate(storageId, name, proceed)
     property var launchGate: null
+    property var gateIsLocked: null
 
     readonly property Flickable listView: {
         var candidate = parent;
@@ -152,6 +153,7 @@ Item {
     FavDelegate {
         id: delegate
         launchGate: root.launchGate
+        gateIsLocked: root.gateIsLocked
         anchors.fill: parent
         onLongClick: root.optionsRequested()
         forceCurrent: local.moverMode

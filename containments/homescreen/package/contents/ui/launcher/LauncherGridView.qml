@@ -19,6 +19,7 @@ FocusScope {
 
     // Parental gate plumbing (set by LauncherMenu): launchGate(storageId, name, proceed)
     property var launchGate: null
+    property var gateIsLocked: null
 
     onFocusChanged: {
         if (focus) view.forceActiveFocus();
@@ -79,6 +80,7 @@ FocusScope {
         delegate: Delegates.AppDelegate {
             property var modelData: typeof model !== "undefined" ? model : null
             launchGate: root.launchGate
+            gateIsLocked: root.gateIsLocked
             onLongClick: root.optionsRequested({
                 storageId: applicationStorageId,
                 name: text,

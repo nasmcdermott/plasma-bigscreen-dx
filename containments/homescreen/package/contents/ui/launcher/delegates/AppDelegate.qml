@@ -20,9 +20,11 @@ IconDelegate {
     // Parental gate plumbing, set by the row instantiating this delegate:
     // launchGate(storageId, name, proceed) — shows the PIN pad when locked.
     property var launchGate: null
+    // gateIsLocked(storageId): provided by the instantiating view (LauncherMenu's
+    // isLocked through the row wiring) so lock-matching logic stays in one place.
+    property var gateIsLocked: null
     readonly property bool parentallyLocked: {
-        const locks = Plasmoid.configuration.lockedApps;
-        return applicationStorageId.length > 0 && locks ? locks.includes(applicationStorageId) : false;
+        return applicationStorageId.length > 0 ? delegate.gateIsLocked(applicationStorageId) : false;
     }
 
     function doLaunch() {

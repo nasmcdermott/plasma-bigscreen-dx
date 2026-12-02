@@ -100,6 +100,8 @@ FocusScope {
     function requestLaunch(storageId, name, proceed) {
         root.launchGateRequested(storageId, name, proceed);
     }
+    // Cache of LauncherMenu.isLocked, set from LauncherMenu.
+    property var gateIsLocked: null
 
     // Back goes to the first row before it opens the home overlay
     Bigscreen.BackHandler.enabled: root.scrolledDown && root.movingFavorite === null
@@ -316,6 +318,8 @@ FocusScope {
                     text: model.display
                     subtitle: model.description ?? ""
                     running: root.isRunning(applicationStorageId)
+                    launchGate: root.requestLaunch
+                    gateIsLocked: root.gateIsLocked
                     onLongClick: root.requestOptions(applicationStorageId, text, "", subtitle, null)
                 }
 
@@ -418,6 +422,7 @@ FocusScope {
                     property var modelData: typeof model !== "undefined" ? model : null
                     running: root.isRunning(applicationStorageId)
                     launchGate: root.requestLaunch
+                    gateIsLocked: root.gateIsLocked
                     onLongClick: root.requestOptions(applicationStorageId, text, icon.name, subtitle, null)
                 }
 
@@ -456,6 +461,7 @@ FocusScope {
                     property var modelData: typeof model !== "undefined" ? model : null
                     running: root.isRunning(applicationStorageId)
                     launchGate: root.requestLaunch
+                    gateIsLocked: root.gateIsLocked
                     onLongClick: root.requestOptions(applicationStorageId, text, icon.name, subtitle, null)
                 }
 
