@@ -16,6 +16,24 @@ IconDelegate {
     id: delegate
     useIconColors: Plasmoid.configuration.coloredTiles
 
+    // Parental gate plumbing (set by FavsMover from LauncherHome):
+    // launchGate(storageId, name, proceed) — shows the PIN pad when locked.
+    property var launchGate: null
+    readonly property bool parentallyLocked: {
+        const locks = Plasmoid.configuration.lockedApps;
+        const storageId = parent.modelData ? parent.modelData.ApplicationStorageIdRole : "";
+        return storageId.length > 0 && locks ? locks.includes(storageId) : false;
+    }
+
+    function doLaunch() {
+        if (Plasmoid.applicationListModel.isApplicationRunning(parent.modelData.ApplicationStorageIdRole)) {
+            Plasmoid.applicationListModel.maximizeApplication(parent.modelData.ApplicationStorageIdRole);
+        } else {
+            Plasmoid.showAppLaunchScreen(delegate.text, delegate.icon.name.length > 0 ? delegate.icon.name : model.decoration);
+            Plasmoid.applicationListModel.runApplication(parent.modelData.ApplicationStorageIdRole);
+        }
+    }
+
     icon.name: parent.modelData.ApplicationIconRole
     text: parent.modelData ? parent.modelData.ApplicationNameRole : ""
     subtitle: parent.modelData ? (parent.modelData.ApplicationCommentRole ?? "") : ""
@@ -23,11 +41,11 @@ IconDelegate {
     onClicked: {
         Bigscreen.NavigationSoundEffects.playClickedSound();
         Bigscreen.NavigationRumble.playConfirmRumble();
-        if (Plasmoid.applicationListModel.isApplicationRunning(parent.modelData.ApplicationStorageIdRole)) {
-            Plasmoid.applicationListModel.maximizeApplication(parent.modelData.ApplicationStorageIdRole);
+        const storageId = parent.modelData.ApplicationStorageIdRole;
+        if (delegate.parentallyLocked && delegate.launchGate) {
+            delegate.launchGate(storageId, delegate.text, delegate.doLaunch);
         } else {
-            Plasmoid.showAppLaunchScreen(delegate.text, delegate.icon.name.length > 0 ? delegate.icon.name : model.decoration);
-            Plasmoid.applicationListModel.runApplication(parent.modelData.ApplicationStorageIdRole);
+            delegate.doLaunch();
         }
     }
 }

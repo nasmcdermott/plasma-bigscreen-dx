@@ -26,6 +26,9 @@ Item {
 
     signal optionsRequested()
 
+    // Parental gate plumbing (set by LauncherHome): launchGate(storageId, name, proceed)
+    property var launchGate: null
+
     readonly property Flickable listView: {
         var candidate = parent;
         while (candidate){
@@ -148,6 +151,7 @@ Item {
 
     FavDelegate {
         id: delegate
+        launchGate: root.launchGate
         anchors.fill: parent
         onLongClick: root.optionsRequested()
         forceCurrent: local.moverMode

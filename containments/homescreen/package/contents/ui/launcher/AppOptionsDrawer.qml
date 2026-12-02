@@ -35,6 +35,15 @@ Bigscreen.SidebarOverlay {
     property var heroApi: null
     property int overrideEpoch: 0
 
+    // Parental PIN pad (set by LauncherMenu) — locking an app without a
+    // configured PIN opens the create flow first.
+    property var pinPad: null
+
+    readonly property bool parentallyLocked: {
+        const locks = Plasmoid.configuration.lockedApps;
+        return storageId.length > 0 && locks ? locks.includes(storageId) : false;
+    }
+
     readonly property var currentOverride: {
         overrideEpoch; // recompute when overrides change
         return heroApi ? heroApi.appOverride(storageId) : null;
@@ -124,6 +133,24 @@ Bigscreen.SidebarOverlay {
                     disabled ? "view-visible" : "view-hidden");
             }
             break;
+        case "toggleLock": {
+            const locks = (Plasmoid.configuration.lockedApps ?? []).filter(id => id !== root.storageId);
+            if (!root.parentallyLocked) {
+                if (root.pinPad && !ParentalControl.pinConfigured) {
+                    // No PIN yet: the create flow must finish before a lock
+                    // takes effect, otherwise a lock with no gate is fake.
+                    root.pinPad.requestCreate();
+                    Plasmoid.showOSD(i18n("Create the PIN first, then lock %1", root.name), "object-password");
+                    return;
+                }
+                locks.push(root.storageId);
+                Plasmoid.showOSD(i18n("%1 locked — PIN required to open", root.name), "object-password");
+            } else {
+                Plasmoid.showOSD(i18n("%1 unlocked", root.name), "password-show-on");
+            }
+            Plasmoid.configuration.lockedApps = locks;
+            break;
+        }
         }
     }
 
@@ -147,6 +174,9 @@ Bigscreen.SidebarOverlay {
             ? { action: "removeFavorite", text: i18n("Remove from Favorites"), description: "", icon: "non-starred-symbolic" }
             : { action: "addFavorite", text: i18n("Add to Favorites"), icon: "starred-symbolic" });
         list.push({ action: "hide", text: i18n("Hide from Homescreen"), icon: "view-hidden-symbolic" });
+        list.push(root.parentallyLocked
+            ? { action: "toggleLock", text: i18n("Remove PIN Lock"), icon: "password-show-on" }
+            : { action: "toggleLock", text: i18n("Require PIN to Open"), icon: "object-password" });
         const sgdbDisabled = root.currentOverride && root.currentOverride.sgdb === false;
         list.push(sgdbDisabled
             ? { action: "toggleSgdb", text: i18n("Enable SGDB Images"), icon: "view-visible" }

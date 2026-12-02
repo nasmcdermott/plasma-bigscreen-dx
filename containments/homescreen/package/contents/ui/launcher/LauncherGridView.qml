@@ -17,6 +17,9 @@ FocusScope {
 
     signal optionsRequested(var app)
 
+    // Parental gate plumbing (set by LauncherMenu): launchGate(storageId, name, proceed)
+    property var launchGate: null
+
     onFocusChanged: {
         if (focus) view.forceActiveFocus();
     }
@@ -75,6 +78,7 @@ FocusScope {
         readonly property int cardHeight: Math.round(cardWidth * 0.625)
         delegate: Delegates.AppDelegate {
             property var modelData: typeof model !== "undefined" ? model : null
+            launchGate: root.launchGate
             onLongClick: root.optionsRequested({
                 storageId: applicationStorageId,
                 name: text,

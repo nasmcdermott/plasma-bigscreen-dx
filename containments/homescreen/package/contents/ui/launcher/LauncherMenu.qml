@@ -55,6 +55,7 @@ FocusScope {
         id: optionsDrawer
         parent: root.windowOverlay
         heroApi: root.heroApi
+        pinPad: pinPad
 
         // Favorite card to move with the "Move" action
         property Item mover
@@ -64,6 +65,23 @@ FocusScope {
                 mover.startMoving();
             }
         }
+    }
+
+    // Parental PIN gate: one overlay instance for the whole launcher, the
+    // same window-overlay parenting the options drawer uses.
+    PinPadOverlay {
+        id: pinPad
+        parent: root.windowOverlay
+        parental: ParentalControl
+    }
+
+    function gateLaunch(storageId, name, proceed) {
+        if (!Plasmoid.configuration.lockedApps ||
+            !Plasmoid.configuration.lockedApps.includes(storageId)) {
+            proceed();
+            return;
+        }
+        pinPad.requestVerify(name, proceed);
     }
 
     onActiveFocusChanged: {
@@ -110,6 +128,7 @@ FocusScope {
         topReservedHeight: root.topReservedHeight
 
         onOptionsRequested: (app, mover) => root.showOptions(app, mover)
+        onLaunchGateRequested: (storageId, name, proceed) => root.gateLaunch(storageId, name, proceed)
 
         Behavior on opacity {
             NumberAnimation {
@@ -122,6 +141,7 @@ FocusScope {
 
     LauncherGridView {
         id: launcherGridView
+        launchGate: root.gateLaunch
         opacity: currentView == LauncherMenu.CurrentView.Grid ? 1 : 0
         visible: opacity > 0
         enabled: currentView == LauncherMenu.CurrentView.Grid

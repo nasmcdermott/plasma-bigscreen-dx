@@ -95,6 +95,12 @@ FocusScope {
         }, mover);
     }
 
+    // Parental gate: bubbles the launch attempt to the launcher's PIN pad.
+    signal launchGateRequested(string storageId, string name, var proceed)
+    function requestLaunch(storageId, name, proceed) {
+        root.launchGateRequested(storageId, name, proceed);
+    }
+
     // Back goes to the first row before it opens the home overlay
     Bigscreen.BackHandler.enabled: root.scrolledDown && root.movingFavorite === null
     Bigscreen.BackHandler.onActivated: {
@@ -411,6 +417,7 @@ FocusScope {
                 delegate: Delegates.AppDelegate {
                     property var modelData: typeof model !== "undefined" ? model : null
                     running: root.isRunning(applicationStorageId)
+                    launchGate: root.requestLaunch
                     onLongClick: root.requestOptions(applicationStorageId, text, icon.name, subtitle, null)
                 }
 
@@ -448,6 +455,7 @@ FocusScope {
                 delegate: Delegates.AppDelegate {
                     property var modelData: typeof model !== "undefined" ? model : null
                     running: root.isRunning(applicationStorageId)
+                    launchGate: root.requestLaunch
                     onLongClick: root.requestOptions(applicationStorageId, text, icon.name, subtitle, null)
                 }
 

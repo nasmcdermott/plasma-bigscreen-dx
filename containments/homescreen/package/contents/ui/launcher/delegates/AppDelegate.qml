@@ -17,6 +17,22 @@ IconDelegate {
     property var launchApplication: function() {
         Plasmoid.applicationListModel.runApplication(delegate.applicationStorageId);
     }
+    // Parental gate plumbing, set by the row instantiating this delegate:
+    // launchGate(storageId, name, proceed) — shows the PIN pad when locked.
+    property var launchGate: null
+    readonly property bool parentallyLocked: {
+        const locks = Plasmoid.configuration.lockedApps;
+        return applicationStorageId.length > 0 && locks ? locks.includes(applicationStorageId) : false;
+    }
+
+    function doLaunch() {
+        if (Plasmoid.applicationListModel.isApplicationRunning(delegate.applicationStorageId)) {
+            Plasmoid.applicationListModel.maximizeApplication(delegate.applicationStorageId);
+        } else {
+            Plasmoid.showAppLaunchScreen(delegate.text, delegate.icon.name.length > 0 ? delegate.icon.name : model.decoration);
+            delegate.launchApplication();
+        }
+    }
 
     icon.name: modelData ? modelData.ApplicationIconRole : ""
     text: modelData ? modelData.ApplicationNameRole : ""
@@ -26,11 +42,10 @@ IconDelegate {
     onClicked: {
         Bigscreen.NavigationSoundEffects.playClickedSound();
         Bigscreen.NavigationRumble.playConfirmRumble();
-        if (Plasmoid.applicationListModel.isApplicationRunning(delegate.applicationStorageId)) {
-            Plasmoid.applicationListModel.maximizeApplication(delegate.applicationStorageId);
+        if (delegate.parentallyLocked && delegate.launchGate) {
+            delegate.launchGate(delegate.applicationStorageId, delegate.text, delegate.doLaunch);
         } else {
-            Plasmoid.showAppLaunchScreen(delegate.text, delegate.icon.name.length > 0 ? delegate.icon.name : model.decoration);
-            delegate.launchApplication();
+            delegate.doLaunch();
         }
     }
 }

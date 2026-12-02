@@ -8,6 +8,7 @@
 #include "biglauncherhomescreen.h"
 #include "applicationlistmodel.h"
 #include "favslistmodel.h"
+#include "parentalcontrol.h"
 #include "shortcuts.h"
 #include "watchnextfeedmodel.h"
 #include "watchnextkindfiltermodel.h"
@@ -38,6 +39,15 @@ static QObject *shortcutsSingletonProvider(QQmlEngine *engine, QJSEngine *script
     //singleton managed internally, qml should never delete it
     engine->setObjectOwnership(Shortcuts::instance(), QQmlEngine::CppOwnership);
     return Shortcuts::instance();
+}
+
+static QObject *parentalControlSingletonProvider(QQmlEngine *engine, QJSEngine *scriptEngine)
+{
+    Q_UNUSED(scriptEngine);
+
+    //singleton managed internally, qml should never delete it
+    engine->setObjectOwnership(ParentalControl::instance(), QQmlEngine::CppOwnership);
+    return ParentalControl::instance();
 }
 
 static QObject *dbusSingletonProvider(QQmlEngine *engine, QJSEngine *scriptEngine)
@@ -89,6 +99,7 @@ HomeScreen::HomeScreen(QObject *parent, const KPluginMetaData &data, const QVari
 
     const char *uri = "org.kde.private.biglauncher";
     qmlRegisterSingletonType<Shortcuts>(uri, 1, 0, "Shortcuts", shortcutsSingletonProvider);
+    qmlRegisterSingletonType<ParentalControl>(uri, 1, 0, "ParentalControl", parentalControlSingletonProvider);
     qmlRegisterSingletonType<FavsManager>(uri, 1, 0, "FavsManager", favsManagerSingletonProvider);
     qmlRegisterSingletonType<BigLauncherDbusAdapterInterface>(uri, 1, 0, "BigLauncherDbusAdapterInterface", dbusSingletonProvider);
     qmlRegisterUncreatableType<ApplicationListModel>(uri, 1, 0, "ApplicationListModel", QStringLiteral("Cannot create an item of type ApplicationListModel"));
