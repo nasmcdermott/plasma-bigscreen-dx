@@ -133,6 +133,16 @@ Bigscreen.SidebarOverlay {
                     disabled ? "view-visible" : "view-hidden");
             }
             break;
+        case "changePin": {
+            // Two-step: prove the current PIN, then the pad flips to the
+            // create flow for the new one.
+            if (root.pinPad) {
+                root.pinPad.requestVerify(root.name, function() {
+                    root.pinPad.requestCreate();
+                });
+            }
+            break;
+        }
         case "toggleLock": {
             // Removing the lock is a privileged action: the PIN must be
             // entered first, else anyone could unlock from long-press.
@@ -176,6 +186,9 @@ Bigscreen.SidebarOverlay {
             ? { action: "removeFavorite", text: i18n("Remove from Favorites"), description: "", icon: "non-starred-symbolic" }
             : { action: "addFavorite", text: i18n("Add to Favorites"), icon: "starred-symbolic" });
         list.push({ action: "hide", text: i18n("Hide from Homescreen"), icon: "view-hidden-symbolic" });
+        if (ParentalControl.pinConfigured) {
+            list.push({ action: "changePin", text: i18n("Change PIN\u2026"), icon: "password-change" });
+        }
         list.push(root.parentallyLocked
             ? { action: "toggleLock", text: i18n("Remove PIN Lock"), icon: "password-show-on" }
             : { action: "toggleLock", text: i18n("Require PIN to Open"), icon: "object-password" });
