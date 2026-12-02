@@ -21,6 +21,8 @@ namespace {
 
 constexpr int kDefaultIterations = 120000;
 constexpr int kMinPinLength = 4;
+// Admin-owned system PIN record (root:root 644).
+const QString kSystemPinPath = QStringLiteral("/etc/plasma-bigscreen-dx/parental-pin.conf");
 constexpr int kMaxPinLength = 8;
 
 QString pinFileEnvironmentOverride()
@@ -88,11 +90,15 @@ QString ParentalControl::resolvePinFilePath() const
     if (!override.isEmpty()) {
         return override;
     }
-    // User-owned location: saving a PIN must never need root or a polkit
-    // prompt. The hash is salted PBKDF2 (120k iterations), so a user-owned
-    // file leaks nothing useful to a snooping child account; the threat
-    // model still holds because changing/erasing the lock is gated by the
-    // PIN itself, not by file ownership.
+    // Admin-owned system location: changing the PIN requires root (pkexec
+    // collects the polkit auth), and a child account cannot delete or
+    // rewrite the record without admin authorization. The hash is salted
+    // PBKDF2 (120k iterations), so the file leaks nothing useful.
+    // A legacy user-owned file still verifies when the system file is
+    // absent (pre-system-path installs).
+    if (QFile::exists(kSystemPinPath)) {
+        return kSystemPinPath;
+    }
     return QStringLiteral("%1/plasma-bigscreen-dx/parental-pin.conf")
         .arg(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation));
 }
@@ -165,6 +171,7 @@ bool ParentalControl::writePinFile(const QString &path, const QString &pin, QStr
     if (line.isEmpty()) {
         return false;
     }
+
     // Ensure the parent directory exists (e.g. ~/.config/plasma-bigscreen-dx/).
     const QFileInfo info(path);
     if (!info.dir().exists() && !QFile::exists(info.absolutePath())) {
@@ -206,21 +213,25 @@ QString ParentalControl::installPin(const QString &pin)
 {
     const QString path = resolvePinFilePath();
 
-    // Default location is user-owned: write directly, no elevation, no
-    // polkit prompt. Also covers tests and BIGSCREEN_PARENTAL_PIN_FILE.
-    QString directError;
-    if (writePinFile(path, pin, &directError)) {
-        refresh();
-        return QStringLiteral("ok");
+    // Explicit env override (offscreen tests, harnesses): write directly,
+    // no elevation. Never used for a real session flow.
+    if (!pinFileEnvironmentOverride().isEmpty()) {
+        QString directError;
+        if (writePinFile(path, pin, &directError)) {
+            refresh();
+            return QStringLiteral("ok");
+        }
+        return QStringLiteral("error:%1").arg(directError);
     }
 
-    // Fallback: a legacy root-owned file at a custom path. Stage the record
-    // in a private temp file (only the HASH crosses /tmp, 0600) and move it
-    // into place under pkexec, so the session's polkit dialog collects the
-    // admin authorization.
-    const QByteArray record = pinRecord(pin, &directError);
+    // Admin gate: changing the PIN requires elevation. Stage the record in
+    // a private temp file (only the HASH crosses /tmp, 0600) and move it
+    // into the root-owned system path under pkexec, so the session's
+    // polkit dialog collects the admin authorization.
+    QString recordError;
+    const QByteArray record = pinRecord(pin, &recordError);
     if (record.isEmpty()) {
-        return QStringLiteral("error:%1").arg(directError);
+        return QStringLiteral("error:%1").arg(recordError);
     }
     QTemporaryFile tmp(QStringLiteral("/tmp/bigscreen-pin-XXXXXX.conf"));
     if (!tmp.open()) {
@@ -237,10 +248,12 @@ QString ParentalControl::installPin(const QString &pin)
     tmp.setAutoRemove(false);
 
     QProcess pkexec;
+    // Single-quoted paths are safe here: both originate from this process
+    // (a self-created /tmp path) and contain no quotes.
     pkexec.start(QStringLiteral("pkexec"), QStringList()
         << QStringLiteral("/bin/sh") << QStringLiteral("-c")
-        << QStringLiteral("mv '%1' '%2' && chown root:root '%2' && chmod 644 '%2'")
-            .arg(tmpPath, path));
+        << QStringLiteral("mkdir -p /etc/plasma-bigscreen-dx && mv '%1' '%2' && chown root:root '%2' && chmod 644 '%2'")
+            .arg(tmpPath, kSystemPinPath));
     if (!pkexec.waitForStarted(5000)) {
         tmp.remove();
         return QStringLiteral("error:pkexec unavailable");
@@ -256,6 +269,7 @@ QString ParentalControl::installPin(const QString &pin)
     }
     tmp.remove(); // no-op after a successful mv
     if (pkexec.exitCode() != 0) {
+        // 127/126 cover polkit rejection/cancel of the auth dialog.
         return QStringLiteral("error:pkexec exit %1").arg(pkexec.exitCode());
     }
     refresh();

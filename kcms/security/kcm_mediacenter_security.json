@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Description": "Parental controls: PIN, locked apps",
+        "FormFactors": ["mediacenter"],
+        "Icon": "security-high",
+        "Name": "Security"
+    },
+    "X-KDE-System-Settings-Parent-Category": "system",
+    "X-KDE-Weight": 40
+}

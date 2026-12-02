@@ -157,10 +157,29 @@ Bigscreen.SidebarOverlay {
                 }
                 break;
             }
-            const locks = (Plasmoid.configuration.lockedApps ?? []).filter(id => id !== root.storageId);
-            locks.push(root.storageId);
-            Plasmoid.showOSD(i18n("%1 locked — PIN required to open", root.name), "object-password");
-            Plasmoid.configuration.lockedApps = locks;
+            // Locking is a privileged action too (and there is no PIN yet:
+            // the create flow must finish first, otherwise a lock with no
+            // gate is fake). Verify-run create already handles the no-PIN
+            // case through the same pad.
+            const doLock = function() {
+                const locks = (Plasmoid.configuration.lockedApps ?? [])
+                    .filter(id => id !== root.storageId);
+                locks.push(root.storageId);
+                Plasmoid.configuration.lockedApps = locks;
+                Plasmoid.showOSD(i18n("%1 locked — PIN required to open", root.name), "object-password");
+            };
+            if (!ParentalControl.pinConfigured) {
+                if (root.pinPad) {
+                    root.pinPad.requestCreate();
+                    Plasmoid.showOSD(i18n("Create the PIN, then lock %1", root.name), "object-password");
+                }
+                break;
+            }
+            if (root.pinPad) {
+                root.pinPad.requestVerify(root.name, doLock);
+            } else {
+                doLock();  // no pad wired: fall back to direct lock
+            }
             break;
         }
         }
