@@ -71,6 +71,12 @@ order:
 - Use `Connections` (not use-site `onX` handlers) when adding signal
   handlers to a component that already defines one, or the component's
   internal handler is silently replaced.
+- Hero logo scale is unified (user request 2026-12-01): every hero logo —
+  SGDB app wordmark or media logo — sizes by the live-measured Nuvio rule
+  (width budget = 25% of the hero column, height follows aspect, portrait
+  capped), scaled 1.1x → width 27.5%, cap 11 gridUnits (`HomeHero.qml`).
+  No fixed-height app branch. The hero band also renders the card's §3
+  `summary` under the subtitle (3 lines, elided) when the feed carries it.
 
 ## Machine-state gotchas
 
