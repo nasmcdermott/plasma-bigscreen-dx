@@ -185,3 +185,21 @@ Only if route A's overlay proves unmaintainable.
    Watch Next rows appear in Bigscreen within a 60 s cycle, and that
    `waydroid://` links launch the right intent through the relay.
 4. Keep route C documented as contingency.
+
+## Hard requirement learned from the desktop producer (2026-12-01)
+
+A producer that publishes on a UI render instead of its source of truth will
+stale-lag exactly like the desktop publisher did (progress committed in the
+player / quit-from-player / deepLink playback never reached the feed; the
+row was only correct after manual nudges). Android makes this worse: apps are
+killed without a clean exit, so "save on close" cannot be relied on.
+
+Therefore, for any Waydroid-side producer:
+
+- **Publish from the source of truth on state change** (progress commit),
+  never from a screen render. Mandatory, not a nicety.
+- The out-of-band watcher pattern (our `watchnext-stamp-bridge` systemd
+  timer reading a store and stamping the drop directory) is the proven
+  fallback if an Android producer cannot comply — plan the relay to allow
+  the consumer (or a helper) to read the app's progress store.
+- Consumers tolerate it; the row simply follows whatever lands in the feed.
