@@ -81,15 +81,29 @@ order:
 ## Parental PIN pad conventions
 
 - `PinPadOverlay` follows the Fire-TV input model: direction keys enter
-  digits (Up=1, Right=2, Down=3, Left=4), OK submits, Back deletes (close
-  when empty), Menu reveals the PIN for 2.5s. No focus navigation anywhere
+  the digits shown on the active page (Menu flips 1-4 → 5-8 → 9-0), ✓
+  submits, Back deletes (close when empty). No focus navigation anywhere
   in the pad — directions are digits. Number keys 0-9 still work when the
-  device has them; the 5-9/clear/submit row is pointer-only.
+  device has them; the small row (page toggle/backspace/submit) is
+  pointer-only.
 - The pad owns Back via `Bigscreen.BackHandler.enabled: false` and handles
   Escape in the tile Keys handler; do not re-enable the sidebar handler.
-- The PIN hash lives at `~/.config/plasma-bigscreen-dx/parental-pin.conf`
-  (PBKDF2-HMAC-SHA512, 120k iterations). Saving never needs root; pkexec is
-  only a fallback for legacy root-owned file paths.
+- The PIN hash (PBKDF2-HMAC-SHA512, 120k iterations) lives at
+  `/etc/plasma-bigscreen-dx/parental-pin.conf` (root:root 644). Installing
+  a PIN goes through pkexec → session polkit dialog (admin gate). The
+  legacy user-owned `~/.config/plasma-bigscreen-dx/parental-pin.conf`
+  still verifies while the system file is absent.
+  `BIGSCREEN_PARENTAL_PIN_FILE` env override = direct un-elevated write
+  (tests/harnesses only).
+- Locking AND unlocking an app (`AppOptionsDrawer` toggleLock) both
+  require the PIN; a change/new PIN additionally requires the polkit
+  authorization.
+- `kcms/security` (the settings app's Security page, commit fc7b6e3+)
+  links `parentalcontrol.{h,cpp}` directly and embeds a pad variant in
+  the settings design language (ButtonDelegate rows, key navigation).
+  Keep pad behavior in sync between the launcher and the KCM. The KCM
+  only loads via `QT_PLUGIN_PATH` (build/bin) — same env the settings
+  app inherits from plasmashell.
 
 ## Machine-state gotchas
 
