@@ -36,6 +36,15 @@ bool SecuritySettings::verifyPin(const QString &pin)
     return ParentalControl::instance()->verifyPin(pin);
 }
 
+QString SecuritySettings::resetPin()
+{
+    // "Forgot PIN": clears the record admin-gated (polkit dialog), NOT
+    // gated by the forgotten PIN.
+    const QString result = ParentalControl::instance()->resetPin();
+    Q_EMIT pinConfiguredChanged();
+    return result;
+}
+
 QString SecuritySettings::installPin(const QString &pin)
 {
     // Admin-gated: stages the hash in a private temp file and moves it into

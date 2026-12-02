@@ -28,6 +28,8 @@ public:
     // Changing a PIN pops the polkit authorization dialog, so this runs
     // in a worker thread from QML.
     Q_INVOKABLE QString installPin(const QString &pin);
+    // Admin-gated full reset (Forgot PIN).
+    Q_INVOKABLE QString resetPin();
 
 Q_SIGNALS:
     void pinConfiguredChanged();

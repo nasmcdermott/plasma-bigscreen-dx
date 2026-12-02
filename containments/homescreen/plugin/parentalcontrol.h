@@ -48,6 +48,11 @@ public:
      *  elevation — the PIN itself never leaves the process. */
     Q_INVOKABLE QString installPin(const QString &pin);
 
+    /** Clears the PIN record (system + legacy) — admin authorization via
+     * pkexec. Returns "ok", "denied", "error:<detail>". */
+    Q_INVOKABLE QString resetPin();
+    QString userPinPath() const;
+
     static bool writePinFile(const QString &path, const QString &pin, QString *errorOut);
     static QByteArray pinRecord(const QString &pin, QString *errorOut);
 

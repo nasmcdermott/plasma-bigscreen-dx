@@ -152,6 +152,8 @@ Kirigami.ScrollablePage {
                 : i18n("Create a 4 to 8 digit PIN.")
             icon.name: "lock-symbolic"
 
+            KeyNavigation.down: forgotButton.visible ? forgotButton : null
+
             onClicked: {
                 root.editing = true;
                 root.verified = false;
@@ -160,6 +162,36 @@ Kirigami.ScrollablePage {
                 root.message = "";
                 root.messageIsError = false;
                 padItem.forceActiveFocus();
+            }
+        }
+
+        // Forgot PIN: admin password recovers the system; the (forgotten)
+        // PIN is NOT required.
+        Bigscreen.ButtonDelegate {
+            id: forgotButton
+            raisedBackground: true
+            visible: root.hasPin
+            Layout.fillWidth: true
+            text: i18n("Forgot PIN")
+            description: i18n("Reset with your admin password. Removes the PIN and all app locks need re-locking.")
+            icon.name: "password-change-off"
+            KeyNavigation.up: changeButton
+
+            onClicked: {
+                root.message = i18n("Authorizing admin reset…");
+                root.messageIsError = false;
+                const result = kcm.resetPin();
+                if (result === "ok") {
+                    root.hasPin = false;
+                    root.message = i18n("PIN removed — admin authorized");
+                    root.messageIsError = false;
+                } else if (result === "denied") {
+                    root.message = i18n("Admin authorization declined — PIN kept");
+                    root.messageIsError = true;
+                } else {
+                    root.message = i18n("Could not reset PIN: %1", result.replace("error:", ""));
+                    root.messageIsError = true;
+                }
             }
         }
 

@@ -84,6 +84,41 @@ ParentalControl::ParentalControl(QObject *parent)
 
 ParentalControl::~ParentalControl() = default;
 
+// pkexec result codes; negative values cover launch failures.
+constexpr int kPkexecUnavailable = -1;
+constexpr int kPkexecCrashed = -2;
+// Mirror pkexec's own codes: 126 = auth dialog declined (denied),
+// 127 = could not execute; treat both as "not authorized".
+constexpr int kPkexecRejected = 126;
+constexpr int kPkexecCancelled = 127;
+
+// Runs `pkexec /bin/sh -c <script>` to completion. Returns the script's
+// exit code, or a negative kPkexec* constant on launch failure/crash.
+// On a negative result, `out` receives a short description.
+static int runPkexec(const QString &script, QString *out)
+{
+    QProcess pkexec;
+    pkexec.start(QStringLiteral("pkexec"), QStringList()
+        << QStringLiteral("/bin/sh") << QStringLiteral("-c") << script);
+    if (!pkexec.waitForStarted(5000)) {
+        if (out) *out = QStringLiteral("pkexec unavailable");
+        return kPkexecUnavailable;
+    }
+    pkexec.waitForFinished(-1);
+    if (pkexec.exitStatus() == QProcess::CrashExit) {
+        if (out) *out = QStringLiteral("pkexec crashed");
+        return kPkexecCrashed;
+    }
+    return pkexec.exitCode();
+}
+
+// Legacy user-owned record path (pre-system-file installs).
+QString ParentalControl::userPinPath() const
+{
+    return QStringLiteral("%1/plasma-bigscreen-dx/parental-pin.conf")
+        .arg(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation));
+}
+
 QString ParentalControl::resolvePinFilePath() const
 {
     const QString override = pinFileEnvironmentOverride();
@@ -209,6 +244,41 @@ QByteArray ParentalControl::pinRecord(const QString &pin, QString *errorOut)
         + ':' + salt.toHex() + ':' + hash.toHex() + '\n';
 }
 
+QString ParentalControl::resetPin()
+{
+    // Forgot-PIN recovery: clears the record entirely. Deliberately gated by
+    // admin authorization (polkit dialogs via pkexec), NOT the forgotten PIN.
+    // Removes the system record and a legacy user-owned record, plus an env
+    // override target for tests.
+    const QString override = pinFileEnvironmentOverride();
+    if (!override.isEmpty()) {
+        QFile f(override);
+        if (f.exists() && !f.remove()) {
+            return QStringLiteral("error:%1").arg(f.errorString());
+        }
+        refresh();
+        return QStringLiteral("ok");
+    }
+    const QString legacyPath = userPinPath();
+    // One elevation removes both records (system + legacy user file).
+    // Single quoting is safe: both paths come from this process and
+    // contain no quotes.
+    QString script = QStringLiteral("rm -f '%1' '%2'").arg(kSystemPinPath, legacyPath);
+    QString e;
+    int rc = runPkexec(script, &e);
+    if (rc == kPkexecUnavailable || rc == kPkexecCrashed) {
+        return QStringLiteral("error:%1").arg(e);
+    }
+    if (rc == kPkexecRejected || rc == kPkexecCancelled) {
+        return QStringLiteral("denied");
+    }
+    if (rc != 0) {
+        return QStringLiteral("error:pkexec exit %1").arg(rc);
+    }
+    refresh();
+    return QStringLiteral("ok");
+}
+
 QString ParentalControl::installPin(const QString &pin)
 {
     const QString path = resolvePinFilePath();
@@ -247,30 +317,22 @@ QString ParentalControl::installPin(const QString &pin)
     // unlink of the (now moved) path fails silently.
     tmp.setAutoRemove(false);
 
-    QProcess pkexec;
     // Single-quoted paths are safe here: both originate from this process
     // (a self-created /tmp path) and contain no quotes.
-    pkexec.start(QStringLiteral("pkexec"), QStringList()
-        << QStringLiteral("/bin/sh") << QStringLiteral("-c")
-        << QStringLiteral("mkdir -p /etc/plasma-bigscreen-dx && mv '%1' '%2' && chown root:root '%2' && chmod 644 '%2'")
-            .arg(tmpPath, kSystemPinPath));
-    if (!pkexec.waitForStarted(5000)) {
-        tmp.remove();
-        return QStringLiteral("error:pkexec unavailable");
-    }
-    pkexec.waitForFinished(-1);
-    if (pkexec.exitStatus() == QProcess::CrashExit) {
-        tmp.remove();
-        return QStringLiteral("error:pkexec crashed");
-    }
-    if (pkexec.exitCode() == 127 || pkexec.exitCode() == 126) {
-        tmp.remove();
-        return QStringLiteral("error:pkexec rejected");
-    }
+    const QString script = QStringLiteral(
+        "mkdir -p /etc/plasma-bigscreen-dx && mv '%1' '%2' && chown root:root '%2' && chmod 644 '%2'")
+        .arg(tmpPath, kSystemPinPath);
+    QString directError;
+    const int rc = runPkexec(script, &directError);
     tmp.remove(); // no-op after a successful mv
-    if (pkexec.exitCode() != 0) {
-        // 127/126 cover polkit rejection/cancel of the auth dialog.
-        return QStringLiteral("error:pkexec exit %1").arg(pkexec.exitCode());
+    if (rc == kPkexecUnavailable || rc == kPkexecCrashed) {
+        return QStringLiteral("error:%1").arg(directError);
+    }
+    if (rc == kPkexecRejected || rc == kPkexecCancelled) {
+        return QStringLiteral("denied");
+    }
+    if (rc != 0) {
+        return QStringLiteral("error:pkexec exit %1").arg(rc);
     }
     refresh();
     return QStringLiteral("ok");
