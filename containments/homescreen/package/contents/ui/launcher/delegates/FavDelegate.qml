@@ -21,6 +21,12 @@ IconDelegate {
     property var launchGate: null
     // gateIsLocked(storageId): provided by the instantiating view (see FavsMover).
     property var gateIsLocked: null
+    // HomeHero interface from FavsMover: tileArtFor(storageId, title)
+    property var heroApi: null
+    artwork: (delegate.heroApi && parent.modelData)
+        ? delegate.heroApi.tileArtFor(parent.modelData.ApplicationStorageIdRole ?? "",
+                                      parent.modelData.ApplicationNameRole ?? delegate.text)
+        : ""
     function lockCheck(storageId) {
         const check = delegate.gateIsLocked;
         if (check) return check(storageId);

@@ -145,6 +145,7 @@ FocusScope {
         topReservedHeight: root.topReservedHeight
 
         gateIsLocked: root.isLocked
+        heroApi: root.heroApi
         onOptionsRequested: (app, mover) => root.showOptions(app, mover)
         onLaunchGateRequested: (storageId, name, proceed) => root.gateLaunch(storageId, name, proceed)
 
@@ -162,6 +163,7 @@ FocusScope {
         id: launcherGridView
         gateIsLocked: root.isLocked
         launchGate: root.gateLaunch
+        heroApi: root.heroApi
         opacity: currentView == LauncherMenu.CurrentView.Grid ? 1 : 0
         visible: opacity > 0
         enabled: currentView == LauncherMenu.CurrentView.Grid

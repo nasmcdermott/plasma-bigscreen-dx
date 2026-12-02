@@ -102,6 +102,8 @@ FocusScope {
     }
     // Cache of LauncherMenu.isLocked, set from LauncherMenu.
     property var gateIsLocked: null
+    // HomeHero interface, set from LauncherMenu: tileArtFor(storageId, title)
+    property var heroApi: null
 
     // Back goes to the first row before it opens the home overlay
     Bigscreen.BackHandler.enabled: root.scrolledDown && root.movingFavorite === null
@@ -311,6 +313,7 @@ FocusScope {
                     property real sectionOpacity: 1.0
                     property var modelData: typeof model !== "undefined" ? model : null
                     applicationStorageId: modelData ? (modelData.favoriteId ?? "") : ""
+                    heroApi: root.heroApi
                     launchApplication: function() {
                         recentView.model.sourceModel.trigger(recentView.sourceIndex(index).row, "", null);
                     }
@@ -423,6 +426,7 @@ FocusScope {
                     running: root.isRunning(applicationStorageId)
                     launchGate: root.requestLaunch
                     gateIsLocked: root.gateIsLocked
+                    heroApi: root.heroApi
                     onLongClick: root.requestOptions(applicationStorageId, text, icon.name, subtitle, null)
                 }
 
@@ -462,6 +466,7 @@ FocusScope {
                     running: root.isRunning(applicationStorageId)
                     launchGate: root.requestLaunch
                     gateIsLocked: root.gateIsLocked
+                    heroApi: root.heroApi
                     onLongClick: root.requestOptions(applicationStorageId, text, icon.name, subtitle, null)
                 }
 

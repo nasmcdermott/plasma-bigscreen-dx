@@ -30,6 +30,7 @@ Item {
         const o = heroApi ? heroApi.appOverride(storageId) : null;
         heroUrlField.text = (o && o.hero) || "";
         logoUrlField.text = (o && o.logo) || "";
+        tileUrlField.text = (o && o.tile) || "";
         // Focus the Save button, NOT a text field: a focused text field
         // raises the OSK, whose input-method layer eats Escape and the
         // arrow keys — leaving keyboard/remote users with no way out.
@@ -43,7 +44,8 @@ Item {
         if (heroApi) {
             heroApi.setAppOverride(root.storageId, root.title, {
                 hero: heroUrlField.text.trim(),
-                logo: logoUrlField.text.trim()
+                logo: logoUrlField.text.trim(),
+                tile: tileUrlField.text.trim()
             });
             Plasmoid.showOSD(i18n("Updated images for %1", root.title), "edit-image");
         }
@@ -98,10 +100,34 @@ Item {
             Keys.onEscapePressed: (event) => { root.backRequested(); event.accepted = true; }
             Keys.onBackPressed: (event) => { root.backRequested(); event.accepted = true; }
             Keys.onUpPressed: (event) => { heroUrlField.forceActiveFocus(); event.accepted = true; }
-            Keys.onDownPressed: (event) => { saveButton.forceActiveFocus(); event.accepted = true; }
+            Keys.onDownPressed: (event) => { tileUrlField.forceActiveFocus(); event.accepted = true; }
             KeyNavigation.up: heroUrlField
-            KeyNavigation.down: saveButton
+            KeyNavigation.down: tileUrlField
 
+        }
+
+        Controls.Label {
+            text: i18n("App Tile Artwork URL")
+            color: "white"
+        }
+        Controls.TextField {
+            id: tileUrlField
+            Layout.fillWidth: true
+            placeholderText: i18n("https://… (wide art; leave empty for SteamGridDB)")
+            onActiveFocusChanged: {
+                if (!Keyboards.KWinVirtualKeyboard.available) {
+                    return;
+                }
+                Keyboards.KWinVirtualKeyboard.mode = activeFocus
+                    ? Keyboards.KWinVirtualKeyboard.AnyInput
+                    : Keyboards.KWinVirtualKeyboard.Never;
+            }
+            Keys.onEscapePressed: (event) => { root.backRequested(); event.accepted = true; }
+            Keys.onBackPressed: (event) => { root.backRequested(); event.accepted = true; }
+            Keys.onUpPressed: (event) => { logoUrlField.forceActiveFocus(); event.accepted = true; }
+            Keys.onDownPressed: (event) => { saveButton.forceActiveFocus(); event.accepted = true; }
+            KeyNavigation.up: logoUrlField
+            KeyNavigation.down: saveButton
         }
 
         Item { Layout.fillHeight: true }
@@ -112,9 +138,9 @@ Item {
             width: parent.width
             text: i18n("Save Images")
             icon.name: "dialog-ok-apply"
-            Keys.onUpPressed: (event) => { logoUrlField.forceActiveFocus(); event.accepted = true; }
+            Keys.onUpPressed: (event) => { tileUrlField.forceActiveFocus(); event.accepted = true; }
             Keys.onDownPressed: (event) => { resetButton.forceActiveFocus(); event.accepted = true; }
-            KeyNavigation.up: logoUrlField
+            KeyNavigation.up: tileUrlField
             KeyNavigation.down: resetButton
             Keys.onEscapePressed: (event) => { root.backRequested(); event.accepted = true; }
             Keys.onBackPressed: (event) => { root.backRequested(); event.accepted = true; }
@@ -134,7 +160,7 @@ Item {
             Keys.onBackPressed: (event) => { root.backRequested(); event.accepted = true; }
             onClicked: {
                 if (heroApi) {
-                    heroApi.setAppOverride(root.storageId, root.title, { hero: "", logo: "" });
+                    heroApi.setAppOverride(root.storageId, root.title, { hero: "", logo: "", tile: "" });
                 }
                 backRequested();
             }

@@ -116,6 +116,203 @@ Item {
         overridesChanged();
     }
 
+    // --- Tile art (SteamGridDB horizontal grids) --------------------------
+    // Grid cards' background artwork: resolved per app title (same ranked
+    // search as heroes), cached in sgdbTileMap. Custom per-app URLs live in
+    // sgdbOverrides ({"tile": url} or {"tile": ""} to force-disable).
+    readonly property bool showTileArt: Plasmoid.configuration.showTileArt
+    property var appTileCache: ({})
+    property string tileResolvingFor: ""
+
+    function loadTileMap() {
+        try {
+            const saved = JSON.parse(Plasmoid.configuration.sgdbTileMap || "{}");
+            const stale = saved["_v"] !== 1;
+            for (const title in saved) {
+                if (title === "_v") continue;
+                if (stale) continue;
+                appTileCache[title] = saved[title];
+            }
+            if (stale) saveTileMap();
+        } catch (e) { /* corrupt map: ignore */ }
+    }
+
+    function saveTileMap() {
+        appTileCache["_v"] = 1; // map format version
+        Plasmoid.configuration.sgdbTileMap = JSON.stringify(appTileCache);
+        cacheVersion++;
+    }
+
+    // What a particular tile should show. Order: explicit custom URL >
+    // per-app SGDB off > resolved cache. Bumps with cacheVersion so override
+    // edits refresh immediately.
+    readonly property var tileArtBinding: {
+        cacheVersion; // dependency
+        return null;
+    }
+    function tileArtFor(storageId, title) {
+        if (!Plasmoid.configuration.showTileArt) return "";
+        const o = storageId ? appOverride(storageId) : null;
+        if (o && o.tile !== undefined) return o.tile;
+        if (o && o.sgdb === false) return "";
+        return appTileCache[title]?.t ?? "";
+    }
+
+    function resolveAppTile(title, subtitle) {
+        if (sgdbApiKey === "" || !Plasmoid.configuration.showTileArt
+                || !title || tileResolvingFor === title
+                || appTileCache[title] !== undefined) {
+            return;
+        }
+        pendingSubtitles[title] = subtitle || pendingSubtitles[title] || "";
+        tileResolvingFor = title;
+        const phases = [];
+        if (pendingSubtitles[title] !== "") {
+            phases.push(heroSearchTerm(title + " " + pendingSubtitles[title]));
+        }
+        phases.push(heroSearchTerm(title));
+        searchTilesFor(title, phases, 0);
+    }
+
+    function searchTilesFor(title, phases, phaseIndex) {
+        const term = phases[phaseIndex];
+        const url = "https://www.steamgriddb.com/api/v2/search/autocomplete/" +
+            encodeURIComponent(term);
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", url);
+        xhr.setRequestHeader("Authorization", "Bearer " + sgdbApiKey);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== XMLHttpRequest.DONE) return;
+            let ranked = [];
+            try {
+                const resp = JSON.parse(xhr.responseText);
+                if (resp.success && resp.data && resp.data.length > 0) {
+                    const target = normalizedEntryName(title);
+                    const subtitleWords = (pendingSubtitles[title] || "")
+                        .toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 4);
+                    const candidates = resp.data.slice(0, 10).map(c => {
+                        const raw = c.name.toLowerCase();
+                        const base = raw.indexOf(target) === -1 ? 9
+                            : raw === target ? 0
+                            : normalizedEntryName(c.name) === target ? 2
+                            : normalizedEntryName(c.name).indexOf(target) === 0 ? 3 : 4;
+                        const relevant = subtitleWords.some(w => raw.includes(w.slice(0, 4)));
+                        return { id: c.id, rank: base * 2 - (relevant ? 3 : 0) };
+                    });
+                    candidates.sort((a, b) => a.rank - b.rank);
+                    ranked = candidates.map(c => c.id);
+                }
+            } catch (e) { /* fall through */ }
+            if (ranked.length > 0) {
+                fetchTileForGame(title, ranked, 0, phases, phaseIndex);
+            } else {
+                nextTilePhase(title, phases, phaseIndex);
+            }
+        };
+        xhr.send();
+    }
+
+    function nextTilePhase(title, phases, phaseIndex) {
+        if (phaseIndex + 1 < phases.length) {
+            searchTilesFor(title, phases, phaseIndex + 1);
+        } else {
+            appTileCache[title] = { t: "" }; // known miss: don't refetch
+            saveTileMap();
+            tileResolvingFor = "";
+        }
+    }
+
+    function fetchTileForGame(title, candidateIds, candidateIndex, phases, phaseIndex) {
+        if (candidateIndex >= candidateIds.length) {
+            if (appTileCache[title] === undefined) {
+                appTileCache[title] = { t: "" }; // known miss
+                saveTileMap();
+            }
+            nextTilePhase(title, phases, phaseIndex);
+            return;
+        }
+        const xhr = new XMLHttpRequest();
+        // One endpoint serves every grid type; orientation filtering is
+        // client-side below (tested: the API ignores ?orientation=).
+        xhr.open("GET", "https://www.steamgriddb.com/api/v2/grids/game/"
+            + candidateIds[candidateIndex]);
+        xhr.setRequestHeader("Authorization", "Bearer " + sgdbApiKey);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== XMLHttpRequest.DONE) return;
+            let found = null;
+            try {
+                const resp = JSON.parse(xhr.responseText);
+                if (resp.success && resp.data && resp.data.length > 0) {
+                    // Horizontal only (width > height), official style first,
+                    // then score, then resolution; skip joke/NSFW/animated.
+                    let best = null;
+                    for (const candidate of resp.data) {
+                        if (candidate.humor || candidate.nsfw) continue;
+                        if ((candidate.mime || "").includes("gif")) continue;
+                        if ((candidate.width || 0) <= (candidate.height || 0)) continue; // portrait
+                        const official = candidate.style === "official" ? 0 : 1;
+                        const bestOfficial = best ? (best.style === "official" ? 0 : 1) : 1;
+                        if (!best
+                            || official < bestOfficial
+                            || (official === bestOfficial
+                                && ((candidate.score || 0) > (best.score || 0)
+                                    || ((candidate.score || 0) === (best.score || 0)
+                                        && (candidate.width || 0) > (best.width || 0))))) {
+                            best = candidate;
+                        }
+                    }
+                    found = best ? best.url : null;
+                }
+            } catch (e) { /* fall through */ }
+            if (found !== null) {
+                appTileCache[title] = { t: found };
+                saveTileMap();
+                tileResolvingFor = "";
+            } else {
+                fetchTileForGame(title, candidateIds, candidateIndex + 1, phases, phaseIndex);
+            }
+        };
+        xhr.send();
+    }
+
+    // Re-kick the tile prefetcher when the master toggle flips on (no
+    // shell restart needed).
+    Connections {
+        target: Plasmoid.configuration
+        function onShowTileArtChanged() {
+            if (Plasmoid.configuration.showTileArt && sgdbApiKey !== "" && root.prefetchDone) {
+                tilePrefetchTimer.restart();
+            }
+        }
+    }
+
+    // Tile prefetch: after the hero prefetch finishes, walk the list once
+    // more, one SGDB request per tick, for apps without a cached tile.
+    Timer {
+        id: tilePrefetchTimer
+        interval: 350
+        repeat: true
+        property int nextIndex: 0
+        onTriggered: {
+            if (!Plasmoid.configuration.showTileArt || sgdbApiKey === "") {
+                stop();
+                return;
+            }
+            const list = Plasmoid.applicationListModel;
+            const total = list.rowCount ? list.rowCount() : 0;
+            if (nextIndex >= total) {
+                stop();
+                return;
+            }
+            const map = list.itemMap(nextIndex) || {};
+            nextIndex++;
+            const title = map.name || "";
+            if (title !== "" && appTileCache[title] === undefined) {
+                resolveAppTile(title, map.comment || "");
+            }
+        }
+    }
+
     // The focused app's override (recomputed with the cache version so
     // edits made from the quick settings re-evaluate the hero bindings)
     readonly property var activeOverride: {
@@ -243,7 +440,10 @@ Item {
     // --- SteamGridDB resolution ------------------------------------------
     // Cache maps app title → hero url, or "" for a known miss. Persisted in
     // the applet config so lookups learned once are instant from then on.
-    Component.onCompleted: loadHeroMap()
+    Component.onCompleted: {
+        loadHeroMap();
+        loadTileMap();
+    }
 
     function loadHeroMap() {
         try {
@@ -466,6 +666,9 @@ Item {
             if (nextIndex >= total) {
                 stop();
                 root.prefetchDone = true;
+                if (Plasmoid.configuration.showTileArt && sgdbApiKey !== "") {
+                    tilePrefetchTimer.restart();
+                }
                 return;
             }
             const map = list.itemMap(nextIndex) || {};

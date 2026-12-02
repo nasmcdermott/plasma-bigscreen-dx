@@ -47,6 +47,13 @@ IconDelegate {
         }
     }
 
+    // Optional SteamGridDB horizontal-grid art (custom URL wins per app);
+    // empty means the usual icon shows.
+    property var heroApi: null
+    artwork: delegate.heroApi
+        ? delegate.heroApi.tileArtFor(delegate.applicationStorageId, delegate.text)
+        : ""
+
     icon.name: modelData ? modelData.ApplicationIconRole : ""
     text: modelData ? modelData.ApplicationNameRole : ""
     subtitle: modelData ? (modelData.ApplicationCommentRole ?? "") : ""

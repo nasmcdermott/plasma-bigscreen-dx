@@ -20,6 +20,7 @@ FocusScope {
     // Parental gate plumbing (set by LauncherMenu): launchGate(storageId, name, proceed)
     property var launchGate: null
     property var gateIsLocked: null
+    property var heroApi: null
 
     onFocusChanged: {
         if (focus) view.forceActiveFocus();
