@@ -362,6 +362,14 @@ void WatchNextFeedModel::parseFeedDocument(const QJsonObject &root, const QStrin
             card.poster = artwork.value("poster"_L1).toString();
             card.thumb = artwork.value("thumb"_L1).toString();
             card.background = artwork.value("background"_L1).toString();
+            // §3 artwork.logo — where the spec actually publishes the wordmark
+            // (and where the reference producer emits it). A flat top-level
+            // `logo` stays accepted (§4 leniency) but artwork wins when both
+            // appear.
+            const QString artworkLogo = artwork.value("logo"_L1).toString();
+            if (!artworkLogo.isEmpty()) {
+                card.logo = artworkLogo;
+            }
         }
 
         if (obj.value("ids"_L1).isObject()) {
