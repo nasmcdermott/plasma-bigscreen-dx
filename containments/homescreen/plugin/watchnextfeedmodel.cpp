@@ -34,6 +34,10 @@ inline QString watchNextDir()
 
 // Consumer-side HTTP poll interval (spec §1.2: freshness is consumer polling).
 constexpr qint64 httpPollIntervalMs = 60 * 1000;
+// Fallback poll for the drop directory itself, in case QFileSystemWatcher ever
+// misses a publish (file watches die silently on the rename-atomics producers
+// use; the directory watch is supposed to catch that, belt and braces).
+constexpr int fallbackPollIntervalMs = 30 * 1000;
 constexpr qint64 httpReplyTimeoutMs = 10 * 1000;
 
 // Required card fields per spec §3. Anything else is optional and may be
@@ -71,6 +75,13 @@ WatchNextFeedModel::WatchNextFeedModel(QObject *parent)
     m_watcher->addPath(dir);
     connect(m_watcher, &QFileSystemWatcher::directoryChanged, this, &WatchNextFeedModel::scheduleRefresh);
     connect(m_watcher, &QFileSystemWatcher::fileChanged, this, &WatchNextFeedModel::scheduleRefresh);
+
+    // Fallback poll (watch-drift safety net, see header): refresh() is cheap
+    // and skips its reset when the merged content is unchanged, so the poll
+    // costs one directory scan per interval and never disturbs view focus.
+    m_poll.setInterval(fallbackPollIntervalMs);
+    connect(&m_poll, &QTimer::timeout, this, &WatchNextFeedModel::refresh);
+    m_poll.start();
 
     // HTTP transport (spec §1.2): off until feed URLs are configured.
     m_http = new QNetworkAccessManager(this);
@@ -665,6 +676,12 @@ void WatchNextFeedModel::refresh()
         return a.id < b.id;
     });
 
+    // Only reset when something actually changed: resetModel() disturbs view
+    // focus/selection, and the poll timer lands here regularly. Enrichment is
+    // still scheduled for a changed list (new cards may want metadata).
+    if (merged == m_cards) {
+        return;
+    }
     beginResetModel();
     m_cards = merged;
     endResetModel();

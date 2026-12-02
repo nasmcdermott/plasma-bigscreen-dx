@@ -154,6 +154,8 @@ private:
         // Cross-feed dedup keys: one "namespace:value" portable id per entry,
         // or a single per-feed fallback (see class comment).
         QStringList portableKeys;
+
+        bool operator==(const Card &other) const = default;
     };
 
     QString feedDirectoryPath() const;
@@ -165,6 +167,12 @@ private:
 
     QFileSystemWatcher *m_watcher = nullptr;
     QTimer m_debounce;
+    // Periodic fallback refresh (watch-drift safety net). A publish swaps the
+    // feed file via rename, which silently retires the old file watch; the
+    // directory watch catches that swap, but if the watcher itself ever misses
+    // an event the row would stay stale until the next publish. The poll keeps
+    // the row fresh regardless; refresh() skips the reset when nothing changed.
+    QTimer m_poll;
     QList<Card> m_cards;
 
     // Client-side genre/year enrichment (keyless Wikidata SPARQL). Only
