@@ -81,10 +81,11 @@ components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /
 components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6qml_metatypes.json
 components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6core_metatypes.json
 components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6network_metatypes.json
-components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6quick_metatypes.json
-components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6gui_metatypes.json
-components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6opengl_metatypes.json
 components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6dbus_metatypes.json
+components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6widgets_metatypes.json
+components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6gui_metatypes.json
+components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6quick_metatypes.json
+components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6opengl_metatypes.json
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Automatic QML type registration for target controllerhandlerplugin"
 	cd /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler && /usr/lib64/qt6/libexec/qmltyperegistrar --generate-qmltypes=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/bin/org/kde/bigscreen/controllerhandler/controllerhandlerplugin.qmltypes --import-name=org.kde.bigscreen.controllerhandler --major-version=254 --minor-version=254 @/home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler/qmltypes/controllerhandlerplugin_foreign_types.txt -o /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler/meta_types/qt6controllerhandlerplugin_metatypes.json
 	cd /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler && /usr/bin/cmake -E make_directory /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler/.qt/qmltypes
@@ -181,13 +182,28 @@ components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/controllerha
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/controllerhandlerplugin.dir/controllerhandlerstatus.cpp.s"
 	cd /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/controllerhandlerstatus.cpp -o CMakeFiles/controllerhandlerplugin.dir/controllerhandlerstatus.cpp.s
 
+components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.o: components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/flags.make
+components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.o: /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/cursornavigationshortcuts.cpp
+components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.o: components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.o"
+	cd /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.o -MF CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.o.d -o CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.o -c /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/cursornavigationshortcuts.cpp
+
+components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.i"
+	cd /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/cursornavigationshortcuts.cpp > CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.i
+
+components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.s"
+	cd /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/cursornavigationshortcuts.cpp -o CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.s
+
 # Object files for target controllerhandlerplugin
 controllerhandlerplugin_OBJECTS = \
 "CMakeFiles/controllerhandlerplugin.dir/controllerhandlerplugin_autogen/mocs_compilation.cpp.o" \
 "CMakeFiles/controllerhandlerplugin.dir/controllerhandlerplugin_org_kde_bigscreen_controllerhandlerPlugin.cpp.o" \
 "CMakeFiles/controllerhandlerplugin.dir/controllerhandlerplugin_qmltyperegistrations.cpp.o" \
 "CMakeFiles/controllerhandlerplugin.dir/.qt/rcc/qrc_qmake_org_kde_bigscreen_controllerhandler.cpp.o" \
-"CMakeFiles/controllerhandlerplugin.dir/controllerhandlerstatus.cpp.o"
+"CMakeFiles/controllerhandlerplugin.dir/controllerhandlerstatus.cpp.o" \
+"CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.o"
 
 # External object files for target controllerhandlerplugin
 controllerhandlerplugin_EXTERNAL_OBJECTS =
@@ -197,11 +213,12 @@ bin/org/kde/bigscreen/controllerhandler/libcontrollerhandlerplugin.so: component
 bin/org/kde/bigscreen/controllerhandler/libcontrollerhandlerplugin.so: components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/controllerhandlerplugin_qmltyperegistrations.cpp.o
 bin/org/kde/bigscreen/controllerhandler/libcontrollerhandlerplugin.so: components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/.qt/rcc/qrc_qmake_org_kde_bigscreen_controllerhandler.cpp.o
 bin/org/kde/bigscreen/controllerhandler/libcontrollerhandlerplugin.so: components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/controllerhandlerstatus.cpp.o
+bin/org/kde/bigscreen/controllerhandler/libcontrollerhandlerplugin.so: components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.o
 bin/org/kde/bigscreen/controllerhandler/libcontrollerhandlerplugin.so: components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/build.make
 bin/org/kde/bigscreen/controllerhandler/libcontrollerhandlerplugin.so: /usr/lib64/libGLX.so
 bin/org/kde/bigscreen/controllerhandler/libcontrollerhandlerplugin.so: /usr/lib64/libOpenGL.so
 bin/org/kde/bigscreen/controllerhandler/libcontrollerhandlerplugin.so: components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Linking CXX shared module ../../bin/org/kde/bigscreen/controllerhandler/libcontrollerhandlerplugin.so"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Linking CXX shared module ../../bin/org/kde/bigscreen/controllerhandler/libcontrollerhandlerplugin.so"
 	cd /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/controllerhandlerplugin.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

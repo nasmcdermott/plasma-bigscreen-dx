@@ -42,6 +42,10 @@ public:
     Q_INVOKABLE void beginIgnoreSuppression();
     Q_INVOKABLE void endIgnoreSuppression();
 
+    // Cursor navigation feed (routed to the inputhandler daemon over DBus)
+    Q_INVOKABLE void nudgeCursor(double dx, double dy);
+    Q_INVOKABLE void clickCursor(int button);
+
     Q_INVOKABLE bool isSdlControllerConnected();
     Q_INVOKABLE bool isCecControllerConnected();
 

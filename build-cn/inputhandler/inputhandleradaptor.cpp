@@ -135,6 +135,18 @@ QVariantList InputhandlerAdaptor::connectedControllers()
     return parent()->connectedControllers();
 }
 
+void InputhandlerAdaptor::emitPointerClick(int button)
+{
+    // handle method call org.kde.plasma.bigscreen.inputhandler.emitPointerClick
+    parent()->emitPointerClick(button);
+}
+
+void InputhandlerAdaptor::emitPointerDelta(double dx, double dy)
+{
+    // handle method call org.kde.plasma.bigscreen.inputhandler.emitPointerDelta
+    parent()->emitPointerDelta(dx, dy);
+}
+
 void InputhandlerAdaptor::endIgnoreSuppression()
 {
     // handle method call org.kde.plasma.bigscreen.inputhandler.endIgnoreSuppression

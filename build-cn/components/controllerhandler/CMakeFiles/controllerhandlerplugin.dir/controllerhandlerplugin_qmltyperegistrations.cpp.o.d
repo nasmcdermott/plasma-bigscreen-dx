@@ -373,4 +373,11 @@ components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/controllerha
  /usr/include/qt6/QtDBus/QDBusServiceWatcher \
  /usr/include/qt6/QtDBus/qdbusservicewatcher.h \
  /usr/include/qt6/QtCore/QObject /usr/include/qt6/QtCore/QObject \
- /usr/include/qt6/QtQml/qqmlregistration.h
+ /usr/include/qt6/QtQml/qqmlregistration.h \
+ /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/cursornavigationshortcuts.h \
+ /usr/include/qt6/QtQml/QQmlEngine /usr/include/qt6/QtQml/qqmlengine.h \
+ /usr/include/qt6/QtQml/qjsengine.h /usr/include/qt6/QtCore/qtimezone.h \
+ /usr/include/qt6/QtQml/qjsmanagedvalue.h \
+ /usr/include/qt6/QtQml/qqmldebug.h /usr/include/qt6/QtQml/qqmlerror.h \
+ /usr/include/qt6/QtQml/qqmlabstracturlinterceptor.h \
+ /usr/include/qt6/QtCore/QSet

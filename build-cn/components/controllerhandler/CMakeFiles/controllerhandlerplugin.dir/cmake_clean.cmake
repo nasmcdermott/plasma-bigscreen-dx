@@ -16,6 +16,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/controllerhandlerplugin.dir/controllerhandlerplugin_qmltyperegistrations.cpp.o.d"
   "CMakeFiles/controllerhandlerplugin.dir/controllerhandlerstatus.cpp.o"
   "CMakeFiles/controllerhandlerplugin.dir/controllerhandlerstatus.cpp.o.d"
+  "CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.o"
+  "CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.o.d"
   "controllerhandlerplugin_qmltyperegistrations.cpp"
   "meta_types/controllerhandlerplugin_json_file_list.txt"
   "meta_types/controllerhandlerplugin_json_file_list.txt.timestamp"

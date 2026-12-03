@@ -1,2 +1,3 @@
+/home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler/controllerhandlerplugin_autogen/include/../EWIEGA46WW/moc_cursornavigationshortcuts.cpp.json
 /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler/controllerhandlerplugin_autogen/include/controllerhandlerplugin_org_kde_bigscreen_controllerhandlerPlugin.moc.json
 /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler/controllerhandlerplugin_autogen/include/moc_controllerhandlerstatus.cpp.json

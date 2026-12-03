@@ -85,6 +85,11 @@ template <> constexpr inline auto InputHandlerDBus::qt_create_metaobjectdata<qt_
         "sendVolumeDown",
         "sendMuteToggle",
         "queryAudioStatus",
+        "emitPointerDelta",
+        "dx",
+        "dy",
+        "emitPointerClick",
+        "button",
         "inputSuppressed",
         "inputManuallySuppressed",
         "autoSuppressInput",
@@ -195,24 +200,32 @@ template <> constexpr inline auto InputHandlerDBus::qt_create_metaobjectdata<qt_
         QtMocHelpers::SlotData<int()>(45, 4, QMC::AccessPublic | QMC::MethodScriptable, QMetaType::Int),
         // Slot 'queryAudioStatus'
         QtMocHelpers::SlotData<int()>(46, 4, QMC::AccessPublic | QMC::MethodScriptable, QMetaType::Int),
+        // Method 'emitPointerDelta'
+        QtMocHelpers::MethodData<void(double, double)>(47, 4, QMC::AccessPublic | QMC::MethodScriptable, QMetaType::Void, {{
+            { QMetaType::Double, 48 }, { QMetaType::Double, 49 },
+        }}),
+        // Method 'emitPointerClick'
+        QtMocHelpers::MethodData<void(int)>(50, 4, QMC::AccessPublic | QMC::MethodScriptable, QMetaType::Void, {{
+            { QMetaType::Int, 51 },
+        }}),
     };
     QtMocHelpers::UintData qt_properties {
         // property 'inputSuppressed'
-        QtMocHelpers::PropertyData<bool>(47, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 4),
+        QtMocHelpers::PropertyData<bool>(52, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 4),
         // property 'inputManuallySuppressed'
-        QtMocHelpers::PropertyData<bool>(48, QMetaType::Bool, QMC::DefaultPropertyFlags, 4),
+        QtMocHelpers::PropertyData<bool>(53, QMetaType::Bool, QMC::DefaultPropertyFlags, 4),
         // property 'autoSuppressInput'
-        QtMocHelpers::PropertyData<bool>(49, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 5),
+        QtMocHelpers::PropertyData<bool>(54, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 5),
         // property 'enabled'
         QtMocHelpers::PropertyData<bool>(13, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 7),
         // property 'gameControllerEnabled'
-        QtMocHelpers::PropertyData<bool>(50, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 8),
+        QtMocHelpers::PropertyData<bool>(55, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 8),
         // property 'cecEnabled'
-        QtMocHelpers::PropertyData<bool>(51, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 10),
+        QtMocHelpers::PropertyData<bool>(56, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 10),
         // property 'pointerNavigationEnabled'
-        QtMocHelpers::PropertyData<bool>(52, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 9),
+        QtMocHelpers::PropertyData<bool>(57, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 9),
         // property 'hdmiPort'
-        QtMocHelpers::PropertyData<int>(53, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 11),
+        QtMocHelpers::PropertyData<int>(58, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 11),
     };
     QtMocHelpers::UintData qt_enums {
     };
@@ -285,6 +298,8 @@ void InputHandlerDBus::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int
             if (_a[0]) *reinterpret_cast<int*>(_a[0]) = std::move(_r); }  break;
         case 31: { int _r = _t->queryAudioStatus();
             if (_a[0]) *reinterpret_cast<int*>(_a[0]) = std::move(_r); }  break;
+        case 32: _t->emitPointerDelta((*reinterpret_cast<std::add_pointer_t<double>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<double>>(_a[2]))); break;
+        case 33: _t->emitPointerClick((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
         default: ;
         }
     }
@@ -366,14 +381,14 @@ int InputHandlerDBus::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 32)
+        if (_id < 34)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 32;
+        _id -= 34;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 32)
+        if (_id < 34)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 32;
+        _id -= 34;
     }
     if (_c == QMetaObject::ReadProperty || _c == QMetaObject::WriteProperty
             || _c == QMetaObject::ResetProperty || _c == QMetaObject::BindableProperty

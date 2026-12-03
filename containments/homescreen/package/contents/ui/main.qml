@@ -244,6 +244,16 @@ ContainmentItem {
         id: favsManagerWindowView
     }
 
+    // While cursor navigation is enabled and no shell overlay is open, arrow
+    // keys and OK/Enter (from a keyboard or a keyboard-input remote bridge)
+    // drive the mouse cursor instead of being routed to the focused app.
+    ControllerHandler.CursorNavigationShortcuts {
+        active: ControllerHandler.ControllerHandlerStatus.pointerNavigationEnabled
+            && !homeOverlayWindow.visible
+            && !(searchWindow !== null && searchWindow.visible)
+            && !(favsManagerWindowView !== null && favsManagerWindowView.visible)
+    }
+
     HomeOverlayWindow {
         id: homeOverlayWindow
 

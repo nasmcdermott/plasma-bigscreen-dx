@@ -181,6 +181,24 @@ void ControllerHandlerStatus::setPointerNavigationEnabled(bool enabled)
     m_dbusInterface->setProperty("pointerNavigationEnabled", enabled);
 }
 
+void ControllerHandlerStatus::nudgeCursor(double dx, double dy)
+{
+    if (!m_dbusInterface) {
+        return;
+    }
+
+    m_dbusInterface->asyncCall(QStringLiteral("emitPointerDelta"), dx, dy);
+}
+
+void ControllerHandlerStatus::clickCursor(int button)
+{
+    if (!m_dbusInterface) {
+        return;
+    }
+
+    m_dbusInterface->asyncCall(QStringLiteral("emitPointerClick"), button);
+}
+
 void ControllerHandlerStatus::setInputSuppressed(bool suppress)
 {
     if (m_dbusInterface) {

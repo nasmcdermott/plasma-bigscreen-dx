@@ -61,6 +61,11 @@ public:
     bool isPointerNavigationEnabled() const;
     void setPointerNavigationEnabled(bool enabled);
 
+    // Synthetically moved pointer input (used by the shell for keyboard-driven
+    // cursor navigation, since keyboard events bypass the inputhandler)
+    Q_SCRIPTABLE void emitPointerDelta(double dx, double dy);
+    Q_SCRIPTABLE void emitPointerClick(int button);
+
     int hdmiPort() const;
     void setHdmiPort(int port);
 

@@ -61,7 +61,7 @@ set(__QT_DEPLOY_QT_DEBUG_POSTFIX "")
 
 # Define the CMake commands to be made available during deployment.
 set(__qt_deploy_support_files
-    "/home/nostoid/projects/plasma-bigscreen-dx/build-cn/.qt/QtDeployTargets.cmake"
+    "/run/media/nostoid/L/projects/plasma-bigscreen-dx/build-cn/.qt/QtDeployTargets.cmake"
     "/usr/lib64/cmake/Qt6Core/Qt6CoreDeploySupport.cmake"
     "/usr/lib64/cmake/Qt6Qml/Qt6QmlDeploySupport.cmake"
     "/usr/lib64/cmake/Qt6WebEngineCore/Qt6WebEngineCoreDeploySupport.cmake"

@@ -111,5 +111,12 @@
     <method name="queryAudioStatus">
       <arg type="i" direction="out"/>
     </method>
+    <method name="emitPointerDelta">
+      <arg name="dx" type="d" direction="in"/>
+      <arg name="dy" type="d" direction="in"/>
+    </method>
+    <method name="emitPointerClick">
+      <arg name="button" type="i" direction="in"/>
+    </method>
   </interface>
 </node>

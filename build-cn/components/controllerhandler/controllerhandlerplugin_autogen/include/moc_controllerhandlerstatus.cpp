@@ -72,6 +72,11 @@ template <> constexpr inline auto ControllerHandlerStatus::qt_create_metaobjectd
         "onPointerNavigationEnabledChanged",
         "beginIgnoreSuppression",
         "endIgnoreSuppression",
+        "nudgeCursor",
+        "dx",
+        "dy",
+        "clickCursor",
+        "button",
         "isSdlControllerConnected",
         "isCecControllerConnected",
         "sdlControllerConnected",
@@ -158,28 +163,36 @@ template <> constexpr inline auto ControllerHandlerStatus::qt_create_metaobjectd
         QtMocHelpers::MethodData<void()>(32, 6, QMC::AccessPublic, QMetaType::Void),
         // Method 'endIgnoreSuppression'
         QtMocHelpers::MethodData<void()>(33, 6, QMC::AccessPublic, QMetaType::Void),
+        // Method 'nudgeCursor'
+        QtMocHelpers::MethodData<void(double, double)>(34, 6, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Double, 35 }, { QMetaType::Double, 36 },
+        }}),
+        // Method 'clickCursor'
+        QtMocHelpers::MethodData<void(int)>(37, 6, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 38 },
+        }}),
         // Method 'isSdlControllerConnected'
-        QtMocHelpers::MethodData<bool()>(34, 6, QMC::AccessPublic, QMetaType::Bool),
+        QtMocHelpers::MethodData<bool()>(39, 6, QMC::AccessPublic, QMetaType::Bool),
         // Method 'isCecControllerConnected'
-        QtMocHelpers::MethodData<bool()>(35, 6, QMC::AccessPublic, QMetaType::Bool),
+        QtMocHelpers::MethodData<bool()>(40, 6, QMC::AccessPublic, QMetaType::Bool),
     };
     QtMocHelpers::UintData qt_properties {
         // property 'sdlControllerConnected'
-        QtMocHelpers::PropertyData<bool>(36, QMetaType::Bool, QMC::DefaultPropertyFlags, 0),
+        QtMocHelpers::PropertyData<bool>(41, QMetaType::Bool, QMC::DefaultPropertyFlags, 0),
         // property 'cecControllerConnected'
-        QtMocHelpers::PropertyData<bool>(37, QMetaType::Bool, QMC::DefaultPropertyFlags, 1),
+        QtMocHelpers::PropertyData<bool>(42, QMetaType::Bool, QMC::DefaultPropertyFlags, 1),
         // property 'serviceAvailable'
-        QtMocHelpers::PropertyData<bool>(38, QMetaType::Bool, QMC::DefaultPropertyFlags, 2),
+        QtMocHelpers::PropertyData<bool>(43, QMetaType::Bool, QMC::DefaultPropertyFlags, 2),
         // property 'inputSuppressed'
-        QtMocHelpers::PropertyData<bool>(39, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 3),
+        QtMocHelpers::PropertyData<bool>(44, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 3),
         // property 'inputManuallySuppressed'
-        QtMocHelpers::PropertyData<bool>(40, QMetaType::Bool, QMC::DefaultPropertyFlags, 3),
+        QtMocHelpers::PropertyData<bool>(45, QMetaType::Bool, QMC::DefaultPropertyFlags, 3),
         // property 'enabled'
         QtMocHelpers::PropertyData<bool>(29, QMetaType::Bool, QMC::DefaultPropertyFlags, 4),
         // property 'gameControllerEnabled'
-        QtMocHelpers::PropertyData<bool>(41, QMetaType::Bool, QMC::DefaultPropertyFlags, 5),
+        QtMocHelpers::PropertyData<bool>(46, QMetaType::Bool, QMC::DefaultPropertyFlags, 5),
         // property 'pointerNavigationEnabled'
-        QtMocHelpers::PropertyData<bool>(42, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 6),
+        QtMocHelpers::PropertyData<bool>(47, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 6),
     };
     QtMocHelpers::UintData qt_enums {
     };
@@ -230,9 +243,11 @@ void ControllerHandlerStatus::qt_static_metacall(QObject *_o, QMetaObject::Call 
         case 21: _t->onPointerNavigationEnabledChanged((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1]))); break;
         case 22: _t->beginIgnoreSuppression(); break;
         case 23: _t->endIgnoreSuppression(); break;
-        case 24: { bool _r = _t->isSdlControllerConnected();
+        case 24: _t->nudgeCursor((*reinterpret_cast<std::add_pointer_t<double>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<double>>(_a[2]))); break;
+        case 25: _t->clickCursor((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
+        case 26: { bool _r = _t->isSdlControllerConnected();
             if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
-        case 25: { bool _r = _t->isCecControllerConnected();
+        case 27: { bool _r = _t->isCecControllerConnected();
             if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
         default: ;
         }
@@ -306,14 +321,14 @@ int ControllerHandlerStatus::qt_metacall(QMetaObject::Call _c, int _id, void **_
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 26)
+        if (_id < 28)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 26;
+        _id -= 28;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 26)
+        if (_id < 28)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 26;
+        _id -= 28;
     }
     if (_c == QMetaObject::ReadProperty || _c == QMetaObject::WriteProperty
             || _c == QMetaObject::ResetProperty || _c == QMetaObject::BindableProperty

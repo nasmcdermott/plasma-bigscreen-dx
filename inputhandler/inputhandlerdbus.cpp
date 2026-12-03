@@ -168,6 +168,18 @@ void InputHandlerDBus::setPointerNavigationEnabled(bool enabled)
     ControllerManager::instance().setPointerNavigationEnabled(enabled);
 }
 
+void InputHandlerDBus::emitPointerDelta(double dx, double dy)
+{
+    ControllerManager::instance().emitPointerMotion(dx, dy);
+}
+
+void InputHandlerDBus::emitPointerClick(int button)
+{
+    auto &cm = ControllerManager::instance();
+    cm.emitPointerButton(button, true);
+    cm.emitPointerButton(button, false);
+}
+
 int InputHandlerDBus::hdmiPort() const
 {
     return InputHandlerSettings::self()->hdmiPort();

@@ -132,6 +132,13 @@ class InputhandlerAdaptor: public QDBusAbstractAdaptor
 "    <method name=\"queryAudioStatus\">\n"
 "      <arg direction=\"out\" type=\"i\"/>\n"
 "    </method>\n"
+"    <method name=\"emitPointerDelta\">\n"
+"      <arg direction=\"in\" type=\"d\" name=\"dx\"/>\n"
+"      <arg direction=\"in\" type=\"d\" name=\"dy\"/>\n"
+"    </method>\n"
+"    <method name=\"emitPointerClick\">\n"
+"      <arg direction=\"in\" type=\"i\" name=\"button\"/>\n"
+"    </method>\n"
 "  </interface>\n"
         "")
 public:
@@ -176,6 +183,8 @@ public: // PROPERTIES
 public Q_SLOTS: // METHODS
     void beginIgnoreSuppression();
     QVariantList connectedControllers();
+    void emitPointerClick(int button);
+    void emitPointerDelta(double dx, double dy);
     void endIgnoreSuppression();
     bool isActiveSource();
     bool isCecControllerConnected();
