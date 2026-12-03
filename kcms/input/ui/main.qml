@@ -169,7 +169,7 @@ Bigscreen.ScrollablePage {
             property Item upDelegate: (visible && enabled) ? hdmiPortDelegate : cecDelegate.upDelegate
             property Item downDelegate: (visible && enabled) ? hdmiPortDelegate : cursorSpeedDelegate.downDelegate
             KeyNavigation.up: cecDelegate.upDelegate
-            KeyNavigation.down: gameControllerDelegate.downDelegate
+            KeyNavigation.down: cursorSpeedDelegate.downDelegate
         }
 
         // Controller cursor sensitivity: slider controls the pointer
@@ -193,10 +193,13 @@ Bigscreen.ScrollablePage {
             Keys.onRightPressed: cursorSlider.increase()
 
             trailing: RowLayout {
+                width: Kirigami.Units.gridUnit * 24
                 spacing: Kirigami.Units.largeSpacing
 
                 QQC2.Slider {
                     id: cursorSlider
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 18
                     from: 1.0
                     to: 15.0
                     stepSize: 0.5
