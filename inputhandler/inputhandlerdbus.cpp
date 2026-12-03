@@ -195,6 +195,13 @@ void InputHandlerDBus::releasePointerButton(int button)
     ControllerManager::instance().emitPointerButton(button, false);
 }
 
+void InputHandlerDBus::clickPointerButton(int button)
+{
+    auto &cm = ControllerManager::instance();
+    cm.emitPointerButton(button, true);
+    cm.emitPointerButton(button, false);
+}
+
 void InputHandlerDBus::releasePointerArrow(int dx, int dy)
 {
     ControllerManager::instance().releasePointerArrow(dx, dy);

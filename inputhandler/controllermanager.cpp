@@ -38,9 +38,18 @@ bool ControllerManager::processPointerNavigation(Device *device, int key, bool p
     case KEY_ENTER:
     case KEY_KPENTER:
     case KEY_OK:
-        // A real press: the button stays down until release, so apps get
-        // genuine press-and-hold (drag, hold-rows, context menus).
-        emitPointerButton(device, BTN_LEFT, pressed);
+        if (pressed) {
+            m_enterHoldDevice = device;
+            emitPointerButton(device, BTN_LEFT, true);
+            m_enterHoldTimer->start();
+        } else {
+            if (m_enterHoldTimer->isActive()) {
+                m_enterHoldTimer->stop();
+                emitPointerButton(device, BTN_LEFT, false);
+            }
+            // If the hold timer already fired it converted to a right click;
+            // releasing an unheld button is a safe no-op.
+        }
         return true;
     default:
         return false;
@@ -85,6 +94,20 @@ ControllerManager::ControllerManager(QObject *parent)
     m_pointerMotionTimer = new QTimer(this);
     m_pointerMotionTimer->setInterval(POINTER_MOTION_INTERVAL_MS);
     connect(m_pointerMotionTimer, &QTimer::timeout, this, &ControllerManager::movePointerFromHeldKeys);
+
+    m_enterHoldTimer = new QTimer(this);
+    m_enterHoldTimer->setSingleShot(true);
+    m_enterHoldTimer->setInterval(400);
+    connect(m_enterHoldTimer, &QTimer::timeout, this, [this]() {
+        Device *device = m_enterHoldDevice;
+        if (!device) {
+            return;
+        }
+        // Hold: left press becomes a single right click (context menu)
+        emitPointerButton(device, BTN_LEFT, false);
+        emitPointerButton(device, BTN_RIGHT, true);
+        emitPointerButton(device, BTN_RIGHT, false);
+    });
 
 
     resetInputSystem();

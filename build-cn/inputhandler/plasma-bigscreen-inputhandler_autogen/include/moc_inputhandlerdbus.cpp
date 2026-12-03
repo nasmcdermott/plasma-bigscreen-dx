@@ -95,6 +95,7 @@ template <> constexpr inline auto InputHandlerDBus::qt_create_metaobjectdata<qt_
         "holdPointerArrow",
         "pressPointerButton",
         "releasePointerButton",
+        "clickPointerButton",
         "releasePointerArrow",
         "setOverlayVisible",
         "inputSuppressed",
@@ -232,34 +233,38 @@ template <> constexpr inline auto InputHandlerDBus::qt_create_metaobjectdata<qt_
         QtMocHelpers::MethodData<void(int)>(56, 4, QMC::AccessPublic | QMC::MethodScriptable, QMetaType::Void, {{
             { QMetaType::Int, 53 },
         }}),
+        // Method 'clickPointerButton'
+        QtMocHelpers::MethodData<void(int)>(57, 4, QMC::AccessPublic | QMC::MethodScriptable, QMetaType::Void, {{
+            { QMetaType::Int, 53 },
+        }}),
         // Method 'releasePointerArrow'
-        QtMocHelpers::MethodData<void(int, int)>(57, 4, QMC::AccessPublic | QMC::MethodScriptable, QMetaType::Void, {{
+        QtMocHelpers::MethodData<void(int, int)>(58, 4, QMC::AccessPublic | QMC::MethodScriptable, QMetaType::Void, {{
             { QMetaType::Int, 50 }, { QMetaType::Int, 51 },
         }}),
         // Method 'setOverlayVisible'
-        QtMocHelpers::MethodData<void(bool)>(58, 4, QMC::AccessPublic | QMC::MethodScriptable, QMetaType::Void, {{
+        QtMocHelpers::MethodData<void(bool)>(59, 4, QMC::AccessPublic | QMC::MethodScriptable, QMetaType::Void, {{
             { QMetaType::Bool, 19 },
         }}),
     };
     QtMocHelpers::UintData qt_properties {
         // property 'inputSuppressed'
-        QtMocHelpers::PropertyData<bool>(59, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 4),
+        QtMocHelpers::PropertyData<bool>(60, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 4),
         // property 'inputManuallySuppressed'
-        QtMocHelpers::PropertyData<bool>(60, QMetaType::Bool, QMC::DefaultPropertyFlags, 4),
+        QtMocHelpers::PropertyData<bool>(61, QMetaType::Bool, QMC::DefaultPropertyFlags, 4),
         // property 'autoSuppressInput'
-        QtMocHelpers::PropertyData<bool>(61, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 5),
+        QtMocHelpers::PropertyData<bool>(62, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 5),
         // property 'enabled'
         QtMocHelpers::PropertyData<bool>(13, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 7),
         // property 'gameControllerEnabled'
-        QtMocHelpers::PropertyData<bool>(62, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 8),
+        QtMocHelpers::PropertyData<bool>(63, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 8),
         // property 'cecEnabled'
-        QtMocHelpers::PropertyData<bool>(63, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 11),
+        QtMocHelpers::PropertyData<bool>(64, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 11),
         // property 'pointerNavigationEnabled'
-        QtMocHelpers::PropertyData<bool>(64, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 9),
+        QtMocHelpers::PropertyData<bool>(65, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 9),
         // property 'hdmiPort'
-        QtMocHelpers::PropertyData<int>(65, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 12),
+        QtMocHelpers::PropertyData<int>(66, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 12),
         // property 'overlayVisible'
-        QtMocHelpers::PropertyData<bool>(66, QMetaType::Bool, QMC::DefaultPropertyFlags, 10),
+        QtMocHelpers::PropertyData<bool>(67, QMetaType::Bool, QMC::DefaultPropertyFlags, 10),
     };
     QtMocHelpers::UintData qt_enums {
     };
@@ -338,8 +343,9 @@ void InputHandlerDBus::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int
         case 35: _t->holdPointerArrow((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2]))); break;
         case 36: _t->pressPointerButton((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
         case 37: _t->releasePointerButton((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
-        case 38: _t->releasePointerArrow((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2]))); break;
-        case 39: _t->setOverlayVisible((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1]))); break;
+        case 38: _t->clickPointerButton((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
+        case 39: _t->releasePointerArrow((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2]))); break;
+        case 40: _t->setOverlayVisible((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1]))); break;
         default: ;
         }
     }
@@ -424,14 +430,14 @@ int InputHandlerDBus::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 40)
+        if (_id < 41)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 40;
+        _id -= 41;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 40)
+        if (_id < 41)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 40;
+        _id -= 41;
     }
     if (_c == QMetaObject::ReadProperty || _c == QMetaObject::WriteProperty
             || _c == QMetaObject::ResetProperty || _c == QMetaObject::BindableProperty

@@ -132,6 +132,9 @@
     <method name="releasePointerButton">
       <arg name="button" type="i" direction="in"/>
     </method>
+    <method name="clickPointerButton">
+      <arg name="button" type="i" direction="in"/>
+    </method>
     <method name="releasePointerArrow">
       <arg name="dx" type="i" direction="in"/>
       <arg name="dy" type="i" direction="in"/>

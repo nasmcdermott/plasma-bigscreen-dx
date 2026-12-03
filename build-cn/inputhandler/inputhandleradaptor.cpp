@@ -135,6 +135,12 @@ void InputhandlerAdaptor::beginIgnoreSuppression()
     parent()->beginIgnoreSuppression();
 }
 
+void InputhandlerAdaptor::clickPointerButton(int button)
+{
+    // handle method call org.kde.plasma.bigscreen.inputhandler.clickPointerButton
+    parent()->clickPointerButton(button);
+}
+
 QVariantList InputhandlerAdaptor::connectedControllers()
 {
     // handle method call org.kde.plasma.bigscreen.inputhandler.connectedControllers

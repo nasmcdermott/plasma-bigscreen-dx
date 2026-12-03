@@ -227,11 +227,8 @@ void Shortcuts::setCursorShortcuts(bool active)
                 }
                 if (name == QLatin1String("cursor-off")) {
                     Q_EMIT cursorOff();
-                } else if (sb != 0) {
-                    Q_EMIT cursorClick(sb);
-                } else {
-                    Q_EMIT cursorNudge(sx, sy);
                 }
+                // clicks/arrows all ride the broadcast hold/release path
             });
         }
     }
@@ -294,9 +291,13 @@ void Shortcuts::cursorShortcutPressed(const QString &component, const QString &n
             iface->asyncCall(QStringLiteral("holdPointerArrow"), d, 0);
         }
     } else if (name == QLatin1String("cursor-click")) {
-        // Genuine press-and-hold: send button-down once and let apps see it
-        // held (drag, long-press rows, context menus). Release sends up.
-        cursorDBusInterface()->asyncCall(QStringLiteral("pressPointerButton"), BTN_LEFT);
+        // Tap => left button down (released on key-up). If the key is held
+        // long enough to reach a first autorepeat, the hold becomes a single
+        // right click instead (see repeated handler) — TV-style context menu.
+        if (!m_clickConversionDone) {
+            m_clickConversionDone = false;
+            cursorDBusInterface()->asyncCall(QStringLiteral("pressPointerButton"), BTN_LEFT);
+        }
     } else if (name == QLatin1String("cursor-off")) {
         Q_EMIT cursorOff();
     }
@@ -313,6 +314,12 @@ void Shortcuts::cursorShortcutRepeated(const QString &component, const QString &
         cursorShortcutPressed(component, name, 0);
         return;
     }
+    if (name == QLatin1String("cursor-click") && !m_clickConversionDone) {
+        // Held select: convert the held-down left button to one right click
+        cursorDBusInterface()->asyncCall(QStringLiteral("releasePointerButton"), BTN_LEFT);
+        cursorDBusInterface()->asyncCall(QStringLiteral("clickPointerButton"), BTN_RIGHT);
+        m_clickConversionDone = true;
+    }
 }
 
 void Shortcuts::cursorShortcutReleased(const QString &component, const QString &name, qlonglong)
@@ -323,9 +330,10 @@ void Shortcuts::cursorShortcutReleased(const QString &component, const QString &
     bool isDir = false;
     const int d = cursorDirDelta(name, isDir);
     if (!isDir) {
-        if (name == QLatin1String("cursor-click")) {
+        if (name == QLatin1String("cursor-click") && !m_clickConversionDone) {
             cursorDBusInterface()->asyncCall(QStringLiteral("releasePointerButton"), BTN_LEFT);
         }
+        m_clickConversionDone = false;
         return;
     }
     const bool vertical = name == QLatin1String("cursor-up") || name == QLatin1String("cursor-down");

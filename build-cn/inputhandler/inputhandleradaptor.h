@@ -153,6 +153,9 @@ class InputhandlerAdaptor: public QDBusAbstractAdaptor
 "    <method name=\"releasePointerButton\">\n"
 "      <arg direction=\"in\" type=\"i\" name=\"button\"/>\n"
 "    </method>\n"
+"    <method name=\"clickPointerButton\">\n"
+"      <arg direction=\"in\" type=\"i\" name=\"button\"/>\n"
+"    </method>\n"
 "    <method name=\"releasePointerArrow\">\n"
 "      <arg direction=\"in\" type=\"i\" name=\"dx\"/>\n"
 "      <arg direction=\"in\" type=\"i\" name=\"dy\"/>\n"
@@ -206,6 +209,7 @@ public: // PROPERTIES
 
 public Q_SLOTS: // METHODS
     void beginIgnoreSuppression();
+    void clickPointerButton(int button);
     QVariantList connectedControllers();
     void emitPointerClick(int button);
     void emitPointerDelta(double dx, double dy);

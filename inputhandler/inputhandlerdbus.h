@@ -70,6 +70,7 @@ public:
     Q_SCRIPTABLE void holdPointerArrow(int dx, int dy);
     Q_SCRIPTABLE void pressPointerButton(int button);
     Q_SCRIPTABLE void releasePointerButton(int button);
+    Q_SCRIPTABLE void clickPointerButton(int button);
     Q_SCRIPTABLE void releasePointerArrow(int dx, int dy);
     Q_SCRIPTABLE void setOverlayVisible(bool visible);
     Q_PROPERTY(bool overlayVisible READ isOverlayVisible NOTIFY overlayVisibleChanged);

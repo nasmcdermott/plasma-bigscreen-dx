@@ -74,6 +74,7 @@ private:
     QAction *toggleDisplaySearchAction;
 
     bool m_cursorShortcutsActive = false;
+    bool m_clickConversionDone = false;
     QHash<QString, QAction *> m_cursorActions;
     QDBusInterface *m_cursorIface = nullptr;
 
