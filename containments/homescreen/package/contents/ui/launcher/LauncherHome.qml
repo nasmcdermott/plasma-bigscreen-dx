@@ -338,7 +338,7 @@ FocusScope {
                 property var currentViewUpwards: visible ? watchNextView : recentView.currentViewUpwards
                 property var currentViewDownwards: visible ? watchNextView : nextUpView.currentViewDownwards
 
-                title: i18n("Watch Next")
+                title: i18n("Continue Watching")
                 titleVisible: root.amountOfVisibleRows == 1 ? false : true
 
                 opacity: root.sectionOpacity(watchNextView)

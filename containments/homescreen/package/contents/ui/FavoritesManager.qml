@@ -686,7 +686,7 @@ Window {
                             Layout.leftMargin: Kirigami.Units.gridUnit
                             Layout.rightMargin: Kirigami.Units.gridUnit
 
-                            text: i18n("Show Watch Next")
+                            text: i18n("Show Continue Watching")
                             description: i18n("Media recommendations from installed apps appear in a row on the home screen")
                             checked: Plasmoid.configuration.showWatchNext
 
