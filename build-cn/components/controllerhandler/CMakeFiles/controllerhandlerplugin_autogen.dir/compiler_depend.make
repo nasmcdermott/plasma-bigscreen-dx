@@ -7,8 +7,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
   /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/CMakeLists.txt \
   /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/controllerhandlerstatus.cpp \
   /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/controllerhandlerstatus.h \
-  /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/cursornavigationshortcuts.cpp \
-  /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/cursornavigationshortcuts.h \
   /usr/bin/cmake \
   /usr/include/alloca.h \
   /usr/include/asm-generic/bitsperlong.h \
@@ -217,7 +215,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
   /usr/include/c++/16/bits/utility.h \
   /usr/include/c++/16/bits/vector.tcc \
   /usr/include/c++/16/bits/version.h \
-  /usr/include/c++/16/cassert \
   /usr/include/c++/16/cctype \
   /usr/include/c++/16/cerrno \
   /usr/include/c++/16/charconv \
@@ -329,13 +326,11 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
   /usr/include/locale.h \
   /usr/include/pthread.h \
   /usr/include/qt6/QtCore/QObject \
-  /usr/include/qt6/QtCore/QSet \
   /usr/include/qt6/QtCore/QUrl \
   /usr/include/qt6/QtCore/q17memory.h \
   /usr/include/qt6/QtCore/q20algorithm.h \
   /usr/include/qt6/QtCore/q20bit.h \
   /usr/include/qt6/QtCore/q20functional.h \
-  /usr/include/qt6/QtCore/q20iterator.h \
   /usr/include/qt6/QtCore/q20memory.h \
   /usr/include/qt6/QtCore/q20type_traits.h \
   /usr/include/qt6/QtCore/q20utility.h \
@@ -389,7 +384,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
   /usr/include/qt6/QtCore/qhashfunctions.h \
   /usr/include/qt6/QtCore/qiodevicebase.h \
   /usr/include/qt6/QtCore/qiterable.h \
-  /usr/include/qt6/QtCore/qiterable_impl.h \
   /usr/include/qt6/QtCore/qiterator.h \
   /usr/include/qt6/QtCore/qjsondocument.h \
   /usr/include/qt6/QtCore/qjsonobject.h \
@@ -403,8 +397,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
   /usr/include/qt6/QtCore/qmap.h \
   /usr/include/qt6/QtCore/qmath.h \
   /usr/include/qt6/QtCore/qmetacontainer.h \
-  /usr/include/qt6/QtCore/qmetaobject.h \
-  /usr/include/qt6/QtCore/qmetasequence.h \
   /usr/include/qt6/QtCore/qmetatype.h \
   /usr/include/qt6/QtCore/qminmax.h \
   /usr/include/qt6/QtCore/qnamespace.h \
@@ -427,7 +419,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
   /usr/include/qt6/QtCore/qshareddata_impl.h \
   /usr/include/qt6/QtCore/qsharedpointer.h \
   /usr/include/qt6/QtCore/qsharedpointer_impl.h \
-  /usr/include/qt6/QtCore/qspan.h \
   /usr/include/qt6/QtCore/qstdlibdetection.h \
   /usr/include/qt6/QtCore/qstring.h \
   /usr/include/qt6/QtCore/qstringalgorithms.h \
@@ -454,7 +445,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
   /usr/include/qt6/QtCore/qtenvironmentvariables.h \
   /usr/include/qt6/QtCore/qtextstream.h \
   /usr/include/qt6/QtCore/qtformat_impl.h \
-  /usr/include/qt6/QtCore/qtimezone.h \
   /usr/include/qt6/QtCore/qtmetamacros.h \
   /usr/include/qt6/QtCore/qtnoop.h \
   /usr/include/qt6/QtCore/qtpreprocessorsupport.h \
@@ -465,14 +455,12 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
   /usr/include/qt6/QtCore/qtversion.h \
   /usr/include/qt6/QtCore/qtversionchecks.h \
   /usr/include/qt6/QtCore/qtypeinfo.h \
-  /usr/include/qt6/QtCore/qtyperevision.h \
   /usr/include/qt6/QtCore/qtypes.h \
   /usr/include/qt6/QtCore/qurl.h \
   /usr/include/qt6/QtCore/qutf8stringview.h \
   /usr/include/qt6/QtCore/quuid.h \
   /usr/include/qt6/QtCore/qvariant.h \
   /usr/include/qt6/QtCore/qvarlengtharray.h \
-  /usr/include/qt6/QtCore/qversionnumber.h \
   /usr/include/qt6/QtCore/qversiontagging.h \
   /usr/include/qt6/QtCore/qxptype_traits.h \
   /usr/include/qt6/QtCore/qyieldcpu.h \
@@ -491,23 +479,8 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
   /usr/include/qt6/QtNetwork/qtnetwork-config.h \
   /usr/include/qt6/QtNetwork/qtnetworkexports.h \
   /usr/include/qt6/QtNetwork/qtnetworkglobal.h \
-  /usr/include/qt6/QtQml/QQmlEngine \
-  /usr/include/qt6/QtQml/qjsengine.h \
-  /usr/include/qt6/QtQml/qjsmanagedvalue.h \
-  /usr/include/qt6/QtQml/qjsnumbercoercion.h \
-  /usr/include/qt6/QtQml/qjsprimitivevalue.h \
-  /usr/include/qt6/QtQml/qjsvalue.h \
-  /usr/include/qt6/QtQml/qqml.h \
-  /usr/include/qt6/QtQml/qqmlabstracturlinterceptor.h \
-  /usr/include/qt6/QtQml/qqmldebug.h \
-  /usr/include/qt6/QtQml/qqmlengine.h \
-  /usr/include/qt6/QtQml/qqmlerror.h \
   /usr/include/qt6/QtQml/qqmlextensioninterface.h \
   /usr/include/qt6/QtQml/qqmlextensionplugin.h \
-  /usr/include/qt6/QtQml/qqmllist.h \
-  /usr/include/qt6/QtQml/qqmlparserstatus.h \
-  /usr/include/qt6/QtQml/qqmlprivate.h \
-  /usr/include/qt6/QtQml/qqmlpropertyvaluesource.h \
   /usr/include/qt6/QtQml/qqmlregistration.h \
   /usr/include/qt6/QtQml/qtqml-config.h \
   /usr/include/qt6/QtQml/qtqmlexports.h \
@@ -540,27 +513,15 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 
 /usr/include/sys/cdefs.h:
 
+/usr/include/stdc-predef.h:
+
 /usr/include/qt6/QtQml/qtqmlexports.h:
 
 /usr/include/string.h:
 
 /usr/include/qt6/QtQml/qtqml-config.h:
 
-/usr/include/qt6/QtQml/qqmlpropertyvaluesource.h:
-
-/usr/include/qt6/QtQml/qqmllist.h:
-
 /usr/include/qt6/QtQml/qqmlextensioninterface.h:
-
-/usr/include/qt6/QtQml/qqmlerror.h:
-
-/usr/include/qt6/QtQml/qqmldebug.h:
-
-/usr/include/qt6/QtQml/qqml.h:
-
-/usr/include/qt6/QtQml/qjsvalue.h:
-
-/usr/include/qt6/QtQml/qjsmanagedvalue.h:
 
 /usr/include/qt6/QtNetwork/qtnetworkglobal.h:
 
@@ -580,8 +541,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 
 /usr/include/qt6/QtCore/qurl.h:
 
-/usr/include/qt6/QtCore/qtyperevision.h:
-
 /usr/include/qt6/QtCore/qtversion.h:
 
 /usr/include/qt6/QtCore/qttypetraits.h:
@@ -597,8 +556,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 /usr/include/qt6/QtCore/qtypeinfo.h:
 
 /usr/include/qt6/QtCore/qtpreprocessorsupport.h:
-
-/usr/include/qt6/QtCore/qtimezone.h:
 
 /usr/include/qt6/QtCore/qtformat_impl.h:
 
@@ -636,8 +593,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 
 /usr/include/qt6/QtCore/qrefcount.h:
 
-/usr/include/qt6/QtQml/qjsengine.h:
-
 /usr/include/qt6/QtCore/qpointer.h:
 
 /usr/include/qt6/QtCore/qplugin.h:
@@ -654,8 +609,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 
 /usr/include/qt6/QtCore/qobject_impl.h:
 
-/usr/include/qt6/QtQml/QQmlEngine:
-
 /usr/include/qt6/QtCore/qobject.h:
 
 /usr/include/qt6/QtCore/qnumeric.h:
@@ -663,8 +616,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 /usr/include/qt6/QtCore/qnamespace.h:
 
 /usr/include/qt6/QtCore/qmetatype.h:
-
-/usr/include/qt6/QtCore/qmetaobject.h:
 
 /usr/include/qt6/QtCore/qmetacontainer.h:
 
@@ -681,8 +632,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 /usr/include/qt6/QtQml/qtqmlglobal.h:
 
 /usr/include/qt6/QtCore/qiterator.h:
-
-/usr/include/qt6/QtCore/qiterable_impl.h:
 
 /usr/include/qt6/QtCore/qiodevicebase.h:
 
@@ -731,8 +680,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 /usr/include/qt6/QtCore/qbytearraylist.h:
 
 /usr/include/qt6/QtCore/qbindingstorage.h:
-
-/usr/include/qt6/QtQml/qqmlprivate.h:
 
 /usr/include/qt6/QtCore/qatomic_cxx11.h:
 
@@ -791,6 +738,8 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 /usr/include/qt6/QtCore/qstringfwd.h:
 
 /usr/include/c++/16/x86_64-redhat-linux/bits/messages_members.h:
+
+/usr/include/c++/16/x86_64-redhat-linux/bits/gthr-default.h:
 
 /usr/include/qt6/QtCore/qbytearrayalgorithms.h:
 
@@ -856,15 +805,15 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 
 /usr/include/c++/16/pstl/glue_memory_defs.h:
 
-/usr/include/c++/16/numeric:
+/usr/include/c++/16/bits/intcmp.h:
 
-/usr/include/c++/16/x86_64-redhat-linux/bits/c++allocator.h:
+/usr/include/qt6/QtCore/qbasicatomic.h:
 
-/usr/include/c++/16/numbers:
+/usr/include/c++/16/x86_64-redhat-linux/bits/ctype_inline.h:
+
+/usr/include/c++/16/bits/move.h:
 
 /usr/include/c++/16/bits/refwrap.h:
-
-/usr/include/qt6/QtCore/q20iterator.h:
 
 /usr/include/c++/16/bits/hash_bytes.h:
 
@@ -875,6 +824,8 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 /usr/include/qt6/QtQmlIntegration/qqmlintegration.h:
 
 /usr/include/c++/16/bits/utility.h:
+
+/usr/include/c++/16/bits/functexcept.h:
 
 /usr/include/asm/posix_types_64.h:
 
@@ -928,8 +879,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 
 /usr/include/bits/cpu-set.h:
 
-/usr/include/qt6/QtQml/qjsprimitivevalue.h:
-
 /usr/include/qt6/QtCore/qcontainertools_impl.h:
 
 /usr/include/c++/16/bits/atomic_base.h:
@@ -937,8 +886,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 /usr/include/bits/pthreadtypes-arch.h:
 
 /usr/include/c++/16/bits/atomic_wait.h:
-
-/usr/include/qt6/QtCore/qspan.h:
 
 /usr/include/c++/16/pstl/execution_defs.h:
 
@@ -1028,8 +975,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 
 /usr/include/c++/16/cwctype:
 
-/usr/include/qt6/QtCore/qversionnumber.h:
-
 /usr/include/bits/types/sigset_t.h:
 
 /usr/include/qt6/QtDBus/qdbusservicewatcher.h:
@@ -1064,9 +1009,7 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 
 /usr/include/bits/types/__fpos_t.h:
 
-/usr/include/bits/types/__locale_t.h:
-
-/usr/include/qt6/QtQml/qqmlabstracturlinterceptor.h:
+/usr/include/bits/libc-header-start.h:
 
 /usr/include/qt6/QtCore/qstdlibdetection.h:
 
@@ -1076,17 +1019,9 @@ components/controllerhandler/controllerhandlerplugin_autogen/timestamp: componen
 
 /usr/include/bits/timex.h:
 
-/usr/include/qt6/QtQml/qqmlparserstatus.h:
+/usr/include/c++/16/x86_64-redhat-linux/bits/c++allocator.h:
 
-/usr/include/bits/types/__mbstate_t.h:
-
-/usr/include/bits/stdio_lim.h:
-
-/usr/include/qt6/QtCore/qtcoreexports.h:
-
-/usr/include/bits/local_lim.h:
-
-/usr/include/c++/16/bits/iterator_concepts.h:
+/usr/include/c++/16/numbers:
 
 /usr/include/libintl.h:
 
@@ -1116,30 +1051,6 @@ components/controllerhandler/controllerhandlerplugin_org_kde_bigscreen_controlle
 
 /usr/include/c++/16/bits/stl_heap.h:
 
-/usr/include/qt6/QtQml/qjsnumbercoercion.h:
-
-/usr/include/c++/16/bits/functional_hash.h:
-
-/usr/include/c++/16/bits/stl_map.h:
-
-/usr/include/c++/16/locale:
-
-/home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/controllerhandlerstatus.cpp:
-
-/usr/include/asm/bitsperlong.h:
-
-/usr/include/qt6/QtCore/qxptype_traits.h:
-
-/usr/include/qt6/QtCore/qdatetime.h:
-
-/usr/include/c++/16/version:
-
-/usr/include/asm-generic/int-ll64.h:
-
-/usr/include/stdc-predef.h:
-
-/home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/cursornavigationshortcuts.h:
-
 /usr/include/bits/types/struct_FILE.h:
 
 /usr/include/c++/16/bits/stdexcept_except.h:
@@ -1157,6 +1068,24 @@ components/controllerhandler/controllerhandlerplugin_org_kde_bigscreen_controlle
 /usr/include/c++/16/bits/alloc_traits.h:
 
 components/controllerhandler/controllerhandlerplugin_org_kde_bigscreen_controllerhandlerPlugin.cpp:
+
+/usr/include/c++/16/bits/exception_defines.h:
+
+/usr/include/c++/16/x86_64-redhat-linux/bits/atomic_word.h:
+
+/usr/include/c++/16/bits/vector.tcc:
+
+/usr/include/bits/floatn.h:
+
+/usr/include/asm/bitsperlong.h:
+
+/usr/include/qt6/QtCore/qxptype_traits.h:
+
+/usr/include/qt6/QtCore/qdatetime.h:
+
+/usr/include/c++/16/version:
+
+/usr/include/asm-generic/int-ll64.h:
 
 /usr/include/c++/16/bits/formatfwd.h:
 
@@ -1176,10 +1105,6 @@ components/controllerhandler/controllerhandlerplugin_org_kde_bigscreen_controlle
 
 /usr/include/bits/types/time_t.h:
 
-/usr/include/c++/16/x86_64-redhat-linux/bits/gthr-default.h:
-
-/home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/cursornavigationshortcuts.cpp:
-
 /usr/include/c++/16/unordered_map:
 
 /usr/include/c++/16/bits/localefwd.h:
@@ -1194,13 +1119,15 @@ components/controllerhandler/controllerhandlerplugin_org_kde_bigscreen_controlle
 
 /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/CMakeLists.txt:
 
+/usr/include/bits/stdio_lim.h:
+
+/usr/include/bits/types/__mbstate_t.h:
+
 /usr/include/bits/time.h:
 
 /usr/include/asm/posix_types.h:
 
 /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/controllerhandlerstatus.h:
-
-/usr/include/c++/16/bits/functexcept.h:
 
 /usr/include/qt6/QtCore/qconfig.h:
 
@@ -1216,19 +1143,19 @@ components/controllerhandler/controllerhandlerplugin_org_kde_bigscreen_controlle
 
 /usr/include/bits/types/struct___jmp_buf_tag.h:
 
+/usr/include/c++/16/numeric:
+
 /usr/include/bits/setjmp.h:
 
+/home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/controllerhandlerstatus.cpp:
+
+/usr/include/c++/16/bits/functional_hash.h:
+
+/usr/include/c++/16/bits/stl_map.h:
+
+/usr/include/c++/16/locale:
+
 /usr/include/bits/posix2_lim.h:
-
-/usr/include/c++/16/bits/exception_defines.h:
-
-/usr/include/c++/16/x86_64-redhat-linux/bits/atomic_word.h:
-
-/usr/include/c++/16/bits/vector.tcc:
-
-/usr/include/bits/floatn.h:
-
-/usr/include/bits/libc-header-start.h:
 
 /usr/include/qt6/QtCore/qshareddata_impl.h:
 
@@ -1249,6 +1176,10 @@ components/controllerhandler/controllerhandlerplugin_org_kde_bigscreen_controlle
 /usr/include/bits/posix1_lim.h:
 
 /usr/include/bits/pthread_stack_min-dynamic.h:
+
+/usr/include/qt6/QtDBus/qdbusextratypes.h:
+
+/usr/include/c++/16/cctype:
 
 /usr/include/c++/16/backward/auto_ptr.h:
 
@@ -1273,6 +1204,12 @@ components/controllerhandler/controllerhandlerplugin_org_kde_bigscreen_controlle
 /usr/include/qt6/QtDBus/qdbusconnection.h:
 
 /usr/include/bits/select.h:
+
+/usr/include/qt6/QtCore/qprocessordetection.h:
+
+/usr/include/c++/16/bits/invoke.h:
+
+/usr/include/c++/16/bits/stdexcept_throwfwd.h:
 
 /usr/include/qt6/QtNetwork/qtnetworkexports.h:
 
@@ -1342,29 +1279,17 @@ components/controllerhandler/controllerhandlerplugin_org_kde_bigscreen_controlle
 
 /usr/include/c++/16/bits/istream.tcc:
 
-/usr/include/qt6/QtCore/QSet:
-
 /usr/include/c++/16/bits/stl_tree.h:
 
 /usr/include/c++/16/cerrno:
 
-/usr/include/c++/16/bits/intcmp.h:
+/usr/include/bits/types/__locale_t.h:
 
-/usr/include/qt6/QtCore/qbasicatomic.h:
+/usr/include/qt6/QtCore/qtcoreexports.h:
 
-/usr/include/c++/16/x86_64-redhat-linux/bits/ctype_inline.h:
+/usr/include/bits/local_lim.h:
 
-/usr/include/c++/16/bits/move.h:
-
-/usr/include/qt6/QtCore/qprocessordetection.h:
-
-/usr/include/c++/16/bits/stdexcept_throwfwd.h:
-
-/usr/include/c++/16/bits/invoke.h:
-
-/usr/include/qt6/QtDBus/qdbusextratypes.h:
-
-/usr/include/c++/16/cctype:
+/usr/include/c++/16/bits/iterator_concepts.h:
 
 /usr/include/c++/16/bits/ios_base.h:
 
@@ -1418,8 +1343,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/moc_predefs.h:
 
 /usr/include/c++/16/bits/ostream_print.h:
 
-/usr/include/qt6/QtQml/qqmlengine.h:
-
 /usr/include/c++/16/bits/parse_numbers.h:
 
 /usr/lib/gcc/x86_64-redhat-linux/16/include/stdarg.h:
@@ -1464,12 +1387,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/moc_predefs.h:
 
 /usr/include/c++/16/bits/stdexcept_throw.h:
 
-/usr/include/c++/16/optional:
-
-/usr/include/c++/16/bits/stl_algo.h:
-
-/usr/include/c++/16/cassert:
-
 /usr/include/c++/16/bits/stl_iterator_base_funcs.h:
 
 /usr/include/c++/16/bits/stl_algobase.h:
@@ -1509,8 +1426,6 @@ components/controllerhandler/controllerhandlerplugin_autogen/moc_predefs.h:
 /usr/include/c++/16/bits/stl_vector.h:
 
 /usr/include/c++/16/bits/stream_iterator.h:
-
-/usr/include/qt6/QtCore/qmetasequence.h:
 
 /usr/include/c++/16/bits/streambuf_iterator.h:
 
@@ -1601,3 +1516,7 @@ components/controllerhandler/controllerhandlerplugin_autogen/moc_predefs.h:
 /usr/include/bits/types/wint_t.h:
 
 /usr/include/c++/16/new:
+
+/usr/include/c++/16/bits/stl_algo.h:
+
+/usr/include/c++/16/optional:

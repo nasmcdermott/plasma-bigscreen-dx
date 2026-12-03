@@ -207,6 +207,20 @@ void InputHandlerDBus::releasePointerArrow(int dx, int dy)
     ControllerManager::instance().releasePointerArrow(dx, dy);
 }
 
+double InputHandlerDBus::pointerStep() const
+{
+    return ControllerManager::instance().pointerStep();
+}
+
+void InputHandlerDBus::setPointerStep(double step)
+{
+    double old = ControllerManager::instance().pointerStep();
+    ControllerManager::instance().setPointerStep(step);
+    if (ControllerManager::instance().pointerStep() != old) {
+        Q_EMIT pointerStepChanged(ControllerManager::instance().pointerStep());
+    }
+}
+
 bool InputHandlerDBus::isOverlayVisible() const
 {
     return ControllerManager::instance().overlayVisible();

@@ -13,7 +13,6 @@
 #include <linux/input-event-codes.h>
 
 static constexpr int POINTER_MOTION_INTERVAL_MS = 25;
-static constexpr double POINTER_MOTION_STEP = 5.0;
 
 // Returns true if the key was consumed for pointer navigation.
 bool ControllerManager::processPointerNavigation(Device *device, int key, bool pressed)
@@ -60,16 +59,16 @@ void ControllerManager::movePointerFromHeldKeys()
     double deltaY = 0.0;
 
     if (m_pointerNavHeldKeys.contains(KEY_LEFT)) {
-        deltaX -= POINTER_MOTION_STEP;
+        deltaX -= m_pointerStep;
     }
     if (m_pointerNavHeldKeys.contains(KEY_RIGHT)) {
-        deltaX += POINTER_MOTION_STEP;
+        deltaX += m_pointerStep;
     }
     if (m_pointerNavHeldKeys.contains(KEY_UP)) {
-        deltaY -= POINTER_MOTION_STEP;
+        deltaY -= m_pointerStep;
     }
     if (m_pointerNavHeldKeys.contains(KEY_DOWN)) {
-        deltaY += POINTER_MOTION_STEP;
+        deltaY += m_pointerStep;
     }
 
     emitPointerMotion(deltaX, deltaY);
@@ -88,6 +87,7 @@ ControllerManager::ControllerManager(QObject *parent)
     m_startButtonDisabledWhenSuppressedControllers =
         QSet<QString>(startButtonDisabledWhenSuppressedControllers.cbegin(), startButtonDisabledWhenSuppressedControllers.cend());
     m_pointerNavigationEnabled = settings->pointerNavigationEnabled();
+    m_pointerStep = qBound(1.0, settings->pointerStep(), 15.0);
 
     m_pointerMotionTimer = new QTimer(this);
     m_pointerMotionTimer->setInterval(POINTER_MOTION_INTERVAL_MS);
@@ -248,6 +248,26 @@ void ControllerManager::setPointerNavigationEnabled(bool enabled)
     settings->setPointerNavigationEnabled(enabled);
     settings->save();
     Q_EMIT pointerNavigationEnabledChanged(enabled);
+}
+
+double ControllerManager::pointerStep() const
+{
+    return m_pointerStep;
+}
+
+void ControllerManager::setPointerStep(double step)
+{
+    const double clamped = qBound(1.0, step, 15.0);
+    if (m_pointerStep == clamped) {
+        return;
+    }
+
+    m_pointerStep = clamped;
+
+    auto *settings = InputHandlerSettings::self();
+    settings->setPointerStep(clamped);
+    settings->save();
+    Q_EMIT pointerStepChanged(clamped);
 }
 
 void ControllerManager::holdPointerArrow(int dx, int dy)

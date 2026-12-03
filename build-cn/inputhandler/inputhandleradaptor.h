@@ -35,6 +35,7 @@ class InputhandlerAdaptor: public QDBusAbstractAdaptor
 "    <property access=\"readwrite\" type=\"b\" name=\"pointerNavigationEnabled\"/>\n"
 "    <property access=\"readwrite\" type=\"i\" name=\"hdmiPort\"/>\n"
 "    <property access=\"read\" type=\"b\" name=\"overlayVisible\"/>\n"
+"    <property access=\"readwrite\" type=\"d\" name=\"pointerStep\"/>\n"
 "    <signal name=\"sdlControllerAdded\">\n"
 "      <arg direction=\"out\" type=\"s\" name=\"name\"/>\n"
 "    </signal>\n"
@@ -66,6 +67,9 @@ class InputhandlerAdaptor: public QDBusAbstractAdaptor
 "    </signal>\n"
 "    <signal name=\"overlayVisibleChanged\">\n"
 "      <arg direction=\"out\" type=\"b\" name=\"visible\"/>\n"
+"    </signal>\n"
+"    <signal name=\"pointerStepChanged\">\n"
+"      <arg direction=\"out\" type=\"d\" name=\"step\"/>\n"
 "    </signal>\n"
 "    <signal name=\"cecEnabledChanged\">\n"
 "      <arg direction=\"out\" type=\"b\" name=\"enabled\"/>\n"
@@ -207,6 +211,10 @@ public: // PROPERTIES
     bool pointerNavigationEnabled() const;
     void setPointerNavigationEnabled(bool value);
 
+    Q_PROPERTY(double pointerStep READ pointerStep WRITE setPointerStep)
+    double pointerStep() const;
+    void setPointerStep(double value);
+
 public Q_SLOTS: // METHODS
     void beginIgnoreSuppression();
     void clickPointerButton(int button);
@@ -248,6 +256,7 @@ Q_SIGNALS: // SIGNALS
     void inputSuppressedChanged(bool suppressed, bool automatic);
     void overlayVisibleChanged(bool visible);
     void pointerNavigationEnabledChanged(bool enabled);
+    void pointerStepChanged(double step);
     void sdlControllerAdded(const QString &name);
     void sdlControllerRemoved(const QString &name);
 };

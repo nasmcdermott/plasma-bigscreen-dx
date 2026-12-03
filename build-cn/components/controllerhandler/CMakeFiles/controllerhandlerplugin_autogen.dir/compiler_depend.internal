@@ -8,8 +8,6 @@
  /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/CMakeLists.txt
  /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/controllerhandlerstatus.cpp
  /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/controllerhandlerstatus.h
- /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/cursornavigationshortcuts.cpp
- /home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/cursornavigationshortcuts.h
  /usr/bin/cmake
  /usr/include/alloca.h
  /usr/include/asm-generic/bitsperlong.h
@@ -218,7 +216,6 @@
  /usr/include/c++/16/bits/utility.h
  /usr/include/c++/16/bits/vector.tcc
  /usr/include/c++/16/bits/version.h
- /usr/include/c++/16/cassert
  /usr/include/c++/16/cctype
  /usr/include/c++/16/cerrno
  /usr/include/c++/16/charconv
@@ -330,13 +327,11 @@
  /usr/include/locale.h
  /usr/include/pthread.h
  /usr/include/qt6/QtCore/QObject
- /usr/include/qt6/QtCore/QSet
  /usr/include/qt6/QtCore/QUrl
  /usr/include/qt6/QtCore/q17memory.h
  /usr/include/qt6/QtCore/q20algorithm.h
  /usr/include/qt6/QtCore/q20bit.h
  /usr/include/qt6/QtCore/q20functional.h
- /usr/include/qt6/QtCore/q20iterator.h
  /usr/include/qt6/QtCore/q20memory.h
  /usr/include/qt6/QtCore/q20type_traits.h
  /usr/include/qt6/QtCore/q20utility.h
@@ -390,7 +385,6 @@
  /usr/include/qt6/QtCore/qhashfunctions.h
  /usr/include/qt6/QtCore/qiodevicebase.h
  /usr/include/qt6/QtCore/qiterable.h
- /usr/include/qt6/QtCore/qiterable_impl.h
  /usr/include/qt6/QtCore/qiterator.h
  /usr/include/qt6/QtCore/qjsondocument.h
  /usr/include/qt6/QtCore/qjsonobject.h
@@ -404,8 +398,6 @@
  /usr/include/qt6/QtCore/qmap.h
  /usr/include/qt6/QtCore/qmath.h
  /usr/include/qt6/QtCore/qmetacontainer.h
- /usr/include/qt6/QtCore/qmetaobject.h
- /usr/include/qt6/QtCore/qmetasequence.h
  /usr/include/qt6/QtCore/qmetatype.h
  /usr/include/qt6/QtCore/qminmax.h
  /usr/include/qt6/QtCore/qnamespace.h
@@ -428,7 +420,6 @@
  /usr/include/qt6/QtCore/qshareddata_impl.h
  /usr/include/qt6/QtCore/qsharedpointer.h
  /usr/include/qt6/QtCore/qsharedpointer_impl.h
- /usr/include/qt6/QtCore/qspan.h
  /usr/include/qt6/QtCore/qstdlibdetection.h
  /usr/include/qt6/QtCore/qstring.h
  /usr/include/qt6/QtCore/qstringalgorithms.h
@@ -455,7 +446,6 @@
  /usr/include/qt6/QtCore/qtenvironmentvariables.h
  /usr/include/qt6/QtCore/qtextstream.h
  /usr/include/qt6/QtCore/qtformat_impl.h
- /usr/include/qt6/QtCore/qtimezone.h
  /usr/include/qt6/QtCore/qtmetamacros.h
  /usr/include/qt6/QtCore/qtnoop.h
  /usr/include/qt6/QtCore/qtpreprocessorsupport.h
@@ -466,14 +456,12 @@
  /usr/include/qt6/QtCore/qtversion.h
  /usr/include/qt6/QtCore/qtversionchecks.h
  /usr/include/qt6/QtCore/qtypeinfo.h
- /usr/include/qt6/QtCore/qtyperevision.h
  /usr/include/qt6/QtCore/qtypes.h
  /usr/include/qt6/QtCore/qurl.h
  /usr/include/qt6/QtCore/qutf8stringview.h
  /usr/include/qt6/QtCore/quuid.h
  /usr/include/qt6/QtCore/qvariant.h
  /usr/include/qt6/QtCore/qvarlengtharray.h
- /usr/include/qt6/QtCore/qversionnumber.h
  /usr/include/qt6/QtCore/qversiontagging.h
  /usr/include/qt6/QtCore/qxptype_traits.h
  /usr/include/qt6/QtCore/qyieldcpu.h
@@ -492,23 +480,8 @@
  /usr/include/qt6/QtNetwork/qtnetwork-config.h
  /usr/include/qt6/QtNetwork/qtnetworkexports.h
  /usr/include/qt6/QtNetwork/qtnetworkglobal.h
- /usr/include/qt6/QtQml/QQmlEngine
- /usr/include/qt6/QtQml/qjsengine.h
- /usr/include/qt6/QtQml/qjsmanagedvalue.h
- /usr/include/qt6/QtQml/qjsnumbercoercion.h
- /usr/include/qt6/QtQml/qjsprimitivevalue.h
- /usr/include/qt6/QtQml/qjsvalue.h
- /usr/include/qt6/QtQml/qqml.h
- /usr/include/qt6/QtQml/qqmlabstracturlinterceptor.h
- /usr/include/qt6/QtQml/qqmldebug.h
- /usr/include/qt6/QtQml/qqmlengine.h
- /usr/include/qt6/QtQml/qqmlerror.h
  /usr/include/qt6/QtQml/qqmlextensioninterface.h
  /usr/include/qt6/QtQml/qqmlextensionplugin.h
- /usr/include/qt6/QtQml/qqmllist.h
- /usr/include/qt6/QtQml/qqmlparserstatus.h
- /usr/include/qt6/QtQml/qqmlprivate.h
- /usr/include/qt6/QtQml/qqmlpropertyvaluesource.h
  /usr/include/qt6/QtQml/qqmlregistration.h
  /usr/include/qt6/QtQml/qtqml-config.h
  /usr/include/qt6/QtQml/qtqmlexports.h

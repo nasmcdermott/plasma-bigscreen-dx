@@ -55,6 +55,13 @@ InputHandlerSettings::InputHandlerSettings( )
   innerItemPointerNavigationEnabled = new KCoreConfigSkeleton::ItemBool( currentGroup(), QStringLiteral( "PointerNavigationEnabled" ), mPointerNavigationEnabled, false );
   itemPointerNavigationEnabled = new KConfigCompilerSignallingItem(innerItemPointerNavigationEnabled, this, notifyFunction, signalPointerNavigationEnabledChanged);
   addItem( itemPointerNavigationEnabled, QStringLiteral( "pointerNavigationEnabled" ) );
+  KConfigCompilerSignallingItem  *itemPointerStep;
+  KCoreConfigSkeleton::ItemDouble  *innerItemPointerStep;
+  innerItemPointerStep = new KCoreConfigSkeleton::ItemDouble( currentGroup(), QStringLiteral( "PointerStep" ), mPointerStep, 5.0 );
+  itemPointerStep = new KConfigCompilerSignallingItem(innerItemPointerStep, this, notifyFunction, signalPointerStepChanged);
+  innerItemPointerStep->setMinValue(1.0);
+  innerItemPointerStep->setMaxValue(15.0);
+  addItem( itemPointerStep, QStringLiteral( "pointerStep" ) );
   KConfigCompilerSignallingItem  *itemAutoSuppressInput;
   KCoreConfigSkeleton::ItemBool  *innerItemAutoSuppressInput;
   innerItemAutoSuppressInput = new KCoreConfigSkeleton::ItemBool( currentGroup(), QStringLiteral( "AutoSuppressInput" ), mAutoSuppressInput, true );
@@ -111,6 +118,12 @@ bool InputHandlerSettings::defaultPointerNavigationEnabledValue_helper()
   return false;
 }
 
+double InputHandlerSettings::defaultPointerStepValue_helper()
+{
+
+  return 5.0;
+}
+
 bool InputHandlerSettings::defaultAutoSuppressInputValue_helper()
 {
 
@@ -151,6 +164,9 @@ void InputHandlerSettings::itemChanged(quint64 signalFlag) {
     break;
   case signalPointerNavigationEnabledChanged:
     Q_EMIT pointerNavigationEnabledChanged();
+    break;
+  case signalPointerStepChanged:
+    Q_EMIT pointerStepChanged();
     break;
   case signalAutoSuppressInputChanged:
     Q_EMIT autoSuppressInputChanged();

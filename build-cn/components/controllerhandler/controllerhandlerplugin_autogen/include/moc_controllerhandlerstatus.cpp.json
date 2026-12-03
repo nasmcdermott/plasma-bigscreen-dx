@@ -22,9 +22,22 @@
                             "type": "bool"
                         }
                     ],
-                    "index": 22,
-                    "lineNumber": 38,
+                    "index": 24,
+                    "lineNumber": 40,
                     "name": "setPointerNavigationEnabled",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "step",
+                            "type": "double"
+                        }
+                    ],
+                    "index": 25,
+                    "lineNumber": 41,
+                    "name": "setPointerStep",
                     "returnType": "void"
                 },
                 {
@@ -35,22 +48,22 @@
                             "type": "bool"
                         }
                     ],
-                    "index": 23,
-                    "lineNumber": 39,
+                    "index": 26,
+                    "lineNumber": 42,
                     "name": "setOverlayVisibility",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
-                    "index": 24,
-                    "lineNumber": 43,
+                    "index": 27,
+                    "lineNumber": 46,
                     "name": "beginIgnoreSuppression",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
-                    "index": 25,
-                    "lineNumber": 44,
+                    "index": 28,
+                    "lineNumber": 47,
                     "name": "endIgnoreSuppression",
                     "returnType": "void"
                 },
@@ -66,8 +79,8 @@
                             "type": "double"
                         }
                     ],
-                    "index": 26,
-                    "lineNumber": 47,
+                    "index": 29,
+                    "lineNumber": 50,
                     "name": "nudgeCursor",
                     "returnType": "void"
                 },
@@ -79,22 +92,22 @@
                             "type": "int"
                         }
                     ],
-                    "index": 27,
-                    "lineNumber": 48,
+                    "index": 30,
+                    "lineNumber": 51,
                     "name": "clickCursor",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
-                    "index": 28,
-                    "lineNumber": 50,
+                    "index": 31,
+                    "lineNumber": 53,
                     "name": "isSdlControllerConnected",
                     "returnType": "bool"
                 },
                 {
                     "access": "public",
-                    "index": 29,
-                    "lineNumber": 51,
+                    "index": 32,
+                    "lineNumber": 54,
                     "name": "isCecControllerConnected",
                     "returnType": "bool"
                 }
@@ -238,6 +251,24 @@
                     "user": false,
                     "virtual": false,
                     "write": "setPointerNavigationEnabled"
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 8,
+                    "lineNumber": 25,
+                    "name": "pointerStep",
+                    "notify": "pointerStepChanged",
+                    "override": false,
+                    "read": "pointerStep",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "double",
+                    "user": false,
+                    "virtual": false,
+                    "write": "setPointerStep"
                 }
             ],
             "qualifiedClassName": "ControllerHandlerStatus",
@@ -245,21 +276,21 @@
                 {
                     "access": "public",
                     "index": 0,
-                    "lineNumber": 54,
+                    "lineNumber": 57,
                     "name": "sdlControllerConnectedChanged",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
                     "index": 1,
-                    "lineNumber": 55,
+                    "lineNumber": 58,
                     "name": "cecControllerConnectedChanged",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
                     "index": 2,
-                    "lineNumber": 56,
+                    "lineNumber": 59,
                     "name": "serviceAvailableChanged",
                     "returnType": "void"
                 },
@@ -276,42 +307,36 @@
                         }
                     ],
                     "index": 3,
-                    "lineNumber": 57,
+                    "lineNumber": 60,
                     "name": "inputSuppressedChanged",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
                     "index": 4,
-                    "lineNumber": 58,
+                    "lineNumber": 61,
                     "name": "enabledChanged",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
                     "index": 5,
-                    "lineNumber": 59,
+                    "lineNumber": 62,
                     "name": "gameControllerEnabledChanged",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
                     "index": 6,
-                    "lineNumber": 60,
+                    "lineNumber": 63,
                     "name": "pointerNavigationEnabledChanged",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
-                    "arguments": [
-                        {
-                            "name": "name",
-                            "type": "QString"
-                        }
-                    ],
                     "index": 7,
-                    "lineNumber": 62,
-                    "name": "sdlControllerAdded",
+                    "lineNumber": 64,
+                    "name": "pointerStepChanged",
                     "returnType": "void"
                 },
                 {
@@ -323,8 +348,8 @@
                         }
                     ],
                     "index": 8,
-                    "lineNumber": 63,
-                    "name": "sdlControllerRemoved",
+                    "lineNumber": 66,
+                    "name": "sdlControllerAdded",
                     "returnType": "void"
                 },
                 {
@@ -336,8 +361,8 @@
                         }
                     ],
                     "index": 9,
-                    "lineNumber": 64,
-                    "name": "cecControllerAdded",
+                    "lineNumber": 67,
+                    "name": "sdlControllerRemoved",
                     "returnType": "void"
                 },
                 {
@@ -349,14 +374,27 @@
                         }
                     ],
                     "index": 10,
-                    "lineNumber": 65,
+                    "lineNumber": 68,
+                    "name": "cecControllerAdded",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "name",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 11,
+                    "lineNumber": 69,
                     "name": "cecControllerRemoved",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
-                    "index": 11,
-                    "lineNumber": 66,
+                    "index": 12,
+                    "lineNumber": 70,
                     "name": "homeActionRequested",
                     "returnType": "void"
                 }
@@ -364,15 +402,15 @@
             "slots": [
                 {
                     "access": "private",
-                    "index": 12,
-                    "lineNumber": 69,
+                    "index": 13,
+                    "lineNumber": 73,
                     "name": "connectToService",
                     "returnType": "void"
                 },
                 {
                     "access": "private",
-                    "index": 13,
-                    "lineNumber": 70,
+                    "index": 14,
+                    "lineNumber": 74,
                     "name": "disconnectFromService",
                     "returnType": "void"
                 },
@@ -384,8 +422,8 @@
                             "type": "QString"
                         }
                     ],
-                    "index": 14,
-                    "lineNumber": 71,
+                    "index": 15,
+                    "lineNumber": 75,
                     "name": "onSdlControllerAdded",
                     "returnType": "void"
                 },
@@ -397,8 +435,8 @@
                             "type": "QString"
                         }
                     ],
-                    "index": 15,
-                    "lineNumber": 72,
+                    "index": 16,
+                    "lineNumber": 76,
                     "name": "onSdlControllerRemoved",
                     "returnType": "void"
                 },
@@ -410,8 +448,8 @@
                             "type": "QString"
                         }
                     ],
-                    "index": 16,
-                    "lineNumber": 73,
+                    "index": 17,
+                    "lineNumber": 77,
                     "name": "onCecControllerAdded",
                     "returnType": "void"
                 },
@@ -423,8 +461,8 @@
                             "type": "QString"
                         }
                     ],
-                    "index": 17,
-                    "lineNumber": 74,
+                    "index": 18,
+                    "lineNumber": 78,
                     "name": "onCecControllerRemoved",
                     "returnType": "void"
                 },
@@ -440,8 +478,8 @@
                             "type": "bool"
                         }
                     ],
-                    "index": 18,
-                    "lineNumber": 75,
+                    "index": 19,
+                    "lineNumber": 79,
                     "name": "onInputSuppressedChanged",
                     "returnType": "void"
                 },
@@ -453,8 +491,8 @@
                             "type": "bool"
                         }
                     ],
-                    "index": 19,
-                    "lineNumber": 76,
+                    "index": 20,
+                    "lineNumber": 80,
                     "name": "onEnabledChanged",
                     "returnType": "void"
                 },
@@ -466,8 +504,8 @@
                             "type": "bool"
                         }
                     ],
-                    "index": 20,
-                    "lineNumber": 77,
+                    "index": 21,
+                    "lineNumber": 81,
                     "name": "onGameControllerEnabledChanged",
                     "returnType": "void"
                 },
@@ -479,9 +517,22 @@
                             "type": "bool"
                         }
                     ],
-                    "index": 21,
-                    "lineNumber": 78,
+                    "index": 22,
+                    "lineNumber": 82,
                     "name": "onPointerNavigationEnabledChanged",
+                    "returnType": "void"
+                },
+                {
+                    "access": "private",
+                    "arguments": [
+                        {
+                            "name": "step",
+                            "type": "double"
+                        }
+                    ],
+                    "index": 23,
+                    "lineNumber": 83,
+                    "name": "onPointerStepChanged",
                     "returnType": "void"
                 }
             ],

@@ -63,6 +63,9 @@ public:
 
     bool isOverlayVisible() const;
 
+    double pointerStep() const;
+    void setPointerStep(double step);
+
     // Synthetically moved pointer input (used by the shell for keyboard-driven
     // cursor navigation, since keyboard events bypass the inputhandler)
     Q_SCRIPTABLE void emitPointerDelta(double dx, double dy);
@@ -74,6 +77,7 @@ public:
     Q_SCRIPTABLE void releasePointerArrow(int dx, int dy);
     Q_SCRIPTABLE void setOverlayVisible(bool visible);
     Q_PROPERTY(bool overlayVisible READ isOverlayVisible NOTIFY overlayVisibleChanged);
+    Q_PROPERTY(double pointerStep READ pointerStep WRITE setPointerStep NOTIFY pointerStepChanged);
 
     int hdmiPort() const;
     void setHdmiPort(int port);
@@ -123,6 +127,7 @@ Q_SIGNALS:
     Q_SCRIPTABLE void gameControllerEnabledChanged(bool enabled);
     Q_SCRIPTABLE void pointerNavigationEnabledChanged(bool enabled);
     Q_SCRIPTABLE void overlayVisibleChanged(bool visible);
+    Q_SCRIPTABLE void pointerStepChanged(double step);
     Q_SCRIPTABLE void cecEnabledChanged(bool enabled);
     Q_SCRIPTABLE void hdmiPortChanged(int port);
     Q_SCRIPTABLE void connectedControllersChanged();

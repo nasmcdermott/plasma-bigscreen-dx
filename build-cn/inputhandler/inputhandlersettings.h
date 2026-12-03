@@ -184,6 +184,60 @@ class InputHandlerSettings : public KCoreConfigSkeleton
     }
 
     /**
+      Set PointerStep
+    */
+    static
+    void setPointerStep( double v )
+    {
+      if (v < 1.0)
+      {
+        qDebug() << "setPointerStep: value " << v << " is less than the minimum value of 1.0";
+        v = 1.0;
+      }
+
+      if (v > 15.0)
+      {
+        qDebug() << "setPointerStep: value " << v << " is greater than the maximum value of 15.0";
+        v = 15.0;
+      }
+
+      if (v != self()->mPointerStep && !self()->isPointerStepImmutable()) {
+        self()->mPointerStep = v;
+        Q_EMIT self()->pointerStepChanged();
+      }
+    }
+
+    Q_PROPERTY(double pointerStep READ pointerStep WRITE setPointerStep NOTIFY pointerStepChanged)
+    Q_PROPERTY(bool isPointerStepImmutable READ isPointerStepImmutable CONSTANT)
+    Q_PROPERTY(double defaultPointerStepValue READ defaultPointerStepValue CONSTANT)
+    /**
+      Get PointerStep
+    */
+    static
+    double pointerStep()
+    {
+      return self()->mPointerStep;
+    }
+
+    /**
+      Is PointerStep Immutable
+    */
+    static
+    bool isPointerStepImmutable()
+    {
+      return self()->isImmutable( QStringLiteral( "pointerStep" ) );
+    }
+
+    /**
+      Get PointerStep default value
+    */
+    static
+    double defaultPointerStepValue()
+    {
+        return defaultPointerStepValue_helper();
+    }
+
+    /**
       Set AutoSuppressInput
     */
     static
@@ -391,11 +445,12 @@ class InputHandlerSettings : public KCoreConfigSkeleton
       signalGameControllerEnabledChanged = 2,
       signalCecEnabledChanged = 3,
       signalPointerNavigationEnabledChanged = 4,
-      signalAutoSuppressInputChanged = 5,
-      signalDisabledControllersChanged = 6,
-      signalStartButtonDisabledWhenSuppressedControllersChanged = 7,
-      signalHdmiPortChanged = 8,
-      signalClaimActiveSourceChanged = 9
+      signalPointerStepChanged = 5,
+      signalAutoSuppressInputChanged = 6,
+      signalDisabledControllersChanged = 7,
+      signalStartButtonDisabledWhenSuppressedControllersChanged = 8,
+      signalHdmiPortChanged = 9,
+      signalClaimActiveSourceChanged = 10
     };
 
   Q_SIGNALS:
@@ -406,6 +461,8 @@ class InputHandlerSettings : public KCoreConfigSkeleton
     void cecEnabledChanged();
 
     void pointerNavigationEnabledChanged();
+
+    void pointerStepChanged();
 
     void autoSuppressInputChanged();
 
@@ -434,6 +491,8 @@ class InputHandlerSettings : public KCoreConfigSkeleton
     static bool defaultCecEnabledValue_helper();
     bool mPointerNavigationEnabled;
     static bool defaultPointerNavigationEnabledValue_helper();
+    double mPointerStep;
+    static double defaultPointerStepValue_helper();
     bool mAutoSuppressInput;
     static bool defaultAutoSuppressInputValue_helper();
     QStringList mDisabledControllers;

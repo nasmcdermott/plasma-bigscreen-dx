@@ -129,6 +129,18 @@ void InputhandlerAdaptor::setPointerNavigationEnabled(bool value)
     parent()->setProperty("pointerNavigationEnabled", QVariant::fromValue(value));
 }
 
+double InputhandlerAdaptor::pointerStep() const
+{
+    // get the value of property pointerStep
+    return qvariant_cast< double >(parent()->property("pointerStep"));
+}
+
+void InputhandlerAdaptor::setPointerStep(double value)
+{
+    // set the value of property pointerStep
+    parent()->setProperty("pointerStep", QVariant::fromValue(value));
+}
+
 void InputhandlerAdaptor::beginIgnoreSuppression()
 {
     // handle method call org.kde.plasma.bigscreen.inputhandler.beginIgnoreSuppression
