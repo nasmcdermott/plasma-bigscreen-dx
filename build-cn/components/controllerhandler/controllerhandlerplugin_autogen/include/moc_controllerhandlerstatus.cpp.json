@@ -16,14 +16,27 @@
             "methods": [
                 {
                     "access": "public",
+                    "arguments": [
+                        {
+                            "name": "enabled",
+                            "type": "bool"
+                        }
+                    ],
                     "index": 22,
+                    "lineNumber": 38,
+                    "name": "setPointerNavigationEnabled",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 23,
                     "lineNumber": 42,
                     "name": "beginIgnoreSuppression",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
-                    "index": 23,
+                    "index": 24,
                     "lineNumber": 43,
                     "name": "endIgnoreSuppression",
                     "returnType": "void"
@@ -40,7 +53,7 @@
                             "type": "double"
                         }
                     ],
-                    "index": 24,
+                    "index": 25,
                     "lineNumber": 46,
                     "name": "nudgeCursor",
                     "returnType": "void"
@@ -53,21 +66,21 @@
                             "type": "int"
                         }
                     ],
-                    "index": 25,
+                    "index": 26,
                     "lineNumber": 47,
                     "name": "clickCursor",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
-                    "index": 26,
+                    "index": 27,
                     "lineNumber": 49,
                     "name": "isSdlControllerConnected",
                     "returnType": "bool"
                 },
                 {
                     "access": "public",
-                    "index": 27,
+                    "index": 28,
                     "lineNumber": 50,
                     "name": "isCecControllerConnected",
                     "returnType": "bool"

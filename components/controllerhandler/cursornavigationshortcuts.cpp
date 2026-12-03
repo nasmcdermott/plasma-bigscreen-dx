@@ -19,7 +19,7 @@
 Q_LOGGING_CATEGORY(m_log, "plasma.bigscreen.cursornav", QtDebugMsg)
 
 // Distance moved per (repeated) key press, in pixels
-static constexpr int MOVE_STEP_PX = 24;
+static constexpr int MOVE_STEP_PX = 12;
 
 CursorNavigationShortcuts::CursorNavigationShortcuts(QObject *parent)
     : QObject(parent)

@@ -35,7 +35,7 @@ public:
     bool enabled() const;
     bool gameControllerEnabled() const;
     bool pointerNavigationEnabled() const;
-    void setPointerNavigationEnabled(bool enabled);
+    Q_INVOKABLE void setPointerNavigationEnabled(bool enabled);
 
     void setInputSuppressed(bool suppress);
 

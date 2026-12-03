@@ -166,6 +166,11 @@ Module {
             lineNumber: 77
             Parameter { name: "enabled"; type: "bool" }
         }
+        Method {
+            name: "setPointerNavigationEnabled"
+            lineNumber: 38
+            Parameter { name: "enabled"; type: "bool" }
+        }
         Method { name: "beginIgnoreSuppression"; lineNumber: 42 }
         Method { name: "endIgnoreSuppression"; lineNumber: 43 }
         Method {
