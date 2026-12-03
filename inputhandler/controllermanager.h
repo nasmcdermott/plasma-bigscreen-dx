@@ -108,9 +108,6 @@ private:
     bool m_pointerNavigationEnabled = false;
     bool m_overlayVisible = false;
     QSet<int> m_pointerNavHeldKeys;
-    QTimer *m_enterHoldTimer = nullptr;
-    QPointer<Device> m_enterHoldDevice;
-    bool m_enterRightClicked = false;
     QTimer *m_pointerMotionTimer = nullptr;
 
     QHash<Device *, QSet<int>> m_pressedKeys;

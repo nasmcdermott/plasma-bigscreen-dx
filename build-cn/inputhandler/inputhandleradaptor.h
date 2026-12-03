@@ -147,6 +147,12 @@ class InputhandlerAdaptor: public QDBusAbstractAdaptor
 "      <arg direction=\"in\" type=\"i\" name=\"dx\"/>\n"
 "      <arg direction=\"in\" type=\"i\" name=\"dy\"/>\n"
 "    </method>\n"
+"    <method name=\"pressPointerButton\">\n"
+"      <arg direction=\"in\" type=\"i\" name=\"button\"/>\n"
+"    </method>\n"
+"    <method name=\"releasePointerButton\">\n"
+"      <arg direction=\"in\" type=\"i\" name=\"button\"/>\n"
+"    </method>\n"
 "    <method name=\"releasePointerArrow\">\n"
 "      <arg direction=\"in\" type=\"i\" name=\"dx\"/>\n"
 "      <arg direction=\"in\" type=\"i\" name=\"dy\"/>\n"
@@ -208,11 +214,13 @@ public Q_SLOTS: // METHODS
     bool isActiveSource();
     bool isCecControllerConnected();
     bool isSdlControllerConnected();
+    void pressPointerButton(int button);
     int queryActiveSource();
     int queryAudioStatus();
     QString queryDeviceOsdName(int logicalAddress);
     int queryDevicePowerStatus(int logicalAddress);
     void releasePointerArrow(int dx, int dy);
+    void releasePointerButton(int button);
     bool sendActiveSource();
     bool sendImageViewOn(int logicalAddress);
     int sendMuteToggle();

@@ -185,6 +185,16 @@ void InputHandlerDBus::holdPointerArrow(int dx, int dy)
     ControllerManager::instance().holdPointerArrow(dx, dy);
 }
 
+void InputHandlerDBus::pressPointerButton(int button)
+{
+    ControllerManager::instance().emitPointerButton(button, true);
+}
+
+void InputHandlerDBus::releasePointerButton(int button)
+{
+    ControllerManager::instance().emitPointerButton(button, false);
+}
+
 void InputHandlerDBus::releasePointerArrow(int dx, int dy)
 {
     ControllerManager::instance().releasePointerArrow(dx, dy);

@@ -183,6 +183,12 @@ bool InputhandlerAdaptor::isSdlControllerConnected()
     return parent()->isSdlControllerConnected();
 }
 
+void InputhandlerAdaptor::pressPointerButton(int button)
+{
+    // handle method call org.kde.plasma.bigscreen.inputhandler.pressPointerButton
+    parent()->pressPointerButton(button);
+}
+
 int InputhandlerAdaptor::queryActiveSource()
 {
     // handle method call org.kde.plasma.bigscreen.inputhandler.queryActiveSource
@@ -211,6 +217,12 @@ void InputhandlerAdaptor::releasePointerArrow(int dx, int dy)
 {
     // handle method call org.kde.plasma.bigscreen.inputhandler.releasePointerArrow
     parent()->releasePointerArrow(dx, dy);
+}
+
+void InputhandlerAdaptor::releasePointerButton(int button)
+{
+    // handle method call org.kde.plasma.bigscreen.inputhandler.releasePointerButton
+    parent()->releasePointerButton(button);
 }
 
 bool InputhandlerAdaptor::sendActiveSource()

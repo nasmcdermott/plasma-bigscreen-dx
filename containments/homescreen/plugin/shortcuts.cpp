@@ -294,11 +294,9 @@ void Shortcuts::cursorShortcutPressed(const QString &component, const QString &n
             iface->asyncCall(QStringLiteral("holdPointerArrow"), d, 0);
         }
     } else if (name == QLatin1String("cursor-click")) {
-        // First press is a normal left click. If the key then autorepeats
-        // (held), we convert to a single right click instead of spamming.
-        if (!m_clickConversionDone) {
-            Q_EMIT cursorClick(BTN_LEFT);
-        }
+        // Genuine press-and-hold: send button-down once and let apps see it
+        // held (drag, long-press rows, context menus). Release sends up.
+        cursorDBusInterface()->asyncCall(QStringLiteral("pressPointerButton"), BTN_LEFT);
     } else if (name == QLatin1String("cursor-off")) {
         Q_EMIT cursorOff();
     }
@@ -315,11 +313,6 @@ void Shortcuts::cursorShortcutRepeated(const QString &component, const QString &
         cursorShortcutPressed(component, name, 0);
         return;
     }
-    if (name == QLatin1String("cursor-click") && !m_clickConversionDone) {
-        // Held select button: one right click on behalf of the hold
-        Q_EMIT cursorClick(BTN_RIGHT);
-        m_clickConversionDone = true;
-    }
 }
 
 void Shortcuts::cursorShortcutReleased(const QString &component, const QString &name, qlonglong)
@@ -331,7 +324,7 @@ void Shortcuts::cursorShortcutReleased(const QString &component, const QString &
     const int d = cursorDirDelta(name, isDir);
     if (!isDir) {
         if (name == QLatin1String("cursor-click")) {
-            m_clickConversionDone = false;
+            cursorDBusInterface()->asyncCall(QStringLiteral("releasePointerButton"), BTN_LEFT);
         }
         return;
     }
