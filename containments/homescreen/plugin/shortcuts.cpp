@@ -294,7 +294,11 @@ void Shortcuts::cursorShortcutPressed(const QString &component, const QString &n
             iface->asyncCall(QStringLiteral("holdPointerArrow"), d, 0);
         }
     } else if (name == QLatin1String("cursor-click")) {
-        Q_EMIT cursorClick(BTN_LEFT);
+        // First press is a normal left click. If the key then autorepeats
+        // (held), we convert to a single right click instead of spamming.
+        if (!m_clickConversionDone) {
+            Q_EMIT cursorClick(BTN_LEFT);
+        }
     } else if (name == QLatin1String("cursor-off")) {
         Q_EMIT cursorOff();
     }
@@ -302,7 +306,20 @@ void Shortcuts::cursorShortcutPressed(const QString &component, const QString &n
 
 void Shortcuts::cursorShortcutRepeated(const QString &component, const QString &name, qlonglong)
 {
-    cursorShortcutPressed(component, name, 0);
+    if (!m_cursorShortcutsActive || component != QLatin1String("plasmashell")) {
+        return;
+    }
+    bool isDir = false;
+    const int d = cursorDirDelta(name, isDir);
+    if (isDir) {
+        cursorShortcutPressed(component, name, 0);
+        return;
+    }
+    if (name == QLatin1String("cursor-click") && !m_clickConversionDone) {
+        // Held select button: one right click on behalf of the hold
+        Q_EMIT cursorClick(BTN_RIGHT);
+        m_clickConversionDone = true;
+    }
 }
 
 void Shortcuts::cursorShortcutReleased(const QString &component, const QString &name, qlonglong)
@@ -313,6 +330,9 @@ void Shortcuts::cursorShortcutReleased(const QString &component, const QString &
     bool isDir = false;
     const int d = cursorDirDelta(name, isDir);
     if (!isDir) {
+        if (name == QLatin1String("cursor-click")) {
+            m_clickConversionDone = false;
+        }
         return;
     }
     const bool vertical = name == QLatin1String("cursor-up") || name == QLatin1String("cursor-down");

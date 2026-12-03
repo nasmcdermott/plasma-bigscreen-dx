@@ -443,6 +443,7 @@ inputhandler/plasma-bigscreen-inputhandler_autogen/timestamp: inputhandler/input
   /usr/include/qt6/QtCore/QMap \
   /usr/include/qt6/QtCore/QObject \
   /usr/include/qt6/QtCore/QPoint \
+  /usr/include/qt6/QtCore/QPointer \
   /usr/include/qt6/QtCore/QRect \
   /usr/include/qt6/QtCore/QScopedPointer \
   /usr/include/qt6/QtCore/QSet \
@@ -546,6 +547,7 @@ inputhandler/plasma-bigscreen-inputhandler_autogen/timestamp: inputhandler/input
   /usr/include/qt6/QtCore/qoverload.h \
   /usr/include/qt6/QtCore/qpair.h \
   /usr/include/qt6/QtCore/qpoint.h \
+  /usr/include/qt6/QtCore/qpointer.h \
   /usr/include/qt6/QtCore/qprocessordetection.h \
   /usr/include/qt6/QtCore/qrect.h \
   /usr/include/qt6/QtCore/qrefcount.h \
@@ -974,6 +976,8 @@ inputhandler/plasma-bigscreen-inputhandler_autogen/timestamp: inputhandler/input
 /usr/include/c++/16/bits/std_function.h:
 
 /usr/include/qt6/QtDBus/qdbusinterface.h:
+
+/usr/include/qt6/QtCore/qpointer.h:
 
 /usr/include/bits/pthreadtypes-arch.h:
 
@@ -1609,10 +1613,6 @@ inputhandler/inputhandlersettings.h:
 
 /usr/include/c++/16/typeinfo:
 
-/usr/include/c++/16/chrono:
-
-/usr/include/c++/16/initializer_list:
-
 /usr/include/bits/types/timer_t.h:
 
 /usr/include/c++/16/tr1/riemann_zeta.tcc:
@@ -1723,6 +1723,12 @@ inputhandler/inputhandlersettings.h:
 
 /usr/include/c++/16/x86_64-redhat-linux/bits/messages_members.h:
 
+/usr/include/c++/16/chrono:
+
+/usr/include/c++/16/initializer_list:
+
+/usr/include/qt6/QtCore/QPointer:
+
 /usr/include/c++/16/x86_64-redhat-linux/bits/os_defines.h:
 
 /usr/include/c++/16/bits/basic_ios.tcc:
@@ -1756,6 +1762,12 @@ inputhandler/inputhandlersettings.h:
 /usr/include/libcec/version.h:
 
 /usr/include/qt6/QtCore/qcoreapplication_platform.h:
+
+/usr/include/qt6/QtCore/qobjectdefs.h:
+
+/usr/include/qt6/QtCore/qglobalstatic.h:
+
+/usr/include/limits.h:
 
 /usr/include/c++/16/atomic:
 
@@ -1910,9 +1922,3 @@ inputhandler/inputhandlersettings.h:
 /usr/include/qt6/QtCore/qnamespace.h:
 
 /usr/include/qt6/QtCore/qnativeinterface.h:
-
-/usr/include/qt6/QtCore/qglobalstatic.h:
-
-/usr/include/limits.h:
-
-/usr/include/qt6/QtCore/qobjectdefs.h:

@@ -13,7 +13,7 @@
 #include <linux/input-event-codes.h>
 
 static constexpr int POINTER_MOTION_INTERVAL_MS = 25;
-static constexpr double POINTER_MOTION_STEP = 8.0;
+static constexpr double POINTER_MOTION_STEP = 5.0;
 
 // Returns true if the key was consumed for pointer navigation.
 bool ControllerManager::processPointerNavigation(Device *device, int key, bool pressed)
@@ -38,7 +38,18 @@ bool ControllerManager::processPointerNavigation(Device *device, int key, bool p
     case KEY_ENTER:
     case KEY_KPENTER:
     case KEY_OK:
-        emitPointerButton(device, BTN_LEFT, pressed);
+        if (pressed) {
+            emitPointerButton(device, BTN_LEFT, true);
+            m_enterHoldTimer->start();
+        } else {
+            if (m_enterHoldTimer->isActive()) {
+                m_enterHoldTimer->stop();
+                emitPointerButton(device, BTN_LEFT, false);
+            }
+            // If the long-press timer already fired it converted to a
+            // right-click; releasing an unheld button is a safe no-op.
+            emitPointerButton(device, BTN_LEFT, false);
+        }
         return true;
     default:
         return false;
@@ -83,6 +94,21 @@ ControllerManager::ControllerManager(QObject *parent)
     m_pointerMotionTimer = new QTimer(this);
     m_pointerMotionTimer->setInterval(POINTER_MOTION_INTERVAL_MS);
     connect(m_pointerMotionTimer, &QTimer::timeout, this, &ControllerManager::movePointerFromHeldKeys);
+
+    QTimer *enterHoldTimer = m_enterHoldTimer = new QTimer(this);
+    enterHoldTimer->setSingleShot(true);
+    enterHoldTimer->setInterval(350);
+    QObject::connect(enterHoldTimer, &QTimer::timeout, this, [this]() {
+        m_enterRightClicked = true;
+        Device *device = m_enterHoldDevice;
+        if (!device) {
+            return;
+        }
+        emitPointerButton(device, BTN_LEFT, false);
+        emitPointerButton(device, BTN_RIGHT, true);
+        emitPointerButton(device, BTN_RIGHT, false);
+    });
+    m_enterHoldTimer->stop();
 
     resetInputSystem();
 }
@@ -287,6 +313,7 @@ void ControllerManager::emitKey(Device *device, int key, bool pressed)
     }
 
     if (m_pointerNavigationEnabled && !m_overlayVisible && processPointerNavigation(device, key, pressed)) {
+        m_enterHoldDevice = device;
         return;
     }
 

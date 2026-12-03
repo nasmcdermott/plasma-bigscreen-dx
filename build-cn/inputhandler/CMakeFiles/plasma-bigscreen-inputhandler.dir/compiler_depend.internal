@@ -367,6 +367,7 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/controllermanager.cpp.
  /usr/include/qt6/QtCore/QMap
  /usr/include/qt6/QtCore/QObject
  /usr/include/qt6/QtCore/QPoint
+ /usr/include/qt6/QtCore/QPointer
  /usr/include/qt6/QtCore/QRect
  /usr/include/qt6/QtCore/QScopedPointer
  /usr/include/qt6/QtCore/QSet
@@ -469,6 +470,7 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/controllermanager.cpp.
  /usr/include/qt6/QtCore/qoverload.h
  /usr/include/qt6/QtCore/qpair.h
  /usr/include/qt6/QtCore/qpoint.h
+ /usr/include/qt6/QtCore/qpointer.h
  /usr/include/qt6/QtCore/qprocessordetection.h
  /usr/include/qt6/QtCore/qrect.h
  /usr/include/qt6/QtCore/qrefcount.h
@@ -2857,6 +2859,7 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/inputhandlerdbus.cpp.o
  /usr/include/qt6/QtCore/QMutex
  /usr/include/qt6/QtCore/QObject
  /usr/include/qt6/QtCore/QPoint
+ /usr/include/qt6/QtCore/QPointer
  /usr/include/qt6/QtCore/QRect
  /usr/include/qt6/QtCore/QScopedPointer
  /usr/include/qt6/QtCore/QSet
@@ -4262,6 +4265,7 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/libcec/ceccontroller.c
  /usr/include/qt6/QtCore/QMap
  /usr/include/qt6/QtCore/QObject
  /usr/include/qt6/QtCore/QPoint
+ /usr/include/qt6/QtCore/QPointer
  /usr/include/qt6/QtCore/QRect
  /usr/include/qt6/QtCore/QScopedPointer
  /usr/include/qt6/QtCore/QSet
@@ -4369,6 +4373,7 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/libcec/ceccontroller.c
  /usr/include/qt6/QtCore/qoverload.h
  /usr/include/qt6/QtCore/qpair.h
  /usr/include/qt6/QtCore/qpoint.h
+ /usr/include/qt6/QtCore/qpointer.h
  /usr/include/qt6/QtCore/qprocessordetection.h
  /usr/include/qt6/QtCore/qrect.h
  /usr/include/qt6/QtCore/qrefcount.h
@@ -6648,6 +6653,7 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/sdlcontroller.cpp.o
  /usr/include/qt6/QtCore/QMap
  /usr/include/qt6/QtCore/QObject
  /usr/include/qt6/QtCore/QPoint
+ /usr/include/qt6/QtCore/QPointer
  /usr/include/qt6/QtCore/QRect
  /usr/include/qt6/QtCore/QScopedPointer
  /usr/include/qt6/QtCore/QSet
@@ -6750,6 +6756,7 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/sdlcontroller.cpp.o
  /usr/include/qt6/QtCore/qoverload.h
  /usr/include/qt6/QtCore/qpair.h
  /usr/include/qt6/QtCore/qpoint.h
+ /usr/include/qt6/QtCore/qpointer.h
  /usr/include/qt6/QtCore/qprocessordetection.h
  /usr/include/qt6/QtCore/qrect.h
  /usr/include/qt6/QtCore/qrefcount.h

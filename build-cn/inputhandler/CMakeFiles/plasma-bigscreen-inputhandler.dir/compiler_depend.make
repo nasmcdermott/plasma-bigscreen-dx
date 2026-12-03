@@ -366,6 +366,7 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/controllermanager.cpp.
   /usr/include/qt6/QtCore/QMap \
   /usr/include/qt6/QtCore/QObject \
   /usr/include/qt6/QtCore/QPoint \
+  /usr/include/qt6/QtCore/QPointer \
   /usr/include/qt6/QtCore/QRect \
   /usr/include/qt6/QtCore/QScopedPointer \
   /usr/include/qt6/QtCore/QSet \
@@ -468,6 +469,7 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/controllermanager.cpp.
   /usr/include/qt6/QtCore/qoverload.h \
   /usr/include/qt6/QtCore/qpair.h \
   /usr/include/qt6/QtCore/qpoint.h \
+  /usr/include/qt6/QtCore/qpointer.h \
   /usr/include/qt6/QtCore/qprocessordetection.h \
   /usr/include/qt6/QtCore/qrect.h \
   /usr/include/qt6/QtCore/qrefcount.h \
@@ -2852,6 +2854,7 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/inputhandlerdbus.cpp.o
   /usr/include/qt6/QtCore/QMutex \
   /usr/include/qt6/QtCore/QObject \
   /usr/include/qt6/QtCore/QPoint \
+  /usr/include/qt6/QtCore/QPointer \
   /usr/include/qt6/QtCore/QRect \
   /usr/include/qt6/QtCore/QScopedPointer \
   /usr/include/qt6/QtCore/QSet \
@@ -4255,6 +4258,7 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/libcec/ceccontroller.c
   /usr/include/qt6/QtCore/QMap \
   /usr/include/qt6/QtCore/QObject \
   /usr/include/qt6/QtCore/QPoint \
+  /usr/include/qt6/QtCore/QPointer \
   /usr/include/qt6/QtCore/QRect \
   /usr/include/qt6/QtCore/QScopedPointer \
   /usr/include/qt6/QtCore/QSet \
@@ -4362,6 +4366,7 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/libcec/ceccontroller.c
   /usr/include/qt6/QtCore/qoverload.h \
   /usr/include/qt6/QtCore/qpair.h \
   /usr/include/qt6/QtCore/qpoint.h \
+  /usr/include/qt6/QtCore/qpointer.h \
   /usr/include/qt6/QtCore/qprocessordetection.h \
   /usr/include/qt6/QtCore/qrect.h \
   /usr/include/qt6/QtCore/qrefcount.h \
@@ -6637,6 +6642,7 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/sdlcontroller.cpp.o: /
   /usr/include/qt6/QtCore/QMap \
   /usr/include/qt6/QtCore/QObject \
   /usr/include/qt6/QtCore/QPoint \
+  /usr/include/qt6/QtCore/QPointer \
   /usr/include/qt6/QtCore/QRect \
   /usr/include/qt6/QtCore/QScopedPointer \
   /usr/include/qt6/QtCore/QSet \
@@ -6739,6 +6745,7 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/sdlcontroller.cpp.o: /
   /usr/include/qt6/QtCore/qoverload.h \
   /usr/include/qt6/QtCore/qpair.h \
   /usr/include/qt6/QtCore/qpoint.h \
+  /usr/include/qt6/QtCore/qpointer.h \
   /usr/include/qt6/QtCore/qprocessordetection.h \
   /usr/include/qt6/QtCore/qrect.h \
   /usr/include/qt6/QtCore/qrefcount.h \
@@ -8818,10 +8825,6 @@ inputhandler/plasma-bigscreen-inputhandler_autogen/include/moc_device.cpp:
 
 /usr/include/c++/16/functional:
 
-/usr/include/c++/16/chrono:
-
-/usr/include/c++/16/initializer_list:
-
 /usr/include/bits/types/timer_t.h:
 
 /usr/include/c++/16/tr1/riemann_zeta.tcc:
@@ -8853,12 +8856,6 @@ inputhandler/plasma-bigscreen-inputhandler_autogen/EWIEGA46WW/moc_sdlcontroller.
 /usr/include/c++/16/pstl/glue_memory_defs.h:
 
 /usr/include/c++/16/pstl/glue_numeric_defs.h:
-
-/usr/include/qt6/QtCore/qpointer.h:
-
-/usr/include/bits/pthreadtypes-arch.h:
-
-/usr/include/qt6/QtDBus/qdbusinterface.h:
 
 /usr/lib/gcc/x86_64-redhat-linux/16/include/vaesintrin.h:
 
@@ -8963,6 +8960,12 @@ inputhandler/plasma-bigscreen-inputhandler_autogen/EWIEGA46WW/moc_sdlcontroller.
 /usr/lib/gcc/x86_64-redhat-linux/16/include/amxcomplexintrin.h:
 
 /usr/include/c++/16/x86_64-redhat-linux/bits/messages_members.h:
+
+/usr/include/c++/16/chrono:
+
+/usr/include/c++/16/initializer_list:
+
+/usr/include/qt6/QtCore/QPointer:
 
 /usr/include/qt6/QtCore/qstringfwd.h:
 
@@ -9226,6 +9229,12 @@ inputhandler/plasma-bigscreen-inputhandler_autogen/EWIEGA46WW/moc_sdlcontroller.
 
 /usr/include/qt6/QtCore/qnativeinterface.h:
 
+/usr/include/qt6/QtDBus/qtdbusglobal.h:
+
+/usr/include/c++/16/x86_64-redhat-linux/bits/ctype_inline.h:
+
+/usr/include/qt6/QtCore/qobject.h:
+
 /usr/include/qt6/QtCore/qobject_impl.h:
 
 /usr/include/qt6/QtCore/qglobalstatic.h:
@@ -9237,6 +9246,12 @@ inputhandler/plasma-bigscreen-inputhandler_autogen/EWIEGA46WW/moc_sdlcontroller.
 /usr/include/qt6/QtCore/qoverload.h:
 
 /usr/include/qt6/QtCore/qpair.h:
+
+/usr/include/bits/pthreadtypes-arch.h:
+
+/usr/include/qt6/QtDBus/qdbusinterface.h:
+
+/usr/include/qt6/QtCore/qpointer.h:
 
 /usr/include/stdlib.h:
 
@@ -9369,9 +9384,3 @@ inputhandler/inputhandleradaptor.h:
 /usr/include/c++/16/bits/allocator.h:
 
 /usr/include/qt6/QtDBus/qtdbusexports.h:
-
-/usr/include/c++/16/x86_64-redhat-linux/bits/ctype_inline.h:
-
-/usr/include/qt6/QtCore/qobject.h:
-
-/usr/include/qt6/QtDBus/qtdbusglobal.h:

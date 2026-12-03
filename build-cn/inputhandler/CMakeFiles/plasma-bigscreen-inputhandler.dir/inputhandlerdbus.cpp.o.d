@@ -356,7 +356,8 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/inputhandlerdbus.cpp.o
  /usr/include/bits/posix_opt.h /usr/include/bits/environments.h \
  /usr/include/bits/confname.h /usr/include/bits/getopt_posix.h \
  /usr/include/bits/getopt_core.h /usr/include/bits/unistd_ext.h \
- /usr/include/linux/close_range.h /usr/include/qt6/QtCore/QElapsedTimer \
+ /usr/include/linux/close_range.h /usr/include/qt6/QtCore/QPointer \
+ /usr/include/qt6/QtCore/qpointer.h /usr/include/qt6/QtCore/QElapsedTimer \
  /usr/include/qt6/QtCore/qelapsedtimer.h /usr/include/qt6/QtCore/QHash \
  /usr/include/qt6/QtCore/QScopedPointer \
  /home/nostoid/projects/plasma-bigscreen-dx/build-cn/inputhandler/inputhandleradaptor.h \
@@ -472,7 +473,6 @@ inputhandler/CMakeFiles/plasma-bigscreen-inputhandler.dir/inputhandlerdbus.cpp.o
  /usr/include/qt6/QtCore/qparallelanimationgroup.h \
  /usr/include/qt6/QtCore/qpauseanimation.h \
  /usr/include/qt6/QtCore/qpermissions.h /usr/include/qt6/QtCore/qplugin.h \
- /usr/include/qt6/QtCore/qpointer.h \
  /usr/include/qt6/QtCore/qpluginloader.h \
  /usr/include/qt6/QtCore/qprocess.h \
  /usr/include/qt6/QtCore/qpropertyanimation.h \
