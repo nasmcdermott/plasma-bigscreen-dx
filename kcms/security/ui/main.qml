@@ -216,7 +216,8 @@ Kirigami.ScrollablePage {
                 Layout.alignment: Qt.AlignHCenter
                 font.pixelSize: Bigscreen.Units.headingFontPixelSize
                 color: Kirigami.Theme.textColor
-                text: root.verified ? i18n("Enter the new PIN") : i18n("Enter your current PIN")
+                text: root.verified ? i18n("Enter the new PIN")
+                       : (root.hasPin ? i18n("Enter your current PIN") : i18n("Create a PIN (4-8 digits)"))
             }
 
             // Masked entry row
