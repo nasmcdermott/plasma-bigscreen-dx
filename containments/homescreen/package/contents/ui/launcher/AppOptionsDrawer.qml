@@ -134,12 +134,17 @@ Bigscreen.SidebarOverlay {
             }
             break;
         case "changePin": {
-            // Two-step: prove the current PIN, then the pad flips to the
-            // create flow for the new one.
+            // With a PIN already set: prove the current PIN, then the pad
+            // flips to the create flow for the new one. With no PIN yet
+            // (verify would fail against nothing), go straight to create.
             if (root.pinPad) {
-                root.pinPad.requestVerify(root.name, function() {
+                if (ParentalControl.pinConfigured) {
+                    root.pinPad.requestVerify(root.name, function() {
+                        root.pinPad.requestCreate();
+                    });
+                } else {
                     root.pinPad.requestCreate();
-                });
+                }
             }
             break;
         }

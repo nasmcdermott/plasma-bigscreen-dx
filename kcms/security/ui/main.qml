@@ -91,7 +91,7 @@ Kirigami.ScrollablePage {
             root.messageIsError = true;
             return;
         }
-        if (!root.verified) {
+        if (root.hasPin && !root.verified) {
             if (kcm.verifyPin(root.entry)) {
                 root.verified = true;
                 root.entry = "";
