@@ -404,9 +404,22 @@ Item {
         start: Qt.point(0, 0)
         end: Qt.point(0, root.height)
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.45) }
-            GradientStop { position: 0.35; color: Qt.rgba(0, 0, 0, 0.15) }
-            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.65) }
+            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.62) }
+            GradientStop { position: 0.35; color: Qt.rgba(0, 0, 0, 0.32) }
+            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.85) }
+        }
+    }
+
+    // Right-edge vignette: fades to black toward the right side of the
+    // screen so the hero art drops off softly instead of being hard-cut
+    // at the screen edge.
+    LinearGradient {
+        anchors.fill: parent
+        start: Qt.point(root.width - Kirigami.Units.gridUnit * 22, 0)
+        end: Qt.point(root.width, 0)
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0) }
+            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.55) }
         }
     }
 
