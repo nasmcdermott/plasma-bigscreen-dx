@@ -36,6 +36,7 @@ class InputhandlerAdaptor: public QDBusAbstractAdaptor
 "    <property access=\"readwrite\" type=\"i\" name=\"hdmiPort\"/>\n"
 "    <property access=\"read\" type=\"b\" name=\"overlayVisible\"/>\n"
 "    <property access=\"readwrite\" type=\"d\" name=\"pointerStep\"/>\n"
+"    <property access=\"readwrite\" type=\"b\" name=\"gamepadPointerNavigationEnabled\"/>\n"
 "    <signal name=\"sdlControllerAdded\">\n"
 "      <arg direction=\"out\" type=\"s\" name=\"name\"/>\n"
 "    </signal>\n"
@@ -70,6 +71,9 @@ class InputhandlerAdaptor: public QDBusAbstractAdaptor
 "    </signal>\n"
 "    <signal name=\"pointerStepChanged\">\n"
 "      <arg direction=\"out\" type=\"d\" name=\"step\"/>\n"
+"    </signal>\n"
+"    <signal name=\"gamepadPointerNavigationChanged\">\n"
+"      <arg direction=\"out\" type=\"b\" name=\"enabled\"/>\n"
 "    </signal>\n"
 "    <signal name=\"cecEnabledChanged\">\n"
 "      <arg direction=\"out\" type=\"b\" name=\"enabled\"/>\n"
@@ -193,6 +197,10 @@ public: // PROPERTIES
     bool gameControllerEnabled() const;
     void setGameControllerEnabled(bool value);
 
+    Q_PROPERTY(bool gamepadPointerNavigationEnabled READ gamepadPointerNavigationEnabled WRITE setGamepadPointerNavigationEnabled)
+    bool gamepadPointerNavigationEnabled() const;
+    void setGamepadPointerNavigationEnabled(bool value);
+
     Q_PROPERTY(int hdmiPort READ hdmiPort WRITE setHdmiPort)
     int hdmiPort() const;
     void setHdmiPort(int value);
@@ -251,6 +259,7 @@ Q_SIGNALS: // SIGNALS
     void connectedControllersChanged();
     void enabledChanged(bool enabled);
     void gameControllerEnabledChanged(bool enabled);
+    void gamepadPointerNavigationChanged(bool enabled);
     void hdmiPortChanged(int port);
     void homeActionRequested();
     void inputSuppressedChanged(bool suppressed, bool automatic);

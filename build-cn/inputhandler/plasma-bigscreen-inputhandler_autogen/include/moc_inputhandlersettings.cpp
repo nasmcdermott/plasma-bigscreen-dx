@@ -45,6 +45,7 @@ template <> constexpr inline auto InputHandlerSettings::qt_create_metaobjectdata
         "cecEnabledChanged",
         "pointerNavigationEnabledChanged",
         "pointerStepChanged",
+        "gamepadPointerNavigationChanged",
         "autoSuppressInputChanged",
         "disabledControllersChanged",
         "startButtonDisabledWhenSuppressedControllersChanged",
@@ -65,6 +66,9 @@ template <> constexpr inline auto InputHandlerSettings::qt_create_metaobjectdata
         "pointerStep",
         "isPointerStepImmutable",
         "defaultPointerStepValue",
+        "gamepadPointerNavigation",
+        "isGamepadPointerNavigationImmutable",
+        "defaultGamepadPointerNavigationValue",
         "autoSuppressInput",
         "isAutoSuppressInputImmutable",
         "defaultAutoSuppressInputValue",
@@ -91,74 +95,82 @@ template <> constexpr inline auto InputHandlerSettings::qt_create_metaobjectdata
         QtMocHelpers::SignalData<void()>(5, 2, QMC::AccessPublic, QMetaType::Void),
         // Signal 'pointerStepChanged'
         QtMocHelpers::SignalData<void()>(6, 2, QMC::AccessPublic, QMetaType::Void),
-        // Signal 'autoSuppressInputChanged'
+        // Signal 'gamepadPointerNavigationChanged'
         QtMocHelpers::SignalData<void()>(7, 2, QMC::AccessPublic, QMetaType::Void),
-        // Signal 'disabledControllersChanged'
+        // Signal 'autoSuppressInputChanged'
         QtMocHelpers::SignalData<void()>(8, 2, QMC::AccessPublic, QMetaType::Void),
-        // Signal 'startButtonDisabledWhenSuppressedControllersChanged'
+        // Signal 'disabledControllersChanged'
         QtMocHelpers::SignalData<void()>(9, 2, QMC::AccessPublic, QMetaType::Void),
-        // Signal 'hdmiPortChanged'
+        // Signal 'startButtonDisabledWhenSuppressedControllersChanged'
         QtMocHelpers::SignalData<void()>(10, 2, QMC::AccessPublic, QMetaType::Void),
-        // Signal 'claimActiveSourceChanged'
+        // Signal 'hdmiPortChanged'
         QtMocHelpers::SignalData<void()>(11, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'claimActiveSourceChanged'
+        QtMocHelpers::SignalData<void()>(12, 2, QMC::AccessPublic, QMetaType::Void),
     };
     QtMocHelpers::UintData qt_properties {
         // property 'enabled'
-        QtMocHelpers::PropertyData<bool>(12, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 0),
+        QtMocHelpers::PropertyData<bool>(13, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 0),
         // property 'isEnabledImmutable'
-        QtMocHelpers::PropertyData<bool>(13, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
-        // property 'defaultEnabledValue'
         QtMocHelpers::PropertyData<bool>(14, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
+        // property 'defaultEnabledValue'
+        QtMocHelpers::PropertyData<bool>(15, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
         // property 'gameControllerEnabled'
-        QtMocHelpers::PropertyData<bool>(15, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 1),
+        QtMocHelpers::PropertyData<bool>(16, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 1),
         // property 'isGameControllerEnabledImmutable'
-        QtMocHelpers::PropertyData<bool>(16, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
-        // property 'defaultGameControllerEnabledValue'
         QtMocHelpers::PropertyData<bool>(17, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
+        // property 'defaultGameControllerEnabledValue'
+        QtMocHelpers::PropertyData<bool>(18, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
         // property 'cecEnabled'
-        QtMocHelpers::PropertyData<bool>(18, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 2),
+        QtMocHelpers::PropertyData<bool>(19, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 2),
         // property 'isCecEnabledImmutable'
-        QtMocHelpers::PropertyData<bool>(19, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
-        // property 'defaultCecEnabledValue'
         QtMocHelpers::PropertyData<bool>(20, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
+        // property 'defaultCecEnabledValue'
+        QtMocHelpers::PropertyData<bool>(21, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
         // property 'pointerNavigationEnabled'
-        QtMocHelpers::PropertyData<bool>(21, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 3),
+        QtMocHelpers::PropertyData<bool>(22, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 3),
         // property 'isPointerNavigationEnabledImmutable'
-        QtMocHelpers::PropertyData<bool>(22, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
-        // property 'defaultPointerNavigationEnabledValue'
         QtMocHelpers::PropertyData<bool>(23, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
+        // property 'defaultPointerNavigationEnabledValue'
+        QtMocHelpers::PropertyData<bool>(24, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
         // property 'pointerStep'
-        QtMocHelpers::PropertyData<double>(24, QMetaType::Double, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 4),
+        QtMocHelpers::PropertyData<double>(25, QMetaType::Double, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 4),
         // property 'isPointerStepImmutable'
-        QtMocHelpers::PropertyData<bool>(25, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
+        QtMocHelpers::PropertyData<bool>(26, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
         // property 'defaultPointerStepValue'
-        QtMocHelpers::PropertyData<double>(26, QMetaType::Double, QMC::DefaultPropertyFlags | QMC::Constant),
-        // property 'autoSuppressInput'
-        QtMocHelpers::PropertyData<bool>(27, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 5),
-        // property 'isAutoSuppressInputImmutable'
-        QtMocHelpers::PropertyData<bool>(28, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
-        // property 'defaultAutoSuppressInputValue'
+        QtMocHelpers::PropertyData<double>(27, QMetaType::Double, QMC::DefaultPropertyFlags | QMC::Constant),
+        // property 'gamepadPointerNavigation'
+        QtMocHelpers::PropertyData<bool>(28, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 5),
+        // property 'isGamepadPointerNavigationImmutable'
         QtMocHelpers::PropertyData<bool>(29, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
-        // property 'disabledControllers'
-        QtMocHelpers::PropertyData<QStringList>(30, QMetaType::QStringList, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 6),
-        // property 'isDisabledControllersImmutable'
-        QtMocHelpers::PropertyData<bool>(31, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
-        // property 'startButtonDisabledWhenSuppressedControllers'
-        QtMocHelpers::PropertyData<QStringList>(32, QMetaType::QStringList, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 7),
-        // property 'isStartButtonDisabledWhenSuppressedControllersImmutable'
+        // property 'defaultGamepadPointerNavigationValue'
+        QtMocHelpers::PropertyData<bool>(30, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
+        // property 'autoSuppressInput'
+        QtMocHelpers::PropertyData<bool>(31, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 6),
+        // property 'isAutoSuppressInputImmutable'
+        QtMocHelpers::PropertyData<bool>(32, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
+        // property 'defaultAutoSuppressInputValue'
         QtMocHelpers::PropertyData<bool>(33, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
-        // property 'hdmiPort'
-        QtMocHelpers::PropertyData<int>(34, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 8),
-        // property 'isHdmiPortImmutable'
+        // property 'disabledControllers'
+        QtMocHelpers::PropertyData<QStringList>(34, QMetaType::QStringList, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 7),
+        // property 'isDisabledControllersImmutable'
         QtMocHelpers::PropertyData<bool>(35, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
-        // property 'defaultHdmiPortValue'
-        QtMocHelpers::PropertyData<int>(36, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Constant),
-        // property 'claimActiveSource'
-        QtMocHelpers::PropertyData<bool>(37, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 9),
-        // property 'isClaimActiveSourceImmutable'
-        QtMocHelpers::PropertyData<bool>(38, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
-        // property 'defaultClaimActiveSourceValue'
+        // property 'startButtonDisabledWhenSuppressedControllers'
+        QtMocHelpers::PropertyData<QStringList>(36, QMetaType::QStringList, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 8),
+        // property 'isStartButtonDisabledWhenSuppressedControllersImmutable'
+        QtMocHelpers::PropertyData<bool>(37, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
+        // property 'hdmiPort'
+        QtMocHelpers::PropertyData<int>(38, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 9),
+        // property 'isHdmiPortImmutable'
         QtMocHelpers::PropertyData<bool>(39, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
+        // property 'defaultHdmiPortValue'
+        QtMocHelpers::PropertyData<int>(40, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Constant),
+        // property 'claimActiveSource'
+        QtMocHelpers::PropertyData<bool>(41, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 10),
+        // property 'isClaimActiveSourceImmutable'
+        QtMocHelpers::PropertyData<bool>(42, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
+        // property 'defaultClaimActiveSourceValue'
+        QtMocHelpers::PropertyData<bool>(43, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Constant),
     };
     QtMocHelpers::UintData qt_enums {
     };
@@ -185,11 +197,12 @@ void InputHandlerSettings::qt_static_metacall(QObject *_o, QMetaObject::Call _c,
         case 2: _t->cecEnabledChanged(); break;
         case 3: _t->pointerNavigationEnabledChanged(); break;
         case 4: _t->pointerStepChanged(); break;
-        case 5: _t->autoSuppressInputChanged(); break;
-        case 6: _t->disabledControllersChanged(); break;
-        case 7: _t->startButtonDisabledWhenSuppressedControllersChanged(); break;
-        case 8: _t->hdmiPortChanged(); break;
-        case 9: _t->claimActiveSourceChanged(); break;
+        case 5: _t->gamepadPointerNavigationChanged(); break;
+        case 6: _t->autoSuppressInputChanged(); break;
+        case 7: _t->disabledControllersChanged(); break;
+        case 8: _t->startButtonDisabledWhenSuppressedControllersChanged(); break;
+        case 9: _t->hdmiPortChanged(); break;
+        case 10: _t->claimActiveSourceChanged(); break;
         default: ;
         }
     }
@@ -204,15 +217,17 @@ void InputHandlerSettings::qt_static_metacall(QObject *_o, QMetaObject::Call _c,
             return;
         if (QtMocHelpers::indexOfMethod<void (InputHandlerSettings::*)()>(_a, &InputHandlerSettings::pointerStepChanged, 4))
             return;
-        if (QtMocHelpers::indexOfMethod<void (InputHandlerSettings::*)()>(_a, &InputHandlerSettings::autoSuppressInputChanged, 5))
+        if (QtMocHelpers::indexOfMethod<void (InputHandlerSettings::*)()>(_a, &InputHandlerSettings::gamepadPointerNavigationChanged, 5))
             return;
-        if (QtMocHelpers::indexOfMethod<void (InputHandlerSettings::*)()>(_a, &InputHandlerSettings::disabledControllersChanged, 6))
+        if (QtMocHelpers::indexOfMethod<void (InputHandlerSettings::*)()>(_a, &InputHandlerSettings::autoSuppressInputChanged, 6))
             return;
-        if (QtMocHelpers::indexOfMethod<void (InputHandlerSettings::*)()>(_a, &InputHandlerSettings::startButtonDisabledWhenSuppressedControllersChanged, 7))
+        if (QtMocHelpers::indexOfMethod<void (InputHandlerSettings::*)()>(_a, &InputHandlerSettings::disabledControllersChanged, 7))
             return;
-        if (QtMocHelpers::indexOfMethod<void (InputHandlerSettings::*)()>(_a, &InputHandlerSettings::hdmiPortChanged, 8))
+        if (QtMocHelpers::indexOfMethod<void (InputHandlerSettings::*)()>(_a, &InputHandlerSettings::startButtonDisabledWhenSuppressedControllersChanged, 8))
             return;
-        if (QtMocHelpers::indexOfMethod<void (InputHandlerSettings::*)()>(_a, &InputHandlerSettings::claimActiveSourceChanged, 9))
+        if (QtMocHelpers::indexOfMethod<void (InputHandlerSettings::*)()>(_a, &InputHandlerSettings::hdmiPortChanged, 9))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (InputHandlerSettings::*)()>(_a, &InputHandlerSettings::claimActiveSourceChanged, 10))
             return;
     }
     if (_c == QMetaObject::ReadProperty) {
@@ -233,19 +248,22 @@ void InputHandlerSettings::qt_static_metacall(QObject *_o, QMetaObject::Call _c,
         case 12: *reinterpret_cast<double*>(_v) = _t->pointerStep(); break;
         case 13: *reinterpret_cast<bool*>(_v) = _t->isPointerStepImmutable(); break;
         case 14: *reinterpret_cast<double*>(_v) = _t->defaultPointerStepValue(); break;
-        case 15: *reinterpret_cast<bool*>(_v) = _t->autoSuppressInput(); break;
-        case 16: *reinterpret_cast<bool*>(_v) = _t->isAutoSuppressInputImmutable(); break;
-        case 17: *reinterpret_cast<bool*>(_v) = _t->defaultAutoSuppressInputValue(); break;
-        case 18: *reinterpret_cast<QStringList*>(_v) = _t->disabledControllers(); break;
-        case 19: *reinterpret_cast<bool*>(_v) = _t->isDisabledControllersImmutable(); break;
-        case 20: *reinterpret_cast<QStringList*>(_v) = _t->startButtonDisabledWhenSuppressedControllers(); break;
-        case 21: *reinterpret_cast<bool*>(_v) = _t->isStartButtonDisabledWhenSuppressedControllersImmutable(); break;
-        case 22: *reinterpret_cast<int*>(_v) = _t->hdmiPort(); break;
-        case 23: *reinterpret_cast<bool*>(_v) = _t->isHdmiPortImmutable(); break;
-        case 24: *reinterpret_cast<int*>(_v) = _t->defaultHdmiPortValue(); break;
-        case 25: *reinterpret_cast<bool*>(_v) = _t->claimActiveSource(); break;
-        case 26: *reinterpret_cast<bool*>(_v) = _t->isClaimActiveSourceImmutable(); break;
-        case 27: *reinterpret_cast<bool*>(_v) = _t->defaultClaimActiveSourceValue(); break;
+        case 15: *reinterpret_cast<bool*>(_v) = _t->gamepadPointerNavigation(); break;
+        case 16: *reinterpret_cast<bool*>(_v) = _t->isGamepadPointerNavigationImmutable(); break;
+        case 17: *reinterpret_cast<bool*>(_v) = _t->defaultGamepadPointerNavigationValue(); break;
+        case 18: *reinterpret_cast<bool*>(_v) = _t->autoSuppressInput(); break;
+        case 19: *reinterpret_cast<bool*>(_v) = _t->isAutoSuppressInputImmutable(); break;
+        case 20: *reinterpret_cast<bool*>(_v) = _t->defaultAutoSuppressInputValue(); break;
+        case 21: *reinterpret_cast<QStringList*>(_v) = _t->disabledControllers(); break;
+        case 22: *reinterpret_cast<bool*>(_v) = _t->isDisabledControllersImmutable(); break;
+        case 23: *reinterpret_cast<QStringList*>(_v) = _t->startButtonDisabledWhenSuppressedControllers(); break;
+        case 24: *reinterpret_cast<bool*>(_v) = _t->isStartButtonDisabledWhenSuppressedControllersImmutable(); break;
+        case 25: *reinterpret_cast<int*>(_v) = _t->hdmiPort(); break;
+        case 26: *reinterpret_cast<bool*>(_v) = _t->isHdmiPortImmutable(); break;
+        case 27: *reinterpret_cast<int*>(_v) = _t->defaultHdmiPortValue(); break;
+        case 28: *reinterpret_cast<bool*>(_v) = _t->claimActiveSource(); break;
+        case 29: *reinterpret_cast<bool*>(_v) = _t->isClaimActiveSourceImmutable(); break;
+        case 30: *reinterpret_cast<bool*>(_v) = _t->defaultClaimActiveSourceValue(); break;
         default: break;
         }
     }
@@ -257,11 +275,12 @@ void InputHandlerSettings::qt_static_metacall(QObject *_o, QMetaObject::Call _c,
         case 6: _t->setCecEnabled(*reinterpret_cast<bool*>(_v)); break;
         case 9: _t->setPointerNavigationEnabled(*reinterpret_cast<bool*>(_v)); break;
         case 12: _t->setPointerStep(*reinterpret_cast<double*>(_v)); break;
-        case 15: _t->setAutoSuppressInput(*reinterpret_cast<bool*>(_v)); break;
-        case 18: _t->setDisabledControllers(*reinterpret_cast<QStringList*>(_v)); break;
-        case 20: _t->setStartButtonDisabledWhenSuppressedControllers(*reinterpret_cast<QStringList*>(_v)); break;
-        case 22: _t->setHdmiPort(*reinterpret_cast<int*>(_v)); break;
-        case 25: _t->setClaimActiveSource(*reinterpret_cast<bool*>(_v)); break;
+        case 15: _t->setGamepadPointerNavigation(*reinterpret_cast<bool*>(_v)); break;
+        case 18: _t->setAutoSuppressInput(*reinterpret_cast<bool*>(_v)); break;
+        case 21: _t->setDisabledControllers(*reinterpret_cast<QStringList*>(_v)); break;
+        case 23: _t->setStartButtonDisabledWhenSuppressedControllers(*reinterpret_cast<QStringList*>(_v)); break;
+        case 25: _t->setHdmiPort(*reinterpret_cast<int*>(_v)); break;
+        case 28: _t->setClaimActiveSource(*reinterpret_cast<bool*>(_v)); break;
         default: break;
         }
     }
@@ -286,20 +305,20 @@ int InputHandlerSettings::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 10)
+        if (_id < 11)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 10;
+        _id -= 11;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 10)
+        if (_id < 11)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 10;
+        _id -= 11;
     }
     if (_c == QMetaObject::ReadProperty || _c == QMetaObject::WriteProperty
             || _c == QMetaObject::ResetProperty || _c == QMetaObject::BindableProperty
             || _c == QMetaObject::RegisterPropertyMetaType) {
         qt_static_metacall(this, _c, _id, _a);
-        _id -= 28;
+        _id -= 31;
     }
     return _id;
 }
@@ -335,32 +354,38 @@ void InputHandlerSettings::pointerStepChanged()
 }
 
 // SIGNAL 5
-void InputHandlerSettings::autoSuppressInputChanged()
+void InputHandlerSettings::gamepadPointerNavigationChanged()
 {
     QMetaObject::activate(this, &staticMetaObject, 5, nullptr);
 }
 
 // SIGNAL 6
-void InputHandlerSettings::disabledControllersChanged()
+void InputHandlerSettings::autoSuppressInputChanged()
 {
     QMetaObject::activate(this, &staticMetaObject, 6, nullptr);
 }
 
 // SIGNAL 7
-void InputHandlerSettings::startButtonDisabledWhenSuppressedControllersChanged()
+void InputHandlerSettings::disabledControllersChanged()
 {
     QMetaObject::activate(this, &staticMetaObject, 7, nullptr);
 }
 
 // SIGNAL 8
-void InputHandlerSettings::hdmiPortChanged()
+void InputHandlerSettings::startButtonDisabledWhenSuppressedControllersChanged()
 {
     QMetaObject::activate(this, &staticMetaObject, 8, nullptr);
 }
 
 // SIGNAL 9
-void InputHandlerSettings::claimActiveSourceChanged()
+void InputHandlerSettings::hdmiPortChanged()
 {
     QMetaObject::activate(this, &staticMetaObject, 9, nullptr);
+}
+
+// SIGNAL 10
+void InputHandlerSettings::claimActiveSourceChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 10, nullptr);
 }
 QT_WARNING_POP

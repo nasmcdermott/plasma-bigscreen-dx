@@ -28,6 +28,10 @@
             <max>15.0</max>
             <default>5.0</default>
         </entry>
+        <entry name="gamepadPointerNavigation" key="GamepadPointerNavigation" type="Bool">
+            <whatsthis><![CDATA[While cursor navigation is enabled, let the gamepad's left analog stick and D-pad steer the cursor as well. When off, they keep their normal navigation role and only the right analog stick moves the cursor.]]></whatsthis>
+            <default>false</default>
+        </entry>
         <entry name="autoSuppressInput" key="AutoSuppressInput" type="Bool">
             <default>true</default>
         </entry>

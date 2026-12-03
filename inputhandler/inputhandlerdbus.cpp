@@ -207,6 +207,20 @@ void InputHandlerDBus::releasePointerArrow(int dx, int dy)
     ControllerManager::instance().releasePointerArrow(dx, dy);
 }
 
+bool InputHandlerDBus::isGamepadPointerNavigation() const
+{
+    return ControllerManager::instance().gamepadPointerNavigation();
+}
+
+void InputHandlerDBus::setGamepadPointerNavigation(bool enabled)
+{
+    bool old = ControllerManager::instance().gamepadPointerNavigation();
+    ControllerManager::instance().setGamepadPointerNavigation(enabled);
+    if (ControllerManager::instance().gamepadPointerNavigation() != old) {
+        Q_EMIT gamepadPointerNavigationChanged(enabled);
+    }
+}
+
 double InputHandlerDBus::pointerStep() const
 {
     return ControllerManager::instance().pointerStep();

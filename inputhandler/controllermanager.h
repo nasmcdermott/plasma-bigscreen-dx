@@ -47,6 +47,8 @@ public:
 
     /** Route directional keys / OK to pointer motion and clicks instead of keyboard events */
     bool pointerNavigationEnabled() const;
+    bool gamepadPointerNavigation() const;
+    void setGamepadPointerNavigation(bool enabled);
     double pointerStep() const;
     void setPointerStep(double step);
     void setPointerNavigationEnabled(bool enabled);
@@ -88,6 +90,7 @@ Q_SIGNALS:
     void gameControllerEnabledChanged(bool enabled);
     void pointerNavigationEnabledChanged(bool enabled);
     void pointerStepChanged(double step);
+    void gamepadPointerNavigationChanged(bool enabled);
     void cecEnabledChanged(bool enabled);
     void connectedControllersChanged();
 
@@ -109,6 +112,7 @@ private:
     QScopedPointer<XdgRemoteDesktopSystem> m_inputSystem;
 
     bool m_pointerNavigationEnabled = false;
+    bool m_gamepadPointerNavigation = false;
     double m_pointerStep = 5.0;
     bool m_overlayVisible = false;
     QSet<int> m_pointerNavHeldKeys;

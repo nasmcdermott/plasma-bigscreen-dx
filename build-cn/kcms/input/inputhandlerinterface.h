@@ -59,6 +59,12 @@ public:
     inline void setGameControllerEnabled(bool value)
     { setProperty("gameControllerEnabled", QVariant::fromValue(value)); }
 
+    Q_PROPERTY(bool gamepadPointerNavigationEnabled READ gamepadPointerNavigationEnabled WRITE setGamepadPointerNavigationEnabled)
+    inline bool gamepadPointerNavigationEnabled() const
+    { return qvariant_cast< bool >(property("gamepadPointerNavigationEnabled")); }
+    inline void setGamepadPointerNavigationEnabled(bool value)
+    { setProperty("gamepadPointerNavigationEnabled", QVariant::fromValue(value)); }
+
     Q_PROPERTY(int hdmiPort READ hdmiPort WRITE setHdmiPort)
     inline int hdmiPort() const
     { return qvariant_cast< int >(property("hdmiPort")); }
@@ -277,6 +283,7 @@ Q_SIGNALS: // SIGNALS
     void connectedControllersChanged();
     void enabledChanged(bool enabled);
     void gameControllerEnabledChanged(bool enabled);
+    void gamepadPointerNavigationChanged(bool enabled);
     void hdmiPortChanged(int port);
     void homeActionRequested();
     void inputSuppressedChanged(bool suppressed, bool automatic);

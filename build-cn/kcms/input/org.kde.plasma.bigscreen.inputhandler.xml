@@ -11,6 +11,7 @@
     <property name="hdmiPort" type="i" access="readwrite"/>
     <property name="overlayVisible" type="b" access="read"/>
     <property name="pointerStep" type="d" access="readwrite"/>
+    <property name="gamepadPointerNavigationEnabled" type="b" access="readwrite"/>
     <signal name="sdlControllerAdded">
       <arg name="name" type="s" direction="out"/>
     </signal>
@@ -46,6 +47,9 @@
     </signal>
     <signal name="pointerStepChanged">
       <arg name="step" type="d" direction="out"/>
+    </signal>
+    <signal name="gamepadPointerNavigationChanged">
+      <arg name="enabled" type="b" direction="out"/>
     </signal>
     <signal name="cecEnabledChanged">
       <arg name="enabled" type="b" direction="out"/>

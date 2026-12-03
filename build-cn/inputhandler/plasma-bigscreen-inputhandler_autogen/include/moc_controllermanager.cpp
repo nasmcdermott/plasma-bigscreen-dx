@@ -50,6 +50,7 @@ template <> constexpr inline auto ControllerManager::qt_create_metaobjectdata<qt
         "pointerNavigationEnabledChanged",
         "pointerStepChanged",
         "step",
+        "gamepadPointerNavigationChanged",
         "cecEnabledChanged",
         "connectedControllersChanged",
         "emitKey",
@@ -93,45 +94,49 @@ template <> constexpr inline auto ControllerManager::qt_create_metaobjectdata<qt
         QtMocHelpers::SignalData<void(double)>(10, 2, QMC::AccessPublic, QMetaType::Void, {{
             { QMetaType::Double, 11 },
         }}),
-        // Signal 'cecEnabledChanged'
+        // Signal 'gamepadPointerNavigationChanged'
         QtMocHelpers::SignalData<void(bool)>(12, 2, QMC::AccessPublic, QMetaType::Void, {{
             { QMetaType::Bool, 7 },
         }}),
+        // Signal 'cecEnabledChanged'
+        QtMocHelpers::SignalData<void(bool)>(13, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Bool, 7 },
+        }}),
         // Signal 'connectedControllersChanged'
-        QtMocHelpers::SignalData<void()>(13, 2, QMC::AccessPublic, QMetaType::Void),
+        QtMocHelpers::SignalData<void()>(14, 2, QMC::AccessPublic, QMetaType::Void),
         // Slot 'emitKey'
-        QtMocHelpers::SlotData<void(int, bool)>(14, 2, QMC::AccessPublic, QMetaType::Void, {{
-            { QMetaType::Int, 15 }, { QMetaType::Bool, 16 },
+        QtMocHelpers::SlotData<void(int, bool)>(15, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 16 }, { QMetaType::Bool, 17 },
         }}),
         // Slot 'emitPointerMotion'
-        QtMocHelpers::SlotData<void(double, double)>(17, 2, QMC::AccessPublic, QMetaType::Void, {{
-            { QMetaType::Double, 18 }, { QMetaType::Double, 19 },
+        QtMocHelpers::SlotData<void(double, double)>(18, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Double, 19 }, { QMetaType::Double, 20 },
         }}),
         // Slot 'emitPointerButton'
-        QtMocHelpers::SlotData<void(int, bool)>(20, 2, QMC::AccessPublic, QMetaType::Void, {{
-            { QMetaType::Int, 21 }, { QMetaType::Bool, 16 },
+        QtMocHelpers::SlotData<void(int, bool)>(21, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 22 }, { QMetaType::Bool, 17 },
         }}),
         // Slot 'emitKey'
-        QtMocHelpers::SlotData<void(Device *, int, bool)>(14, 2, QMC::AccessPublic, QMetaType::Void, {{
-            { 0x80000000 | 3, 22 }, { QMetaType::Int, 15 }, { QMetaType::Bool, 16 },
+        QtMocHelpers::SlotData<void(Device *, int, bool)>(15, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { 0x80000000 | 3, 23 }, { QMetaType::Int, 16 }, { QMetaType::Bool, 17 },
         }}),
         // Slot 'emitPointerMotion'
-        QtMocHelpers::SlotData<void(Device *, double, double)>(17, 2, QMC::AccessPublic, QMetaType::Void, {{
-            { 0x80000000 | 3, 22 }, { QMetaType::Double, 18 }, { QMetaType::Double, 19 },
+        QtMocHelpers::SlotData<void(Device *, double, double)>(18, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { 0x80000000 | 3, 23 }, { QMetaType::Double, 19 }, { QMetaType::Double, 20 },
         }}),
         // Slot 'emitPointerButton'
-        QtMocHelpers::SlotData<void(Device *, int, bool)>(20, 2, QMC::AccessPublic, QMetaType::Void, {{
-            { 0x80000000 | 3, 22 }, { QMetaType::Int, 21 }, { QMetaType::Bool, 16 },
+        QtMocHelpers::SlotData<void(Device *, int, bool)>(21, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { 0x80000000 | 3, 23 }, { QMetaType::Int, 22 }, { QMetaType::Bool, 17 },
         }}),
         // Slot 'emitHomeAction'
-        QtMocHelpers::SlotData<void()>(23, 2, QMC::AccessPublic, QMetaType::Void),
+        QtMocHelpers::SlotData<void()>(24, 2, QMC::AccessPublic, QMetaType::Void),
         // Slot 'emitHomeAction'
-        QtMocHelpers::SlotData<void(Device *)>(23, 2, QMC::AccessPublic, QMetaType::Void, {{
-            { 0x80000000 | 3, 22 },
+        QtMocHelpers::SlotData<void(Device *)>(24, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { 0x80000000 | 3, 23 },
         }}),
         // Slot 'removeDevice'
-        QtMocHelpers::SlotData<void(int)>(24, 2, QMC::AccessPublic, QMetaType::Void, {{
-            { QMetaType::Int, 25 },
+        QtMocHelpers::SlotData<void(int)>(25, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 26 },
         }}),
     };
     QtMocHelpers::UintData qt_properties {
@@ -163,17 +168,18 @@ void ControllerManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, in
         case 4: _t->gameControllerEnabledChanged((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1]))); break;
         case 5: _t->pointerNavigationEnabledChanged((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1]))); break;
         case 6: _t->pointerStepChanged((*reinterpret_cast<std::add_pointer_t<double>>(_a[1]))); break;
-        case 7: _t->cecEnabledChanged((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1]))); break;
-        case 8: _t->connectedControllersChanged(); break;
-        case 9: _t->emitKey((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2]))); break;
-        case 10: _t->emitPointerMotion((*reinterpret_cast<std::add_pointer_t<double>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<double>>(_a[2]))); break;
-        case 11: _t->emitPointerButton((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2]))); break;
-        case 12: _t->emitKey((*reinterpret_cast<std::add_pointer_t<Device*>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[3]))); break;
-        case 13: _t->emitPointerMotion((*reinterpret_cast<std::add_pointer_t<Device*>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<double>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<double>>(_a[3]))); break;
-        case 14: _t->emitPointerButton((*reinterpret_cast<std::add_pointer_t<Device*>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[3]))); break;
-        case 15: _t->emitHomeAction(); break;
-        case 16: _t->emitHomeAction((*reinterpret_cast<std::add_pointer_t<Device*>>(_a[1]))); break;
-        case 17: _t->removeDevice((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
+        case 7: _t->gamepadPointerNavigationChanged((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1]))); break;
+        case 8: _t->cecEnabledChanged((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1]))); break;
+        case 9: _t->connectedControllersChanged(); break;
+        case 10: _t->emitKey((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2]))); break;
+        case 11: _t->emitPointerMotion((*reinterpret_cast<std::add_pointer_t<double>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<double>>(_a[2]))); break;
+        case 12: _t->emitPointerButton((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2]))); break;
+        case 13: _t->emitKey((*reinterpret_cast<std::add_pointer_t<Device*>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[3]))); break;
+        case 14: _t->emitPointerMotion((*reinterpret_cast<std::add_pointer_t<Device*>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<double>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<double>>(_a[3]))); break;
+        case 15: _t->emitPointerButton((*reinterpret_cast<std::add_pointer_t<Device*>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[3]))); break;
+        case 16: _t->emitHomeAction(); break;
+        case 17: _t->emitHomeAction((*reinterpret_cast<std::add_pointer_t<Device*>>(_a[1]))); break;
+        case 18: _t->removeDevice((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
         default: ;
         }
     }
@@ -194,13 +200,6 @@ void ControllerManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, in
                 *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType::fromType< Device* >(); break;
             }
             break;
-        case 12:
-            switch (*reinterpret_cast<int*>(_a[1])) {
-            default: *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType(); break;
-            case 0:
-                *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType::fromType< Device* >(); break;
-            }
-            break;
         case 13:
             switch (*reinterpret_cast<int*>(_a[1])) {
             default: *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType(); break;
@@ -215,7 +214,14 @@ void ControllerManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, in
                 *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType::fromType< Device* >(); break;
             }
             break;
-        case 16:
+        case 15:
+            switch (*reinterpret_cast<int*>(_a[1])) {
+            default: *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType(); break;
+            case 0:
+                *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType::fromType< Device* >(); break;
+            }
+            break;
+        case 17:
             switch (*reinterpret_cast<int*>(_a[1])) {
             default: *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType(); break;
             case 0:
@@ -239,9 +245,11 @@ void ControllerManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, in
             return;
         if (QtMocHelpers::indexOfMethod<void (ControllerManager::*)(double )>(_a, &ControllerManager::pointerStepChanged, 6))
             return;
-        if (QtMocHelpers::indexOfMethod<void (ControllerManager::*)(bool )>(_a, &ControllerManager::cecEnabledChanged, 7))
+        if (QtMocHelpers::indexOfMethod<void (ControllerManager::*)(bool )>(_a, &ControllerManager::gamepadPointerNavigationChanged, 7))
             return;
-        if (QtMocHelpers::indexOfMethod<void (ControllerManager::*)()>(_a, &ControllerManager::connectedControllersChanged, 8))
+        if (QtMocHelpers::indexOfMethod<void (ControllerManager::*)(bool )>(_a, &ControllerManager::cecEnabledChanged, 8))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (ControllerManager::*)()>(_a, &ControllerManager::connectedControllersChanged, 9))
             return;
     }
 }
@@ -265,14 +273,14 @@ int ControllerManager::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 18)
+        if (_id < 19)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 18;
+        _id -= 19;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 18)
+        if (_id < 19)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 18;
+        _id -= 19;
     }
     return _id;
 }
@@ -320,14 +328,20 @@ void ControllerManager::pointerStepChanged(double _t1)
 }
 
 // SIGNAL 7
-void ControllerManager::cecEnabledChanged(bool _t1)
+void ControllerManager::gamepadPointerNavigationChanged(bool _t1)
 {
     QMetaObject::activate<void>(this, &staticMetaObject, 7, nullptr, _t1);
 }
 
 // SIGNAL 8
+void ControllerManager::cecEnabledChanged(bool _t1)
+{
+    QMetaObject::activate<void>(this, &staticMetaObject, 8, nullptr, _t1);
+}
+
+// SIGNAL 9
 void ControllerManager::connectedControllersChanged()
 {
-    QMetaObject::activate(this, &staticMetaObject, 8, nullptr);
+    QMetaObject::activate(this, &staticMetaObject, 9, nullptr);
 }
 QT_WARNING_POP

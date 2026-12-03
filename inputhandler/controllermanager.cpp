@@ -88,6 +88,7 @@ ControllerManager::ControllerManager(QObject *parent)
         QSet<QString>(startButtonDisabledWhenSuppressedControllers.cbegin(), startButtonDisabledWhenSuppressedControllers.cend());
     m_pointerNavigationEnabled = settings->pointerNavigationEnabled();
     m_pointerStep = qBound(1.0, settings->pointerStep(), 15.0);
+    m_gamepadPointerNavigation = settings->gamepadPointerNavigation();
 
     m_pointerMotionTimer = new QTimer(this);
     m_pointerMotionTimer->setInterval(POINTER_MOTION_INTERVAL_MS);
@@ -250,6 +251,34 @@ void ControllerManager::setPointerNavigationEnabled(bool enabled)
     Q_EMIT pointerNavigationEnabledChanged(enabled);
 }
 
+bool ControllerManager::gamepadPointerNavigation() const
+{
+    return m_gamepadPointerNavigation;
+}
+
+void ControllerManager::setGamepadPointerNavigation(bool enabled)
+{
+    if (m_gamepadPointerNavigation == enabled) {
+        return;
+    }
+
+    m_gamepadPointerNavigation = enabled;
+
+    auto *settings = InputHandlerSettings::self();
+    settings->setGamepadPointerNavigation(enabled);
+    settings->save();
+
+    if (!enabled) {
+        // Left stick and D-pad go back to normal navigation; drop any held
+        // cursor state so the pointer doesn't keep drifting.
+        m_pointerNavHeldKeys.clear();
+        m_pointerMotionTimer->stop();
+        releaseAllPressedInput();
+    }
+
+    Q_EMIT gamepadPointerNavigationChanged(enabled);
+}
+
 double ControllerManager::pointerStep() const
 {
     return m_pointerStep;
@@ -330,7 +359,12 @@ void ControllerManager::emitKey(Device *device, int key, bool pressed)
         return;
     }
 
-    if (m_pointerNavigationEnabled && !m_overlayVisible && processPointerNavigation(device, key, pressed)) {
+    const bool gamepadDirection = device->getDeviceType() == DeviceGamepad
+        && (key == KEY_UP || key == KEY_DOWN || key == KEY_LEFT || key == KEY_RIGHT);
+    const bool dpadToCursor = !gamepadDirection || m_gamepadPointerNavigation;
+
+    if (m_pointerNavigationEnabled && !m_overlayVisible && dpadToCursor
+        && processPointerNavigation(device, key, pressed)) {
         return;
     }
 

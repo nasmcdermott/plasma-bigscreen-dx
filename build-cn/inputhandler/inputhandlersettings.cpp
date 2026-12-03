@@ -62,6 +62,11 @@ InputHandlerSettings::InputHandlerSettings( )
   innerItemPointerStep->setMinValue(1.0);
   innerItemPointerStep->setMaxValue(15.0);
   addItem( itemPointerStep, QStringLiteral( "pointerStep" ) );
+  KConfigCompilerSignallingItem  *itemGamepadPointerNavigation;
+  KCoreConfigSkeleton::ItemBool  *innerItemGamepadPointerNavigation;
+  innerItemGamepadPointerNavigation = new KCoreConfigSkeleton::ItemBool( currentGroup(), QStringLiteral( "GamepadPointerNavigation" ), mGamepadPointerNavigation, false );
+  itemGamepadPointerNavigation = new KConfigCompilerSignallingItem(innerItemGamepadPointerNavigation, this, notifyFunction, signalGamepadPointerNavigationChanged);
+  addItem( itemGamepadPointerNavigation, QStringLiteral( "gamepadPointerNavigation" ) );
   KConfigCompilerSignallingItem  *itemAutoSuppressInput;
   KCoreConfigSkeleton::ItemBool  *innerItemAutoSuppressInput;
   innerItemAutoSuppressInput = new KCoreConfigSkeleton::ItemBool( currentGroup(), QStringLiteral( "AutoSuppressInput" ), mAutoSuppressInput, true );
@@ -124,6 +129,12 @@ double InputHandlerSettings::defaultPointerStepValue_helper()
   return 5.0;
 }
 
+bool InputHandlerSettings::defaultGamepadPointerNavigationValue_helper()
+{
+
+  return false;
+}
+
 bool InputHandlerSettings::defaultAutoSuppressInputValue_helper()
 {
 
@@ -167,6 +178,9 @@ void InputHandlerSettings::itemChanged(quint64 signalFlag) {
     break;
   case signalPointerStepChanged:
     Q_EMIT pointerStepChanged();
+    break;
+  case signalGamepadPointerNavigationChanged:
+    Q_EMIT gamepadPointerNavigationChanged();
     break;
   case signalAutoSuppressInputChanged:
     Q_EMIT autoSuppressInputChanged();

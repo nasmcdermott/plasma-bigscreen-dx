@@ -22,6 +22,7 @@ class InputSettings : public KQuickConfigModule
     Q_PROPERTY(int hdmiPort READ hdmiPort WRITE setHdmiPort NOTIFY hdmiPortChanged)
     Q_PROPERTY(bool autoSuppressInput READ autoSuppressInput WRITE setAutoSuppressInput NOTIFY autoSuppressInputChanged)
     Q_PROPERTY(double pointerStep READ pointerStep WRITE setPointerStep NOTIFY pointerStepChanged)
+    Q_PROPERTY(bool gamepadPointerNavigation READ gamepadPointerNavigation WRITE setGamepadPointerNavigation NOTIFY gamepadPointerNavigationChanged)
     Q_PROPERTY(QVariantList connectedControllers READ connectedControllers NOTIFY connectedControllersChanged)
 
 public:
@@ -48,6 +49,8 @@ public:
 
     double pointerStep() const;
     void setPointerStep(double step);
+    bool gamepadPointerNavigation() const;
+    void setGamepadPointerNavigation(bool enabled);
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void setControllerEnabled(const QString &uniqueIdentifier, bool enabled);
@@ -61,6 +64,7 @@ Q_SIGNALS:
     void hdmiPortChanged();
     void autoSuppressInputChanged();
     void pointerStepChanged();
+    void gamepadPointerNavigationChanged();
     void connectedControllersChanged();
 
 private Q_SLOTS:
@@ -80,6 +84,7 @@ private:
     int m_hdmiPort = 0;
     bool m_autoSuppressInput = true;
     double m_pointerStep = 5.0;
+    bool m_gamepadPointerNavigation = false;
     bool m_updateScheduled = false;
     QVariantList m_connectedControllers;
 };

@@ -183,9 +183,9 @@ Bigscreen.ScrollablePage {
             visible: kcm.serviceAvailable
 
             property Item upDelegate: (visible && enabled) ? cursorSpeedDelegate : hdmiPortDelegate.upDelegate
-            property Item downDelegate: (visible && enabled) ? cursorSpeedDelegate : gameControllersView.downDelegate
+            property Item downDelegate: (visible && enabled) ? cursorSpeedDelegate : stickCursorDelegate.downDelegate
             KeyNavigation.up: hdmiPortDelegate.upDelegate
-            KeyNavigation.down: gameControllersView.downDelegate
+            KeyNavigation.down: stickCursorDelegate.downDelegate
 
             // Left/Right on the row adjust the slider; Up/Down keep moving
             // the row focus up and down the page. The value is written back
@@ -237,6 +237,30 @@ Bigscreen.ScrollablePage {
             }
         }
 
+        // Whether the gamepad's left analog stick and D-pad also steer the
+        // cursor while cursor navigation is enabled. Off (default): they keep
+        // their normal navigation role; only the right stick moves the cursor.
+        Bigscreen.SwitchDelegate {
+            id: stickCursorDelegate
+            text: i18n("Gamepad cursor control")
+            description: i18n("Left analog stick and D-pad steer the cursor when cursor navigation is on. Off: they navigate the interface; the right analog stick always moves the cursor.")
+            icon.name: "input-gamepad-symbolic"
+            checked: kcm.gamepadPointerNavigation
+            enabled: kcm.serviceAvailable && kcm.enabled
+            visible: kcm.serviceAvailable
+
+            property Item upDelegate: (visible && enabled) ? stickCursorDelegate : cursorSpeedDelegate.upDelegate
+            property Item downDelegate: (visible && enabled) ? stickCursorDelegate : gameControllersView.downDelegate
+            KeyNavigation.up: cursorSpeedDelegate.upDelegate
+            KeyNavigation.down: gameControllersView.downDelegate
+
+            onCheckedChanged: {
+                if (kcm.gamepadPointerNavigation !== checked) {
+                    kcm.gamepadPointerNavigation = checked;
+                }
+            }
+        }
+
         QQC2.Label {
             text: i18n("Game Controllers")
             font.pixelSize: Bigscreen.Units.headingFontPixelSize
@@ -254,9 +278,9 @@ Bigscreen.ScrollablePage {
             enabled: kcm.enabled
             visible: kcm.serviceAvailable && root.connectedGameControllers.length > 0
 
-            property Item upDelegate: (visible && enabled) ? gameControllerDelegate : cursorSpeedDelegate.upDelegate
+            property Item upDelegate: (visible && enabled) ? gameControllerDelegate : stickCursorDelegate.upDelegate
             property Item downDelegate: (visible && enabled) ? gameControllerDelegate : autoSuppressDelegate.downDelegate
-            KeyNavigation.up: cursorSpeedDelegate.upDelegate
+            KeyNavigation.up: stickCursorDelegate.upDelegate
             KeyNavigation.down: autoSuppressDelegate.downDelegate
 
             onCheckedChanged: {

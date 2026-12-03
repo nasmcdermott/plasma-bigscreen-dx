@@ -261,6 +261,21 @@ void InputSettings::setPointerStep(double step)
     updateFromService();
 }
 
+bool InputSettings::gamepadPointerNavigation() const
+{
+    return m_gamepadPointerNavigation;
+}
+
+void InputSettings::setGamepadPointerNavigation(bool enabled)
+{
+    if (!m_interface) {
+        return;
+    }
+
+    m_interface->setGamepadPointerNavigationEnabled(enabled);
+    updateFromService();
+}
+
 void InputSettings::updateFromService()
 {
     m_updateScheduled = false;
@@ -303,6 +318,12 @@ void InputSettings::updateFromService()
     if (m_pointerStep != pointerStep) {
         m_pointerStep = pointerStep;
         Q_EMIT pointerStepChanged();
+    }
+
+    bool gamepadPointerNavigation = m_interface->gamepadPointerNavigationEnabled();
+    if (m_gamepadPointerNavigation != gamepadPointerNavigation) {
+        m_gamepadPointerNavigation = gamepadPointerNavigation;
+        Q_EMIT gamepadPointerNavigationChanged();
     }
 
     QDBusPendingReply<QVariantList> reply = m_interface->connectedControllers();

@@ -81,6 +81,18 @@ void InputhandlerAdaptor::setGameControllerEnabled(bool value)
     parent()->setProperty("gameControllerEnabled", QVariant::fromValue(value));
 }
 
+bool InputhandlerAdaptor::gamepadPointerNavigationEnabled() const
+{
+    // get the value of property gamepadPointerNavigationEnabled
+    return qvariant_cast< bool >(parent()->property("gamepadPointerNavigationEnabled"));
+}
+
+void InputhandlerAdaptor::setGamepadPointerNavigationEnabled(bool value)
+{
+    // set the value of property gamepadPointerNavigationEnabled
+    parent()->setProperty("gamepadPointerNavigationEnabled", QVariant::fromValue(value));
+}
+
 int InputhandlerAdaptor::hdmiPort() const
 {
     // get the value of property hdmiPort

@@ -238,6 +238,48 @@ class InputHandlerSettings : public KCoreConfigSkeleton
     }
 
     /**
+      Set GamepadPointerNavigation
+    */
+    static
+    void setGamepadPointerNavigation( bool v )
+    {
+      if (v != self()->mGamepadPointerNavigation && !self()->isGamepadPointerNavigationImmutable()) {
+        self()->mGamepadPointerNavigation = v;
+        Q_EMIT self()->gamepadPointerNavigationChanged();
+      }
+    }
+
+    Q_PROPERTY(bool gamepadPointerNavigation READ gamepadPointerNavigation WRITE setGamepadPointerNavigation NOTIFY gamepadPointerNavigationChanged)
+    Q_PROPERTY(bool isGamepadPointerNavigationImmutable READ isGamepadPointerNavigationImmutable CONSTANT)
+    Q_PROPERTY(bool defaultGamepadPointerNavigationValue READ defaultGamepadPointerNavigationValue CONSTANT)
+    /**
+      Get GamepadPointerNavigation
+    */
+    static
+    bool gamepadPointerNavigation()
+    {
+      return self()->mGamepadPointerNavigation;
+    }
+
+    /**
+      Is GamepadPointerNavigation Immutable
+    */
+    static
+    bool isGamepadPointerNavigationImmutable()
+    {
+      return self()->isImmutable( QStringLiteral( "gamepadPointerNavigation" ) );
+    }
+
+    /**
+      Get GamepadPointerNavigation default value
+    */
+    static
+    bool defaultGamepadPointerNavigationValue()
+    {
+        return defaultGamepadPointerNavigationValue_helper();
+    }
+
+    /**
       Set AutoSuppressInput
     */
     static
@@ -446,11 +488,12 @@ class InputHandlerSettings : public KCoreConfigSkeleton
       signalCecEnabledChanged = 3,
       signalPointerNavigationEnabledChanged = 4,
       signalPointerStepChanged = 5,
-      signalAutoSuppressInputChanged = 6,
-      signalDisabledControllersChanged = 7,
-      signalStartButtonDisabledWhenSuppressedControllersChanged = 8,
-      signalHdmiPortChanged = 9,
-      signalClaimActiveSourceChanged = 10
+      signalGamepadPointerNavigationChanged = 6,
+      signalAutoSuppressInputChanged = 7,
+      signalDisabledControllersChanged = 8,
+      signalStartButtonDisabledWhenSuppressedControllersChanged = 9,
+      signalHdmiPortChanged = 10,
+      signalClaimActiveSourceChanged = 11
     };
 
   Q_SIGNALS:
@@ -463,6 +506,8 @@ class InputHandlerSettings : public KCoreConfigSkeleton
     void pointerNavigationEnabledChanged();
 
     void pointerStepChanged();
+
+    void gamepadPointerNavigationChanged();
 
     void autoSuppressInputChanged();
 
@@ -493,6 +538,8 @@ class InputHandlerSettings : public KCoreConfigSkeleton
     static bool defaultPointerNavigationEnabledValue_helper();
     double mPointerStep;
     static double defaultPointerStepValue_helper();
+    bool mGamepadPointerNavigation;
+    static bool defaultGamepadPointerNavigationValue_helper();
     bool mAutoSuppressInput;
     static bool defaultAutoSuppressInputValue_helper();
     QStringList mDisabledControllers;

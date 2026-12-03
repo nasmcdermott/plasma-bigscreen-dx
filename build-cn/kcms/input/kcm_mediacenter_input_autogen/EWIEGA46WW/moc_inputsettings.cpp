@@ -47,6 +47,7 @@ template <> constexpr inline auto InputSettings::qt_create_metaobjectdata<qt_met
         "hdmiPortChanged",
         "autoSuppressInputChanged",
         "pointerStepChanged",
+        "gamepadPointerNavigationChanged",
         "connectedControllersChanged",
         "connectToService",
         "disconnectFromService",
@@ -63,6 +64,7 @@ template <> constexpr inline auto InputSettings::qt_create_metaobjectdata<qt_met
         "hdmiPort",
         "autoSuppressInput",
         "pointerStep",
+        "gamepadPointerNavigation",
         "connectedControllers",
         "QVariantList"
     };
@@ -82,44 +84,48 @@ template <> constexpr inline auto InputSettings::qt_create_metaobjectdata<qt_met
         QtMocHelpers::SignalData<void()>(7, 2, QMC::AccessPublic, QMetaType::Void),
         // Signal 'pointerStepChanged'
         QtMocHelpers::SignalData<void()>(8, 2, QMC::AccessPublic, QMetaType::Void),
-        // Signal 'connectedControllersChanged'
+        // Signal 'gamepadPointerNavigationChanged'
         QtMocHelpers::SignalData<void()>(9, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'connectedControllersChanged'
+        QtMocHelpers::SignalData<void()>(10, 2, QMC::AccessPublic, QMetaType::Void),
         // Slot 'connectToService'
-        QtMocHelpers::SlotData<void()>(10, 2, QMC::AccessPrivate, QMetaType::Void),
-        // Slot 'disconnectFromService'
         QtMocHelpers::SlotData<void()>(11, 2, QMC::AccessPrivate, QMetaType::Void),
-        // Slot 'scheduleUpdateFromService'
+        // Slot 'disconnectFromService'
         QtMocHelpers::SlotData<void()>(12, 2, QMC::AccessPrivate, QMetaType::Void),
-        // Slot 'updateFromService'
+        // Slot 'scheduleUpdateFromService'
         QtMocHelpers::SlotData<void()>(13, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'updateFromService'
+        QtMocHelpers::SlotData<void()>(14, 2, QMC::AccessPrivate, QMetaType::Void),
         // Method 'refresh'
-        QtMocHelpers::MethodData<void()>(14, 2, QMC::AccessPublic, QMetaType::Void),
+        QtMocHelpers::MethodData<void()>(15, 2, QMC::AccessPublic, QMetaType::Void),
         // Method 'setControllerEnabled'
-        QtMocHelpers::MethodData<void(const QString &, bool)>(15, 2, QMC::AccessPublic, QMetaType::Void, {{
-            { QMetaType::QString, 16 }, { QMetaType::Bool, 17 },
+        QtMocHelpers::MethodData<void(const QString &, bool)>(16, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::QString, 17 }, { QMetaType::Bool, 18 },
         }}),
         // Method 'setStartButtonEnabledWhenSuppressed'
-        QtMocHelpers::MethodData<void(const QString &, bool)>(18, 2, QMC::AccessPublic, QMetaType::Void, {{
-            { QMetaType::QString, 16 }, { QMetaType::Bool, 17 },
+        QtMocHelpers::MethodData<void(const QString &, bool)>(19, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::QString, 17 }, { QMetaType::Bool, 18 },
         }}),
     };
     QtMocHelpers::UintData qt_properties {
         // property 'serviceAvailable'
-        QtMocHelpers::PropertyData<bool>(19, QMetaType::Bool, QMC::DefaultPropertyFlags, 0),
+        QtMocHelpers::PropertyData<bool>(20, QMetaType::Bool, QMC::DefaultPropertyFlags, 0),
         // property 'enabled'
-        QtMocHelpers::PropertyData<bool>(17, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 1),
+        QtMocHelpers::PropertyData<bool>(18, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 1),
         // property 'gameControllerEnabled'
-        QtMocHelpers::PropertyData<bool>(20, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 2),
+        QtMocHelpers::PropertyData<bool>(21, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 2),
         // property 'cecEnabled'
-        QtMocHelpers::PropertyData<bool>(21, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 3),
+        QtMocHelpers::PropertyData<bool>(22, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 3),
         // property 'hdmiPort'
-        QtMocHelpers::PropertyData<int>(22, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 4),
+        QtMocHelpers::PropertyData<int>(23, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 4),
         // property 'autoSuppressInput'
-        QtMocHelpers::PropertyData<bool>(23, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 5),
+        QtMocHelpers::PropertyData<bool>(24, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 5),
         // property 'pointerStep'
-        QtMocHelpers::PropertyData<double>(24, QMetaType::Double, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 6),
+        QtMocHelpers::PropertyData<double>(25, QMetaType::Double, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 6),
+        // property 'gamepadPointerNavigation'
+        QtMocHelpers::PropertyData<bool>(26, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 7),
         // property 'connectedControllers'
-        QtMocHelpers::PropertyData<QVariantList>(25, 0x80000000 | 26, QMC::DefaultPropertyFlags | QMC::EnumOrFlag, 7),
+        QtMocHelpers::PropertyData<QVariantList>(27, 0x80000000 | 28, QMC::DefaultPropertyFlags | QMC::EnumOrFlag, 8),
     };
     QtMocHelpers::UintData qt_enums {
     };
@@ -148,14 +154,15 @@ void InputSettings::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _i
         case 4: _t->hdmiPortChanged(); break;
         case 5: _t->autoSuppressInputChanged(); break;
         case 6: _t->pointerStepChanged(); break;
-        case 7: _t->connectedControllersChanged(); break;
-        case 8: _t->connectToService(); break;
-        case 9: _t->disconnectFromService(); break;
-        case 10: _t->scheduleUpdateFromService(); break;
-        case 11: _t->updateFromService(); break;
-        case 12: _t->refresh(); break;
-        case 13: _t->setControllerEnabled((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2]))); break;
-        case 14: _t->setStartButtonEnabledWhenSuppressed((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2]))); break;
+        case 7: _t->gamepadPointerNavigationChanged(); break;
+        case 8: _t->connectedControllersChanged(); break;
+        case 9: _t->connectToService(); break;
+        case 10: _t->disconnectFromService(); break;
+        case 11: _t->scheduleUpdateFromService(); break;
+        case 12: _t->updateFromService(); break;
+        case 13: _t->refresh(); break;
+        case 14: _t->setControllerEnabled((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2]))); break;
+        case 15: _t->setStartButtonEnabledWhenSuppressed((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2]))); break;
         default: ;
         }
     }
@@ -174,7 +181,9 @@ void InputSettings::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _i
             return;
         if (QtMocHelpers::indexOfMethod<void (InputSettings::*)()>(_a, &InputSettings::pointerStepChanged, 6))
             return;
-        if (QtMocHelpers::indexOfMethod<void (InputSettings::*)()>(_a, &InputSettings::connectedControllersChanged, 7))
+        if (QtMocHelpers::indexOfMethod<void (InputSettings::*)()>(_a, &InputSettings::gamepadPointerNavigationChanged, 7))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (InputSettings::*)()>(_a, &InputSettings::connectedControllersChanged, 8))
             return;
     }
     if (_c == QMetaObject::ReadProperty) {
@@ -187,7 +196,8 @@ void InputSettings::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _i
         case 4: *reinterpret_cast<int*>(_v) = _t->hdmiPort(); break;
         case 5: *reinterpret_cast<bool*>(_v) = _t->autoSuppressInput(); break;
         case 6: *reinterpret_cast<double*>(_v) = _t->pointerStep(); break;
-        case 7: *reinterpret_cast<QVariantList*>(_v) = _t->connectedControllers(); break;
+        case 7: *reinterpret_cast<bool*>(_v) = _t->gamepadPointerNavigation(); break;
+        case 8: *reinterpret_cast<QVariantList*>(_v) = _t->connectedControllers(); break;
         default: break;
         }
     }
@@ -200,6 +210,7 @@ void InputSettings::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _i
         case 4: _t->setHdmiPort(*reinterpret_cast<int*>(_v)); break;
         case 5: _t->setAutoSuppressInput(*reinterpret_cast<bool*>(_v)); break;
         case 6: _t->setPointerStep(*reinterpret_cast<double*>(_v)); break;
+        case 7: _t->setGamepadPointerNavigation(*reinterpret_cast<bool*>(_v)); break;
         default: break;
         }
     }
@@ -224,20 +235,20 @@ int InputSettings::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 15)
+        if (_id < 16)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 15;
+        _id -= 16;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 15)
+        if (_id < 16)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 15;
+        _id -= 16;
     }
     if (_c == QMetaObject::ReadProperty || _c == QMetaObject::WriteProperty
             || _c == QMetaObject::ResetProperty || _c == QMetaObject::BindableProperty
             || _c == QMetaObject::RegisterPropertyMetaType) {
         qt_static_metacall(this, _c, _id, _a);
-        _id -= 8;
+        _id -= 9;
     }
     return _id;
 }
@@ -285,8 +296,14 @@ void InputSettings::pointerStepChanged()
 }
 
 // SIGNAL 7
-void InputSettings::connectedControllersChanged()
+void InputSettings::gamepadPointerNavigationChanged()
 {
     QMetaObject::activate(this, &staticMetaObject, 7, nullptr);
+}
+
+// SIGNAL 8
+void InputSettings::connectedControllersChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 8, nullptr);
 }
 QT_WARNING_POP
