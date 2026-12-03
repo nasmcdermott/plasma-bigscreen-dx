@@ -437,14 +437,32 @@ void SdlDevice::setKey(int key, bool pressed)
     }
 
     // When suppressed, only allow selected system keys through: navigation
-    // keys (D-pad, left-stick directions, Enter) must always reach the shell
-    // for system navigation, whether they end up steering the pointer
-    // (cursor navigation on) or pressing buttons in the interface (off).
-    // Background input holders trigger permanent suppression on some
-    // systems, so gating these keys would kill controller navigation.
+    // keys (D-pad, left-stick directions, Enter) plus the UI action keys
+    // (B/Escape/Cancel, Back, Menu/X, Tab focus cycling, Start, R2 forward)
+    // must always reach the shell for system navigation, whether they end
+    // up steering the pointer (cursor navigation on) or pressing buttons in
+    // the interface (off). Background input holders trigger permanent
+    // suppression on some systems, so gating these keys would kill
+    // controller navigation.
     if (m_controller->isSuppressInput() && (key != KEY_LEFTMETA || !ControllerManager::instance().startButtonEnabledWhenSuppressed(getUniqueIdentifier()))) {
-        const bool navKey = key == KEY_UP || key == KEY_DOWN || key == KEY_LEFT || key == KEY_RIGHT || key == KEY_ENTER;
-        if (!(ControllerManager::instance().gameControllerEnabled() && navKey)) {
+        switch (key) {
+        case KEY_UP:
+        case KEY_DOWN:
+        case KEY_LEFT:
+        case KEY_RIGHT:
+        case KEY_ENTER:
+        case KEY_ESC:
+        case KEY_CANCEL:
+        case KEY_BACK:
+        case KEY_MENU:
+        case KEY_GAMES:
+        case KEY_TAB:
+        case KEY_FORWARD:
+            break;
+        default:
+            return;
+        }
+        if (!ControllerManager::instance().gameControllerEnabled()) {
             return;
         }
     }
