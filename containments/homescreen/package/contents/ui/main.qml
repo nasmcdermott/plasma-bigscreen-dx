@@ -95,8 +95,26 @@ ContainmentItem {
         }
     }
 
+    function updateCursorShortcuts() {
+        Shortcuts.setCursorShortcuts(ControllerHandler.ControllerHandlerStatus.pointerNavigationEnabled
+            && !homeOverlayWindow.visible
+            && !(searchWindow !== null && searchWindow.visible)
+            && !(favsManagerWindowView !== null && favsManagerWindowView.visible));
+    }
+
     Connections {
         target: Shortcuts
+
+        function onCursorNudge(dx, dy) {
+            ControllerHandler.ControllerHandlerStatus.nudgeCursor(dx, dy);
+        }
+        function onCursorClick(button) {
+            ControllerHandler.ControllerHandlerStatus.clickCursor(button);
+        }
+        function onCursorOff() {
+            ControllerHandler.ControllerHandlerStatus.setPointerNavigationEnabled(false);
+            root.updateCursorShortcuts();
+        }
 
         function onToggleHomeScreen() {
             if (homeOverlayWindow.visible) {
@@ -186,6 +204,7 @@ ContainmentItem {
     }
 
     Component.onCompleted: {
+        root.updateCursorShortcuts();
         for (var i in Plasmoid.applets) {
             root.addApplet(Plasmoid.applets[i], -1, -1)
         }
@@ -244,14 +263,33 @@ ContainmentItem {
         id: favsManagerWindowView
     }
 
-    // While cursor navigation is enabled and no shell overlay is open, arrow
-    // keys and OK/Enter (from a keyboard or a keyboard-input remote bridge)
-    // drive the mouse cursor instead of being routed to the focused app.
-    ControllerHandler.CursorNavigationShortcuts {
-        active: ControllerHandler.ControllerHandlerStatus.pointerNavigationEnabled
-            && !homeOverlayWindow.visible
-            && !(searchWindow !== null && searchWindow.visible)
-            && !(favsManagerWindowView !== null && favsManagerWindowView.visible)
+
+    Connections {
+        target: ControllerHandler.ControllerHandlerStatus
+        function onPointerNavigationEnabledChanged() {
+            root.updateCursorShortcuts();
+        }
+    }
+
+    Connections {
+        target: homeOverlayWindow
+        function onVisibleChanged() {
+            root.updateCursorShortcuts();
+        }
+    }
+
+    Connections {
+        target: searchWindow
+        function onVisibleChanged() {
+            root.updateCursorShortcuts();
+        }
+    }
+
+    Connections {
+        target: favsManagerWindowView
+        function onVisibleChanged() {
+            root.updateCursorShortcuts();
+        }
     }
 
     HomeOverlayWindow {

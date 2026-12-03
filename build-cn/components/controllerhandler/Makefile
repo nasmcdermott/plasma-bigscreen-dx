@@ -418,30 +418,6 @@ controllerhandlerstatus.cpp.s:
 	cd /home/nostoid/projects/plasma-bigscreen-dx/build-cn && $(MAKE) $(MAKESILENT) -f components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/build.make components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/controllerhandlerstatus.cpp.s
 .PHONY : controllerhandlerstatus.cpp.s
 
-cursornavigationshortcuts.o: cursornavigationshortcuts.cpp.o
-.PHONY : cursornavigationshortcuts.o
-
-# target to build an object file
-cursornavigationshortcuts.cpp.o:
-	cd /home/nostoid/projects/plasma-bigscreen-dx/build-cn && $(MAKE) $(MAKESILENT) -f components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/build.make components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.o
-.PHONY : cursornavigationshortcuts.cpp.o
-
-cursornavigationshortcuts.i: cursornavigationshortcuts.cpp.i
-.PHONY : cursornavigationshortcuts.i
-
-# target to preprocess a source file
-cursornavigationshortcuts.cpp.i:
-	cd /home/nostoid/projects/plasma-bigscreen-dx/build-cn && $(MAKE) $(MAKESILENT) -f components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/build.make components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.i
-.PHONY : cursornavigationshortcuts.cpp.i
-
-cursornavigationshortcuts.s: cursornavigationshortcuts.cpp.s
-.PHONY : cursornavigationshortcuts.s
-
-# target to generate assembly for a file
-cursornavigationshortcuts.cpp.s:
-	cd /home/nostoid/projects/plasma-bigscreen-dx/build-cn && $(MAKE) $(MAKESILENT) -f components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/build.make components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/cursornavigationshortcuts.cpp.s
-.PHONY : cursornavigationshortcuts.cpp.s
-
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -479,9 +455,6 @@ help:
 	@echo "... controllerhandlerstatus.o"
 	@echo "... controllerhandlerstatus.i"
 	@echo "... controllerhandlerstatus.s"
-	@echo "... cursornavigationshortcuts.o"
-	@echo "... cursornavigationshortcuts.i"
-	@echo "... cursornavigationshortcuts.s"
 .PHONY : help
 
 

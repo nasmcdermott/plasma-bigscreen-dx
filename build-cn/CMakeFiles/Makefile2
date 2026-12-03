@@ -1645,7 +1645,7 @@ kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings.dir/all: k
 
 # Build rule for subdir invocation for target.
 kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 3
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 2
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings.dir/rule
@@ -1737,12 +1737,12 @@ kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen_ti
 kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen.dir/all: kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen.dir/build.make kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen.dir/depend
 	$(MAKE) $(MAKESILENT) -f kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen.dir/build.make kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=34 "Built target kcm_mediacenter_bigscreen_settings_autogen"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Built target kcm_mediacenter_bigscreen_settings_autogen"
 .PHONY : kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen.dir/all
 
 # Build rule for subdir invocation for target.
 kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 1
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen.dir/rule
@@ -1754,7 +1754,7 @@ kcm_mediacenter_bigscreen_settings_autogen: kcms/bigscreen-settings/CMakeFiles/k
 # codegen rule for target.
 kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen.dir/codegen: kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen.dir/build.make kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=34 "Finished codegen for target kcm_mediacenter_bigscreen_settings_autogen"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Finished codegen for target kcm_mediacenter_bigscreen_settings_autogen"
 .PHONY : kcms/bigscreen-settings/CMakeFiles/kcm_mediacenter_bigscreen_settings_autogen.dir/codegen
 
 # clean rule for target.
@@ -1771,7 +1771,7 @@ kcms/display/CMakeFiles/kcm_mediacenter_display.dir/all: kcms/display/CMakeFiles
 kcms/display/CMakeFiles/kcm_mediacenter_display.dir/all: kcms/display/CMakeFiles/kcm_mediacenter_display_autogen.dir/all
 	$(MAKE) $(MAKESILENT) -f kcms/display/CMakeFiles/kcm_mediacenter_display.dir/build.make kcms/display/CMakeFiles/kcm_mediacenter_display.dir/depend
 	$(MAKE) $(MAKESILENT) -f kcms/display/CMakeFiles/kcm_mediacenter_display.dir/build.make kcms/display/CMakeFiles/kcm_mediacenter_display.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=35 "Built target kcm_mediacenter_display"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=34,35 "Built target kcm_mediacenter_display"
 .PHONY : kcms/display/CMakeFiles/kcm_mediacenter_display.dir/all
 
 # Build rule for subdir invocation for target.
@@ -1789,7 +1789,7 @@ kcm_mediacenter_display: kcms/display/CMakeFiles/kcm_mediacenter_display.dir/rul
 kcms/display/CMakeFiles/kcm_mediacenter_display.dir/codegen: kcms/display/CMakeFiles/kcm_mediacenter_display-kcm-desktop-gen.dir/all
 kcms/display/CMakeFiles/kcm_mediacenter_display.dir/codegen: kcms/display/CMakeFiles/kcm_mediacenter_display_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f kcms/display/CMakeFiles/kcm_mediacenter_display.dir/build.make kcms/display/CMakeFiles/kcm_mediacenter_display.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=35 "Finished codegen for target kcm_mediacenter_display"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=34,35 "Finished codegen for target kcm_mediacenter_display"
 .PHONY : kcms/display/CMakeFiles/kcm_mediacenter_display.dir/codegen
 
 # clean rule for target.
@@ -1868,12 +1868,12 @@ kcms/display/CMakeFiles/kcm_mediacenter_display_autogen_timestamp_deps.dir/clean
 kcms/display/CMakeFiles/kcm_mediacenter_display_autogen.dir/all: kcms/display/CMakeFiles/kcm_mediacenter_display_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f kcms/display/CMakeFiles/kcm_mediacenter_display_autogen.dir/build.make kcms/display/CMakeFiles/kcm_mediacenter_display_autogen.dir/depend
 	$(MAKE) $(MAKESILENT) -f kcms/display/CMakeFiles/kcm_mediacenter_display_autogen.dir/build.make kcms/display/CMakeFiles/kcm_mediacenter_display_autogen.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=36 "Built target kcm_mediacenter_display_autogen"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Built target kcm_mediacenter_display_autogen"
 .PHONY : kcms/display/CMakeFiles/kcm_mediacenter_display_autogen.dir/all
 
 # Build rule for subdir invocation for target.
 kcms/display/CMakeFiles/kcm_mediacenter_display_autogen.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 1
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 kcms/display/CMakeFiles/kcm_mediacenter_display_autogen.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : kcms/display/CMakeFiles/kcm_mediacenter_display_autogen.dir/rule
@@ -1885,7 +1885,7 @@ kcm_mediacenter_display_autogen: kcms/display/CMakeFiles/kcm_mediacenter_display
 # codegen rule for target.
 kcms/display/CMakeFiles/kcm_mediacenter_display_autogen.dir/codegen: kcms/display/CMakeFiles/kcm_mediacenter_display_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f kcms/display/CMakeFiles/kcm_mediacenter_display_autogen.dir/build.make kcms/display/CMakeFiles/kcm_mediacenter_display_autogen.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=36 "Finished codegen for target kcm_mediacenter_display_autogen"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Finished codegen for target kcm_mediacenter_display_autogen"
 .PHONY : kcms/display/CMakeFiles/kcm_mediacenter_display_autogen.dir/codegen
 
 # clean rule for target.
@@ -1902,12 +1902,12 @@ kcms/input/CMakeFiles/kcm_mediacenter_input.dir/all: kcms/input/CMakeFiles/kcm_m
 kcms/input/CMakeFiles/kcm_mediacenter_input.dir/all: kcms/input/CMakeFiles/kcm_mediacenter_input_autogen.dir/all
 	$(MAKE) $(MAKESILENT) -f kcms/input/CMakeFiles/kcm_mediacenter_input.dir/build.make kcms/input/CMakeFiles/kcm_mediacenter_input.dir/depend
 	$(MAKE) $(MAKESILENT) -f kcms/input/CMakeFiles/kcm_mediacenter_input.dir/build.make kcms/input/CMakeFiles/kcm_mediacenter_input.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=37,38 "Built target kcm_mediacenter_input"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=36,37,38 "Built target kcm_mediacenter_input"
 .PHONY : kcms/input/CMakeFiles/kcm_mediacenter_input.dir/all
 
 # Build rule for subdir invocation for target.
 kcms/input/CMakeFiles/kcm_mediacenter_input.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 2
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 3
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 kcms/input/CMakeFiles/kcm_mediacenter_input.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : kcms/input/CMakeFiles/kcm_mediacenter_input.dir/rule
@@ -1920,7 +1920,7 @@ kcm_mediacenter_input: kcms/input/CMakeFiles/kcm_mediacenter_input.dir/rule
 kcms/input/CMakeFiles/kcm_mediacenter_input.dir/codegen: kcms/input/CMakeFiles/kcm_mediacenter_input-kcm-desktop-gen.dir/all
 kcms/input/CMakeFiles/kcm_mediacenter_input.dir/codegen: kcms/input/CMakeFiles/kcm_mediacenter_input_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f kcms/input/CMakeFiles/kcm_mediacenter_input.dir/build.make kcms/input/CMakeFiles/kcm_mediacenter_input.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=37,38 "Finished codegen for target kcm_mediacenter_input"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=36,37,38 "Finished codegen for target kcm_mediacenter_input"
 .PHONY : kcms/input/CMakeFiles/kcm_mediacenter_input.dir/codegen
 
 # clean rule for target.
@@ -2469,7 +2469,7 @@ components/bigscreenplugin/CMakeFiles/qt_internal_plugins.dir/all: webapp-viewer
 
 # Build rule for subdir invocation for target.
 components/bigscreenplugin/CMakeFiles/qt_internal_plugins.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 29
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 30
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 components/bigscreenplugin/CMakeFiles/qt_internal_plugins.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : components/bigscreenplugin/CMakeFiles/qt_internal_plugins.dir/rule
@@ -3014,7 +3014,7 @@ components/bigscreenshell/CMakeFiles/bigscreenshell.dir/all: components/bigscree
 
 # Build rule for subdir invocation for target.
 components/bigscreenshell/CMakeFiles/bigscreenshell.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 3
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 4
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 components/bigscreenshell/CMakeFiles/bigscreenshell.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : components/bigscreenshell/CMakeFiles/bigscreenshell.dir/rule
@@ -3042,7 +3042,7 @@ components/bigscreenshell/CMakeFiles/bigscreenshell.dir/clean:
 components/bigscreenshell/CMakeFiles/bigscreenshell_qmltyperegistration.dir/all: components/bigscreenshell/CMakeFiles/bigscreenshell_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f components/bigscreenshell/CMakeFiles/bigscreenshell_qmltyperegistration.dir/build.make components/bigscreenshell/CMakeFiles/bigscreenshell_qmltyperegistration.dir/depend
 	$(MAKE) $(MAKESILENT) -f components/bigscreenshell/CMakeFiles/bigscreenshell_qmltyperegistration.dir/build.make components/bigscreenshell/CMakeFiles/bigscreenshell_qmltyperegistration.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=22,23 "Built target bigscreenshell_qmltyperegistration"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=23 "Built target bigscreenshell_qmltyperegistration"
 .PHONY : components/bigscreenshell/CMakeFiles/bigscreenshell_qmltyperegistration.dir/all
 
 # Build rule for subdir invocation for target.
@@ -3059,7 +3059,7 @@ bigscreenshell_qmltyperegistration: components/bigscreenshell/CMakeFiles/bigscre
 # codegen rule for target.
 components/bigscreenshell/CMakeFiles/bigscreenshell_qmltyperegistration.dir/codegen: components/bigscreenshell/CMakeFiles/bigscreenshell_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f components/bigscreenshell/CMakeFiles/bigscreenshell_qmltyperegistration.dir/build.make components/bigscreenshell/CMakeFiles/bigscreenshell_qmltyperegistration.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=22,23 "Finished codegen for target bigscreenshell_qmltyperegistration"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=23 "Finished codegen for target bigscreenshell_qmltyperegistration"
 .PHONY : components/bigscreenshell/CMakeFiles/bigscreenshell_qmltyperegistration.dir/codegen
 
 # clean rule for target.
@@ -3202,12 +3202,12 @@ components/bigscreenshell/CMakeFiles/bigscreenshell_copy_qml.dir/clean:
 components/bigscreenshell/CMakeFiles/bigscreenshell_copy_res.dir/all:
 	$(MAKE) $(MAKESILENT) -f components/bigscreenshell/CMakeFiles/bigscreenshell_copy_res.dir/build.make components/bigscreenshell/CMakeFiles/bigscreenshell_copy_res.dir/depend
 	$(MAKE) $(MAKESILENT) -f components/bigscreenshell/CMakeFiles/bigscreenshell_copy_res.dir/build.make components/bigscreenshell/CMakeFiles/bigscreenshell_copy_res.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Built target bigscreenshell_copy_res"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=22 "Built target bigscreenshell_copy_res"
 .PHONY : components/bigscreenshell/CMakeFiles/bigscreenshell_copy_res.dir/all
 
 # Build rule for subdir invocation for target.
 components/bigscreenshell/CMakeFiles/bigscreenshell_copy_res.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 1
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 components/bigscreenshell/CMakeFiles/bigscreenshell_copy_res.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : components/bigscreenshell/CMakeFiles/bigscreenshell_copy_res.dir/rule
@@ -3219,7 +3219,7 @@ bigscreenshell_copy_res: components/bigscreenshell/CMakeFiles/bigscreenshell_cop
 # codegen rule for target.
 components/bigscreenshell/CMakeFiles/bigscreenshell_copy_res.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f components/bigscreenshell/CMakeFiles/bigscreenshell_copy_res.dir/build.make components/bigscreenshell/CMakeFiles/bigscreenshell_copy_res.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Finished codegen for target bigscreenshell_copy_res"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=22 "Finished codegen for target bigscreenshell_copy_res"
 .PHONY : components/bigscreenshell/CMakeFiles/bigscreenshell_copy_res.dir/codegen
 
 # clean rule for target.
@@ -3241,7 +3241,7 @@ components/bigscreenshell/CMakeFiles/bigscreenshell_autogen_timestamp_deps.dir/a
 
 # Build rule for subdir invocation for target.
 components/bigscreenshell/CMakeFiles/bigscreenshell_autogen_timestamp_deps.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 1
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 components/bigscreenshell/CMakeFiles/bigscreenshell_autogen_timestamp_deps.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : components/bigscreenshell/CMakeFiles/bigscreenshell_autogen_timestamp_deps.dir/rule
@@ -3273,7 +3273,7 @@ components/bigscreenshell/CMakeFiles/bigscreenshell_autogen.dir/all: components/
 
 # Build rule for subdir invocation for target.
 components/bigscreenshell/CMakeFiles/bigscreenshell_autogen.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 1
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 components/bigscreenshell/CMakeFiles/bigscreenshell_autogen.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : components/bigscreenshell/CMakeFiles/bigscreenshell_autogen.dir/rule
@@ -3304,7 +3304,7 @@ components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/all: compone
 components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/all: components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen.dir/all
 	$(MAKE) $(MAKESILENT) -f components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/build.make components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/depend
 	$(MAKE) $(MAKESILENT) -f components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/build.make components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=24,25,26,27 "Built target controllerhandlerplugin"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=24,25,26 "Built target controllerhandlerplugin"
 .PHONY : components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/all
 
 # Build rule for subdir invocation for target.
@@ -3322,7 +3322,7 @@ controllerhandlerplugin: components/controllerhandler/CMakeFiles/controllerhandl
 components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/codegen: CMakeFiles/generate_qmlls_build_ini_file.dir/all
 components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/codegen: components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/build.make components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=24,25,26,27 "Finished codegen for target controllerhandlerplugin"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=24,25,26 "Finished codegen for target controllerhandlerplugin"
 .PHONY : components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/codegen
 
 # clean rule for target.
@@ -3563,12 +3563,12 @@ components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen_timestam
 components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen.dir/all: components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen.dir/build.make components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen.dir/depend
 	$(MAKE) $(MAKESILENT) -f components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen.dir/build.make components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Built target controllerhandlerplugin_autogen"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=27 "Built target controllerhandlerplugin_autogen"
 .PHONY : components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen.dir/all
 
 # Build rule for subdir invocation for target.
 components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 1
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen.dir/rule
@@ -3580,7 +3580,7 @@ controllerhandlerplugin_autogen: components/controllerhandler/CMakeFiles/control
 # codegen rule for target.
 components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen.dir/codegen: components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen.dir/build.make components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Finished codegen for target controllerhandlerplugin_autogen"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=27 "Finished codegen for target controllerhandlerplugin_autogen"
 .PHONY : components/controllerhandler/CMakeFiles/controllerhandlerplugin_autogen.dir/codegen
 
 # clean rule for target.
@@ -3596,7 +3596,7 @@ envmanager/CMakeFiles/plasma-bigscreen-envmanager.dir/all: envmanager/CMakeFiles
 envmanager/CMakeFiles/plasma-bigscreen-envmanager.dir/all: envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen.dir/all
 	$(MAKE) $(MAKESILENT) -f envmanager/CMakeFiles/plasma-bigscreen-envmanager.dir/build.make envmanager/CMakeFiles/plasma-bigscreen-envmanager.dir/depend
 	$(MAKE) $(MAKESILENT) -f envmanager/CMakeFiles/plasma-bigscreen-envmanager.dir/build.make envmanager/CMakeFiles/plasma-bigscreen-envmanager.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=55,56 "Built target plasma-bigscreen-envmanager"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=55 "Built target plasma-bigscreen-envmanager"
 .PHONY : envmanager/CMakeFiles/plasma-bigscreen-envmanager.dir/all
 
 # Build rule for subdir invocation for target.
@@ -3613,7 +3613,7 @@ plasma-bigscreen-envmanager: envmanager/CMakeFiles/plasma-bigscreen-envmanager.d
 # codegen rule for target.
 envmanager/CMakeFiles/plasma-bigscreen-envmanager.dir/codegen: envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f envmanager/CMakeFiles/plasma-bigscreen-envmanager.dir/build.make envmanager/CMakeFiles/plasma-bigscreen-envmanager.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=55,56 "Finished codegen for target plasma-bigscreen-envmanager"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=55 "Finished codegen for target plasma-bigscreen-envmanager"
 .PHONY : envmanager/CMakeFiles/plasma-bigscreen-envmanager.dir/codegen
 
 # clean rule for target.
@@ -3660,12 +3660,12 @@ envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen_timestamp_deps.dir/cle
 envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen.dir/all: envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen.dir/build.make envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen.dir/depend
 	$(MAKE) $(MAKESILENT) -f envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen.dir/build.make envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Built target plasma-bigscreen-envmanager_autogen"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=56 "Built target plasma-bigscreen-envmanager_autogen"
 .PHONY : envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen.dir/all
 
 # Build rule for subdir invocation for target.
 envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 1
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen.dir/rule
@@ -3677,7 +3677,7 @@ plasma-bigscreen-envmanager_autogen: envmanager/CMakeFiles/plasma-bigscreen-envm
 # codegen rule for target.
 envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen.dir/codegen: envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen.dir/build.make envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Finished codegen for target plasma-bigscreen-envmanager_autogen"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=56 "Finished codegen for target plasma-bigscreen-envmanager_autogen"
 .PHONY : envmanager/CMakeFiles/plasma-bigscreen-envmanager_autogen.dir/codegen
 
 # clean rule for target.
@@ -4216,12 +4216,12 @@ settingsapp/CMakeFiles/plasma-bigscreen-settings_qmllint_module.dir/clean:
 settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_qml.dir/all:
 	$(MAKE) $(MAKESILENT) -f settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_qml.dir/build.make settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_qml.dir/depend
 	$(MAKE) $(MAKESILENT) -f settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_qml.dir/build.make settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_qml.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=76 "Built target plasma-bigscreen-settings_copy_qml"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Built target plasma-bigscreen-settings_copy_qml"
 .PHONY : settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_qml.dir/all
 
 # Build rule for subdir invocation for target.
 settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_qml.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 1
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_qml.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_qml.dir/rule
@@ -4233,7 +4233,7 @@ plasma-bigscreen-settings_copy_qml: settingsapp/CMakeFiles/plasma-bigscreen-sett
 # codegen rule for target.
 settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_qml.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_qml.dir/build.make settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_qml.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=76 "Finished codegen for target plasma-bigscreen-settings_copy_qml"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Finished codegen for target plasma-bigscreen-settings_copy_qml"
 .PHONY : settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_qml.dir/codegen
 
 # clean rule for target.
@@ -4248,12 +4248,12 @@ settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_qml.dir/clean:
 settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_res.dir/all:
 	$(MAKE) $(MAKESILENT) -f settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_res.dir/build.make settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_res.dir/depend
 	$(MAKE) $(MAKESILENT) -f settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_res.dir/build.make settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_res.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Built target plasma-bigscreen-settings_copy_res"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=76 "Built target plasma-bigscreen-settings_copy_res"
 .PHONY : settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_res.dir/all
 
 # Build rule for subdir invocation for target.
 settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_res.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 1
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_res.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_res.dir/rule
@@ -4265,7 +4265,7 @@ plasma-bigscreen-settings_copy_res: settingsapp/CMakeFiles/plasma-bigscreen-sett
 # codegen rule for target.
 settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_res.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_res.dir/build.make settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_res.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Finished codegen for target plasma-bigscreen-settings_copy_res"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=76 "Finished codegen for target plasma-bigscreen-settings_copy_res"
 .PHONY : settingsapp/CMakeFiles/plasma-bigscreen-settings_copy_res.dir/codegen
 
 # clean rule for target.
@@ -5171,7 +5171,7 @@ linkredirector/CMakeFiles/plasma-bigscreen-linkredirector.dir/all: linkredirecto
 
 # Build rule for subdir invocation for target.
 linkredirector/CMakeFiles/plasma-bigscreen-linkredirector.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 6
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 5
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 linkredirector/CMakeFiles/plasma-bigscreen-linkredirector.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : linkredirector/CMakeFiles/plasma-bigscreen-linkredirector.dir/rule
@@ -5199,7 +5199,7 @@ linkredirector/CMakeFiles/plasma-bigscreen-linkredirector.dir/clean:
 linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_qmltyperegistration.dir/all: linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_qmltyperegistration.dir/build.make linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_qmltyperegistration.dir/depend
 	$(MAKE) $(MAKESILENT) -f linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_qmltyperegistration.dir/build.make linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_qmltyperegistration.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=68 "Built target plasma-bigscreen-linkredirector_qmltyperegistration"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=67,68 "Built target plasma-bigscreen-linkredirector_qmltyperegistration"
 .PHONY : linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_qmltyperegistration.dir/all
 
 # Build rule for subdir invocation for target.
@@ -5216,7 +5216,7 @@ plasma-bigscreen-linkredirector_qmltyperegistration: linkredirector/CMakeFiles/p
 # codegen rule for target.
 linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_qmltyperegistration.dir/codegen: linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_qmltyperegistration.dir/build.make linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_qmltyperegistration.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=68 "Finished codegen for target plasma-bigscreen-linkredirector_qmltyperegistration"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=67,68 "Finished codegen for target plasma-bigscreen-linkredirector_qmltyperegistration"
 .PHONY : linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_qmltyperegistration.dir/codegen
 
 # clean rule for target.
@@ -5391,12 +5391,12 @@ linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_copy_qml.dir/clean:
 linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_copy_res.dir/all:
 	$(MAKE) $(MAKESILENT) -f linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_copy_res.dir/build.make linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_copy_res.dir/depend
 	$(MAKE) $(MAKESILENT) -f linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_copy_res.dir/build.make linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_copy_res.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=67 "Built target plasma-bigscreen-linkredirector_copy_res"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Built target plasma-bigscreen-linkredirector_copy_res"
 .PHONY : linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_copy_res.dir/all
 
 # Build rule for subdir invocation for target.
 linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_copy_res.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 1
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_copy_res.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_copy_res.dir/rule
@@ -5408,7 +5408,7 @@ plasma-bigscreen-linkredirector_copy_res: linkredirector/CMakeFiles/plasma-bigsc
 # codegen rule for target.
 linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_copy_res.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_copy_res.dir/build.make linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_copy_res.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=67 "Finished codegen for target plasma-bigscreen-linkredirector_copy_res"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num= "Finished codegen for target plasma-bigscreen-linkredirector_copy_res"
 .PHONY : linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_copy_res.dir/codegen
 
 # clean rule for target.
@@ -5430,7 +5430,7 @@ linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_autogen_timestamp_deps
 
 # Build rule for subdir invocation for target.
 linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_autogen_timestamp_deps.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 1
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_autogen_timestamp_deps.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_autogen_timestamp_deps.dir/rule
@@ -5462,7 +5462,7 @@ linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_autogen.dir/all: linkr
 
 # Build rule for subdir invocation for target.
 linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_autogen.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 1
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_autogen.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles 0
 .PHONY : linkredirector/CMakeFiles/plasma-bigscreen-linkredirector_autogen.dir/rule

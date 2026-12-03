@@ -25,12 +25,6 @@
 			"Mu",
 			"EWIEGA46WW/moc_controllerhandlerstatus.cpp",
 			null
-		],
-		[
-			"/home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/cursornavigationshortcuts.h",
-			"Mu",
-			"EWIEGA46WW/moc_cursornavigationshortcuts.cpp",
-			null
 		]
 	],
 	"HEADER_EXTENSIONS" : [ "h", "hh", "h++", "hm", "hpp", "hxx", "in", "txx" ],
@@ -57,7 +51,6 @@
 		"QT_QUICK_LIB",
 		"QT_STRICT_ITERATORS",
 		"QT_USE_QSTRINGBUILDER",
-		"QT_WIDGETS_LIB",
 		"_GNU_SOURCE",
 		"_LARGEFILE64_SOURCE",
 		"controllerhandlerplugin_EXPORTS"
@@ -79,12 +72,10 @@
 		"/usr/lib64/qt6/mkspecs/linux-g++",
 		"/usr/include/qt6/QtQmlIntegration",
 		"/usr/include/qt6/QtNetwork",
-		"/usr/include/KF6/KGlobalAccel",
-		"/usr/include/qt6/QtDBus",
-		"/usr/include/qt6/QtWidgets",
-		"/usr/include/qt6/QtGui",
 		"/usr/include/qt6/QtQuick",
+		"/usr/include/qt6/QtGui",
 		"/usr/include/qt6/QtOpenGL",
+		"/usr/include/qt6/QtDBus",
 		"/usr/include/KF6/KI18n",
 		"/usr/include",
 		"/usr/include/c++/16",
@@ -141,11 +132,6 @@
 		],
 		[
 			"/home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/controllerhandlerstatus.cpp",
-			"Mu",
-			null
-		],
-		[
-			"/home/nostoid/projects/plasma-bigscreen-dx/components/controllerhandler/cursornavigationshortcuts.cpp",
 			"Mu",
 			null
 		]

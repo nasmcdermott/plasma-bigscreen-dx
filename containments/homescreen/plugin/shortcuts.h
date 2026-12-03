@@ -6,6 +6,9 @@
 #ifndef SHORTCUTS_H
 #define SHORTCUTS_H
 
+#include <QAction>
+#include <QDBusInterface>
+#include <QHash>
 #include <QObject>
 #include <KGlobalAccel>
 #include <QKeySequence>
@@ -37,6 +40,13 @@ public:
     void resetDisplayHomeOverlayShortcut();
     void resetDisplaySearchShortcut();
 
+    // Cursor navigation: while active, Arrow/Return/Back keys are captured
+    // globally (KGlobalAccel) and forwarded to the inputhandler daemon as
+    // pointer deltas / clicks so keyboards and keyboard-input remote bridges
+    // behave like the gamepad cursor. While inactive the keys are released
+    // back to normal app navigation.
+    Q_INVOKABLE void setCursorShortcuts(bool active);
+
 Q_SIGNALS:
     void toggleSettingsOverlay();
     void toggleTasksOverlay();
@@ -44,13 +54,24 @@ Q_SIGNALS:
     void toggleHomeOverlay();
     void toggleSearch();
 
+    void cursorNudge(int dx, int dy);
+    void cursorClick(int button);
+    void cursorOff();
+
 private:
     explicit Shortcuts(QObject *parent = nullptr);
+
     QAction* toggleActivateSettingsAction;
     QAction* toggleActivateTasksAction;
     QAction* toggleDisplayHomeScreenAction;
     QAction *toggleDisplayHomeOverlayAction;
     QAction *toggleDisplaySearchAction;
+
+    bool m_cursorShortcutsActive = false;
+    QHash<QString, QAction *> m_cursorActions;
+    QDBusInterface *m_cursorIface = nullptr;
+
+    QDBusInterface *cursorDBusInterface();
 };
 
 #endif // SHORTCUTS_H

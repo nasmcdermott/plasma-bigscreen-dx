@@ -2,8 +2,46 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "shortcuts.h"
+
 #include <KLocalizedString>
 #include <QAction>
+#include <QDBusConnection>
+#include <QDBusInterface>
+
+#include <linux/input-event-codes.h>
+
+// Cursor navigation action set; registered/unregistered with KGlobalAccel on
+// demand. Key bindings are intentionally identical to the D-pad cursor mode
+// keys (arrows,Enter/OK) so keyboards and keyboard-input remote bridges
+// behave like the gamepad cursor.
+static const int MOVE_STEP_PX = 12;
+
+struct CursorAction
+{
+    const char *objectName;
+    const char *friendlyName;
+    QList<QKeySequence> shortcuts;
+    int dx;
+    int dy;
+    int button;
+};
+
+static const CursorAction cursorActions[] = {
+    {"cursor-up", "Move cursor up", {QKeySequence(Qt::Key_Up)}, 0, -MOVE_STEP_PX, 0},
+    {"cursor-down", "Move cursor down", {QKeySequence(Qt::Key_Down)}, 0, MOVE_STEP_PX, 0},
+    {"cursor-left", "Move cursor left", {QKeySequence(Qt::Key_Left)}, -MOVE_STEP_PX, 0, 0},
+    {"cursor-right", "Move cursor right", {QKeySequence(Qt::Key_Right)}, MOVE_STEP_PX, 0, 0},
+    {"cursor-click", "Click at cursor position", {QKeySequence(Qt::Key_Return), QKeySequence(Qt::Key_Enter)}, 0, 0, BTN_LEFT},
+    {"cursor-off", "Turn off cursor navigation", {QKeySequence(Qt::Key_Back), QKeySequence(Qt::Key_Escape)}, 0, 0, 0},
+};
+static const int cursorActionCount = sizeof(cursorActions) / sizeof(cursorActions[0]);
+
+
+Shortcuts::Shortcuts(QObject *parent)
+    : QObject(parent)
+{
+    initializeShortcuts();
+}
 
 Shortcuts* Shortcuts::instance()
 {
@@ -13,15 +51,10 @@ Shortcuts* Shortcuts::instance()
     }
     return s_self;
 }
-
-Shortcuts::Shortcuts(QObject *parent)
-    : QObject(parent)
-{
-    initializeShortcuts();
-}
-
 void Shortcuts::initializeShortcuts()
 {
+
+
     toggleActivateSettingsAction = new QAction(this);
     toggleActivateSettingsAction->setObjectName(QStringLiteral("Toggle Bigscreen Settings"));
     toggleActivateSettingsAction->setText(i18n("Toggle Bigscreen Settings"));
@@ -149,6 +182,72 @@ void Shortcuts::resetDisplayHomeOverlayShortcut()
         setDisplayHomeOverlayShortcut(shortcut);
     }
 }
+
+void Shortcuts::setCursorShortcuts(bool active)
+{
+    if (m_cursorShortcutsActive == active) {
+        return;
+    }
+    m_cursorShortcutsActive = active;
+
+    for (int i = 0; i < cursorActionCount; i++) {
+        const auto &spec = cursorActions[i];
+        const QString name = QString::fromLatin1(spec.objectName);
+        QAction *cursorAction = m_cursorActions.value(name, nullptr);
+        if (!cursorAction) {
+            cursorAction = new QAction(this);
+            cursorAction->setObjectName(name);
+            cursorAction->setText(QString::fromLatin1(spec.friendlyName));
+            m_cursorActions.insert(name, cursorAction);
+
+            const int sx = spec.dx;
+            const int sy = spec.dy;
+            const int sb = spec.button;
+            connect(cursorAction, &QAction::triggered, cursorAction, [this, name, sx, sy, sb]() {   //Qt.Key pressed
+                if (!m_cursorShortcutsActive) {
+                    return;
+                }
+                if (name == QLatin1String("cursor-off")) {
+                    Q_EMIT cursorOff();
+                } else if (sb != 0) {
+                    Q_EMIT cursorClick(sb);
+                } else {
+                    Q_EMIT cursorNudge(sx, sy);
+                }
+            });
+        }
+    }
+
+    if (active) {
+        for (int i = 0; i < cursorActionCount; i++) {
+            const auto &spec = cursorActions[i];
+            auto *action = m_cursorActions.value(QString::fromLatin1(spec.objectName));
+            KGlobalAccel::self()->setShortcut(action, spec.shortcuts);
+        }
+    } else {
+        for (int i = 0; i < cursorActionCount; i++) {
+            const auto &spec = cursorActions[i];
+            auto *action = m_cursorActions.value(QString::fromLatin1(spec.objectName));
+            // Fully unregister: an empty setShortcut keeps the action laid on
+            // the keyboard and eating keys in apps while inactive.
+            KGlobalAccel::self()->setShortcut(action, {});
+            KGlobalAccel::self()->removeAllShortcuts(action);
+        }
+    }
+}
+
+QDBusInterface *Shortcuts::cursorDBusInterface()
+{
+    if (!m_cursorIface) {
+        m_cursorIface = new QDBusInterface(QStringLiteral("org.kde.plasma.bigscreen.inputhandler"),
+                                           QStringLiteral("/InputHandler"),
+                                           QStringLiteral("org.kde.plasma.bigscreen.inputhandler"),
+                                           QDBusConnection::sessionBus(), this);
+    }
+    return m_cursorIface;
+}
+
+
 
 void Shortcuts::resetDisplaySearchShortcut()
 {

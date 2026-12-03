@@ -75,11 +75,10 @@ components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /
 components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6qml_metatypes.json
 components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6core_metatypes.json
 components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6network_metatypes.json
-components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6dbus_metatypes.json
-components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6widgets_metatypes.json
-components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6gui_metatypes.json
 components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6quick_metatypes.json
+components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6gui_metatypes.json
 components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6opengl_metatypes.json
+components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp: /usr/lib64/qt6/metatypes/qt6dbus_metatypes.json
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Automatic QML type registration for target controllerhandlerplugin"
 	cd /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler && /usr/lib64/qt6/libexec/qmltyperegistrar --generate-qmltypes=/home/nostoid/projects/plasma-bigscreen-dx/build-cn/bin/org/kde/bigscreen/controllerhandler/controllerhandlerplugin.qmltypes --import-name=org.kde.bigscreen.controllerhandler --major-version=254 --minor-version=254 @/home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler/qmltypes/controllerhandlerplugin_foreign_types.txt -o /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler/controllerhandlerplugin_qmltyperegistrations.cpp /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler/meta_types/qt6controllerhandlerplugin_metatypes.json
 	cd /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler && /usr/bin/cmake -E make_directory /home/nostoid/projects/plasma-bigscreen-dx/build-cn/components/controllerhandler/.qt/qmltypes

@@ -1,0 +1,169 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node>
+  <interface name="org.kde.biglauncher">
+    <signal name="useColoredTilesChanged">
+      <arg name="msgUseColoredTiles" type="b" direction="out"/>
+    </signal>
+    <signal name="useWallpaperBlurChanged">
+      <arg name="msgUseWallpaperBlur" type="b" direction="out"/>
+    </signal>
+    <signal name="showWatchNextChanged">
+      <arg name="msgShowWatchNext" type="b" direction="out"/>
+    </signal>
+    <signal name="showWeatherChanged">
+      <arg name="msgShowWeather" type="b" direction="out"/>
+    </signal>
+    <signal name="weatherLocationChanged">
+      <arg name="msgWeatherLocation" type="s" direction="out"/>
+    </signal>
+    <signal name="weatherUnitsChanged">
+      <arg name="msgWeatherUnits" type="s" direction="out"/>
+    </signal>
+    <signal name="showWeatherLocationChanged">
+      <arg name="msgShowWeatherLocation" type="b" direction="out"/>
+    </signal>
+    <signal name="showHeroChanged">
+      <arg name="msgShowHero" type="b" direction="out"/>
+    </signal>
+    <signal name="steamGridDbApiKeyChanged">
+      <arg name="msgSteamGridDbApiKey" type="s" direction="out"/>
+    </signal>
+    <signal name="boldRowTitlesChanged">
+      <arg name="msgBoldRowTitles" type="b" direction="out"/>
+    </signal>
+    <signal name="showRecentChanged">
+      <arg name="msgShowRecent" type="b" direction="out"/>
+    </signal>
+    <signal name="showApplicationsChanged">
+      <arg name="msgShowApplications" type="b" direction="out"/>
+    </signal>
+    <signal name="showGamesChanged">
+      <arg name="msgShowGames" type="b" direction="out"/>
+    </signal>
+    <method name="useColoredTiles">
+      <arg name="coloredTiles" type="b" direction="in"/>
+    </method>
+    <method name="coloredTilesActive">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="useWallpaperBlur">
+      <arg name="wallpaperBlur" type="b" direction="in"/>
+    </method>
+    <method name="wallpaperBlurActive">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="setShowWatchNext">
+      <arg name="showWatchNext" type="b" direction="in"/>
+    </method>
+    <method name="showWatchNextActive">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="setShowWeather">
+      <arg name="showWeather" type="b" direction="in"/>
+    </method>
+    <method name="showWeatherActive">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="setWeatherLocation">
+      <arg name="weatherLocation" type="s" direction="in"/>
+    </method>
+    <method name="weatherLocationActive">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="setWeatherUnits">
+      <arg name="weatherUnits" type="s" direction="in"/>
+    </method>
+    <method name="weatherUnitsActive">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="setShowWeatherLocation">
+      <arg name="showWeatherLocation" type="b" direction="in"/>
+    </method>
+    <method name="showWeatherLocationActive">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="setShowHero">
+      <arg name="showHero" type="b" direction="in"/>
+    </method>
+    <method name="showHeroActive">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="setSteamGridDbApiKey">
+      <arg name="steamGridDbApiKey" type="s" direction="in"/>
+    </method>
+    <method name="steamGridDbApiKeyActive">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="setBoldRowTitles">
+      <arg name="boldRowTitles" type="b" direction="in"/>
+    </method>
+    <method name="boldRowTitlesActive">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="setShowRecent">
+      <arg name="showRecent" type="b" direction="in"/>
+    </method>
+    <method name="showRecentActive">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="setShowApplications">
+      <arg name="showApplications" type="b" direction="in"/>
+    </method>
+    <method name="showApplicationsActive">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="setShowGames">
+      <arg name="showGames" type="b" direction="in"/>
+    </method>
+    <method name="showGamesActive">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="activateWallpaperSelector">
+    </method>
+    <method name="activateSettingsShortcut">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="activateTasksShortcut">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="displayHomeScreenShortcut">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="displayHomeOverlayShortcut">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="displaySearchShortcut">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="setActivateSettingsShortcut">
+      <arg type="b" direction="out"/>
+      <arg name="shortcut" type="s" direction="in"/>
+    </method>
+    <method name="setActivateTasksShortcut">
+      <arg type="b" direction="out"/>
+      <arg name="shortcut" type="s" direction="in"/>
+    </method>
+    <method name="setDisplayHomeScreenShortcut">
+      <arg type="b" direction="out"/>
+      <arg name="shortcut" type="s" direction="in"/>
+    </method>
+    <method name="setDisplayHomeOverlayShortcut">
+      <arg type="b" direction="out"/>
+      <arg name="shortcut" type="s" direction="in"/>
+    </method>
+    <method name="setDisplaySearchShortcut">
+      <arg type="b" direction="out"/>
+      <arg name="shortcut" type="s" direction="in"/>
+    </method>
+    <method name="resetActivateSettingsShortcut">
+    </method>
+    <method name="resetActivateTasksShortcut">
+    </method>
+    <method name="resetDisplayHomeScreenShortcut">
+    </method>
+    <method name="resetDisplayHomeOverlayShortcut">
+    </method>
+    <method name="resetDisplaySearchShortcut">
+    </method>
+  </interface>
+</node>
