@@ -436,12 +436,15 @@ void SdlDevice::setKey(int key, bool pressed)
         m_pressedKeys.remove(key);
     }
 
-    // When suppressed, only allow selected system keys through
-    // While cursor navigation is on, directional keys and Enter are
-    // consumed as pointer input, so they bypass suppression
+    // When suppressed, only allow selected system keys through: navigation
+    // keys (D-pad, left-stick directions, Enter) must always reach the shell
+    // for system navigation, whether they end up steering the pointer
+    // (cursor navigation on) or pressing buttons in the interface (off).
+    // Background input holders trigger permanent suppression on some
+    // systems, so gating these keys would kill controller navigation.
     if (m_controller->isSuppressInput() && (key != KEY_LEFTMETA || !ControllerManager::instance().startButtonEnabledWhenSuppressed(getUniqueIdentifier()))) {
-        const bool pointerKey = key == KEY_UP || key == KEY_DOWN || key == KEY_LEFT || key == KEY_RIGHT || key == KEY_ENTER;
-        if (!(ControllerManager::instance().pointerNavigationEnabled() && pointerKey)) {
+        const bool navKey = key == KEY_UP || key == KEY_DOWN || key == KEY_LEFT || key == KEY_RIGHT || key == KEY_ENTER;
+        if (!(ControllerManager::instance().gameControllerEnabled() && navKey)) {
             return;
         }
     }
