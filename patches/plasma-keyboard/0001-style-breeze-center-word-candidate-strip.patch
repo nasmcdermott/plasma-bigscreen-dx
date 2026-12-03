@@ -1,0 +1,48 @@
+From d0f5db4a746cc0b6dd137450be6b03bb53a402ec Mon Sep 17 00:00:00 2001
+From: dx <dx@local>
+Date: Thu, 3 Dec 2026 02:13:44 -0500
+Subject: [PATCH 1/2] style(breeze): center word candidate strip
+
+---
+ src/qml/main.qml            | 2 +-
+ src/styles/breeze/style.qml | 7 ++++---
+ 2 files changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/src/qml/main.qml b/src/qml/main.qml
+index 703f675..1e771a8 100644
+--- a/src/qml/main.qml
++++ b/src/qml/main.qml
+@@ -147,7 +147,7 @@ InputPanelWindow {
+             }
+ 
+             Component.onCompleted: {
+-                VirtualKeyboardSettings.styleName = "Breeze";
++                VirtualKeyboardSettings.styleName = "BreezeCentered";
+                 inputPanel.updateLocales();
+             }
+         }
+diff --git a/src/styles/breeze/style.qml b/src/styles/breeze/style.qml
+index 3c31aef..e2268de 100644
+--- a/src/styles/breeze/style.qml
++++ b/src/styles/breeze/style.qml
+@@ -695,13 +695,14 @@ KeyboardStyle {
+     }
+ 
+     selectionListHeight: 85 * scaleHint
++    // Centered candidate strip: each cell is an equal fraction of the row width,
++    // with the word label centered inside it.
+     selectionListDelegate: SelectionListItem {
+         id: selectionListItem
+-        width: Math.round(selectionListLabel.width + selectionListLabel.anchors.leftMargin * 2)
++        width: Math.round(ListView.view ? ListView.view.width / 3 : 300 * scaleHint)
+         QQC2.Label {
+             id: selectionListLabel
+-            anchors.left: parent.left
+-            anchors.leftMargin: Math.round((compactSelectionList ? 50 : 140) * scaleHint)
++            anchors.horizontalCenter: parent.horizontalCenter
+             anchors.verticalCenter: parent.verticalCenter
+             text: decorateText(display, wordCompletionLength)
+             color: theme.selectionListTextColor
+-- 
+2.56.1
+
