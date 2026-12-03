@@ -232,7 +232,7 @@ ColumnLayout {
                 property Item downItem: visible ? cursorButton : keyboardButton
                 property Item upItem: visible ? cursorButton : controllerButton.upItem
                 KeyNavigation.up: controllerButton.upItem
-                KeyNavigation.down: cursorSensitivityButton.downItem
+                KeyNavigation.down: keyboardButton.downItem
 
                 visible: ControllerHandler.ControllerHandlerStatus.serviceAvailable
                     && (ControllerHandler.ControllerHandlerStatus.sdlControllerConnected
@@ -246,57 +246,6 @@ ColumnLayout {
                 onToggled: {
                     ControllerHandler.ControllerHandlerStatus.setPointerNavigationEnabled(checked);
                     checked = Qt.binding(() => (ControllerHandler.ControllerHandlerStatus.pointerNavigationEnabled));
-                }
-            }
-
-            Bigscreen.ComboBoxDelegate {
-                id: cursorSensitivityButton
-
-                property Item downItem: visible ? keyboardButton.downItem : cursorButton.downItem
-                property Item upItem: visible ? cursorSensitivityButton : cursorButton.upItem
-                KeyNavigation.down: keyboardButton.downItem
-                KeyNavigation.up: cursorButton.upItem
-
-                visible: cursorButton.visible
-                icon.name: "speedometer-symbolic"
-                text: i18n("Cursor Navigation Speed")
-
-                model: [
-                    { value: 2.5, text: i18n("Slow") },
-                    { value: 5.0, text: i18n("Normal") },
-                    { value: 8.0, text: i18n("Fast") },
-                    { value: 12.0, text: i18n("Very fast") }
-                ]
-                textRole: "text"
-                valueRole: "value"
-                currentIndex: {
-                    const s = ControllerHandler.ControllerHandlerStatus.pointerStep;
-                    let best = 1;
-                    for (let i = 0; i < model.length; i++) {
-                        if (Math.abs(model[i].value - s) < Math.abs(model[best].value - s)) {
-                            best = i;
-                        }
-                    }
-                    return best;
-                }
-                onActivated: (index) => {
-                    ControllerHandler.ControllerHandlerStatus.setPointerStep(model[index].value);
-                }
-
-                Connections {
-                    target: ControllerHandler.ControllerHandlerStatus
-                    function onPointerStepChanged() {
-                        const s = ControllerHandler.ControllerHandlerStatus.pointerStep;
-                        let best = 0;
-                        for (let i = 0; i < cursorSensitivityButton.model.length; i++) {
-                            if (Math.abs(cursorSensitivityButton.model[i].value - s) < Math.abs(cursorSensitivityButton.model[best].value - s)) {
-                                best = i;
-                            }
-                        }
-                        if (cursorSensitivityButton.currentIndex !== best) {
-                            cursorSensitivityButton.currentIndex = best;
-                        }
-                    }
                 }
             }
 

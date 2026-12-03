@@ -1,0 +1,150 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node>
+  <interface name="org.kde.plasma.bigscreen.inputhandler">
+    <property name="inputSuppressed" type="b" access="readwrite"/>
+    <property name="inputManuallySuppressed" type="b" access="read"/>
+    <property name="autoSuppressInput" type="b" access="readwrite"/>
+    <property name="enabled" type="b" access="readwrite"/>
+    <property name="gameControllerEnabled" type="b" access="readwrite"/>
+    <property name="cecEnabled" type="b" access="readwrite"/>
+    <property name="pointerNavigationEnabled" type="b" access="readwrite"/>
+    <property name="hdmiPort" type="i" access="readwrite"/>
+    <property name="overlayVisible" type="b" access="read"/>
+    <property name="pointerStep" type="d" access="readwrite"/>
+    <signal name="sdlControllerAdded">
+      <arg name="name" type="s" direction="out"/>
+    </signal>
+    <signal name="sdlControllerRemoved">
+      <arg name="name" type="s" direction="out"/>
+    </signal>
+    <signal name="cecControllerAdded">
+      <arg name="name" type="s" direction="out"/>
+    </signal>
+    <signal name="cecControllerRemoved">
+      <arg name="name" type="s" direction="out"/>
+    </signal>
+    <signal name="inputSuppressedChanged">
+      <arg name="suppressed" type="b" direction="out"/>
+      <arg name="automatic" type="b" direction="out"/>
+    </signal>
+    <signal name="autoSuppressInputChanged">
+      <arg name="enabled" type="b" direction="out"/>
+    </signal>
+    <signal name="homeActionRequested">
+    </signal>
+    <signal name="enabledChanged">
+      <arg name="enabled" type="b" direction="out"/>
+    </signal>
+    <signal name="gameControllerEnabledChanged">
+      <arg name="enabled" type="b" direction="out"/>
+    </signal>
+    <signal name="pointerNavigationEnabledChanged">
+      <arg name="enabled" type="b" direction="out"/>
+    </signal>
+    <signal name="overlayVisibleChanged">
+      <arg name="visible" type="b" direction="out"/>
+    </signal>
+    <signal name="pointerStepChanged">
+      <arg name="step" type="d" direction="out"/>
+    </signal>
+    <signal name="cecEnabledChanged">
+      <arg name="enabled" type="b" direction="out"/>
+    </signal>
+    <signal name="hdmiPortChanged">
+      <arg name="port" type="i" direction="out"/>
+    </signal>
+    <signal name="connectedControllersChanged">
+    </signal>
+    <method name="isSdlControllerConnected">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="isCecControllerConnected">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="connectedControllers">
+      <arg type="av" direction="out"/>
+    </method>
+    <method name="beginIgnoreSuppression">
+    </method>
+    <method name="endIgnoreSuppression">
+    </method>
+    <method name="setControllerEnabled">
+      <arg name="uniqueIdentifier" type="s" direction="in"/>
+      <arg name="enabled" type="b" direction="in"/>
+    </method>
+    <method name="setStartButtonEnabledWhenSuppressed">
+      <arg name="uniqueIdentifier" type="s" direction="in"/>
+      <arg name="enabled" type="b" direction="in"/>
+    </method>
+    <method name="sendSdlControllerRumble">
+      <arg type="b" direction="out"/>
+      <arg name="lowFreq" type="i" direction="in"/>
+      <arg name="highFreq" type="i" direction="in"/>
+      <arg name="durationMs" type="i" direction="in"/>
+    </method>
+    <method name="sendStandby">
+      <arg type="b" direction="out"/>
+      <arg name="logicalAddress" type="i" direction="in"/>
+    </method>
+    <method name="sendImageViewOn">
+      <arg type="b" direction="out"/>
+      <arg name="logicalAddress" type="i" direction="in"/>
+    </method>
+    <method name="sendActiveSource">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="queryDevicePowerStatus">
+      <arg type="i" direction="out"/>
+      <arg name="logicalAddress" type="i" direction="in"/>
+    </method>
+    <method name="queryActiveSource">
+      <arg type="i" direction="out"/>
+    </method>
+    <method name="isActiveSource">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="queryDeviceOsdName">
+      <arg type="s" direction="out"/>
+      <arg name="logicalAddress" type="i" direction="in"/>
+    </method>
+    <method name="sendVolumeUp">
+      <arg type="i" direction="out"/>
+    </method>
+    <method name="sendVolumeDown">
+      <arg type="i" direction="out"/>
+    </method>
+    <method name="sendMuteToggle">
+      <arg type="i" direction="out"/>
+    </method>
+    <method name="queryAudioStatus">
+      <arg type="i" direction="out"/>
+    </method>
+    <method name="emitPointerDelta">
+      <arg name="dx" type="d" direction="in"/>
+      <arg name="dy" type="d" direction="in"/>
+    </method>
+    <method name="emitPointerClick">
+      <arg name="button" type="i" direction="in"/>
+    </method>
+    <method name="holdPointerArrow">
+      <arg name="dx" type="i" direction="in"/>
+      <arg name="dy" type="i" direction="in"/>
+    </method>
+    <method name="pressPointerButton">
+      <arg name="button" type="i" direction="in"/>
+    </method>
+    <method name="releasePointerButton">
+      <arg name="button" type="i" direction="in"/>
+    </method>
+    <method name="clickPointerButton">
+      <arg name="button" type="i" direction="in"/>
+    </method>
+    <method name="releasePointerArrow">
+      <arg name="dx" type="i" direction="in"/>
+      <arg name="dy" type="i" direction="in"/>
+    </method>
+    <method name="setOverlayVisible">
+      <arg name="visible" type="b" direction="in"/>
+    </method>
+  </interface>
+</node>

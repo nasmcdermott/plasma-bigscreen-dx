@@ -167,9 +167,64 @@ Bigscreen.ScrollablePage {
             }
 
             property Item upDelegate: (visible && enabled) ? hdmiPortDelegate : cecDelegate.upDelegate
-            property Item downDelegate: (visible && enabled) ? hdmiPortDelegate : gameControllerDelegate.downDelegate
+            property Item downDelegate: (visible && enabled) ? hdmiPortDelegate : cursorSpeedDelegate.downDelegate
             KeyNavigation.up: cecDelegate.upDelegate
             KeyNavigation.down: gameControllerDelegate.downDelegate
+        }
+
+        // Controller cursor sensitivity: slider controls the pointer
+        // distance per 25 ms motion tick (1-15, default 5) used while
+        // cursor navigation routes arrows/OK to the mouse cursor.
+        Bigscreen.ButtonDelegate {
+            id: cursorSpeedDelegate
+            text: i18n("Controller Cursor")
+            description: i18n("Pointer speed with cursor navigation: %1 px/s", Math.round(kcm.pointerStep / 0.025))
+            icon.name: "input-mouse-symbolic"
+            visible: kcm.serviceAvailable
+
+            property Item upDelegate: (visible && enabled) ? cursorSpeedDelegate : hdmiPortDelegate.upDelegate
+            property Item downDelegate: (visible && enabled) ? cursorSpeedDelegate : gameControllersView.downDelegate
+            KeyNavigation.up: hdmiPortDelegate.upDelegate
+            KeyNavigation.down: gameControllersView.downDelegate
+
+            Keys.onLeftPressed: cursorSlider.decrease()
+            Keys.onRightPressed: cursorSlider.increase()
+
+            contentItem: RowLayout {
+                width: parent.width
+                spacing: Kirigami.Units.largeSpacing
+
+                QQC2.Slider {
+                    id: cursorSlider
+                    Layout.fillWidth: true
+                    from: 1.0
+                    to: 15.0
+                    stepSize: 0.5
+                    snapMode: QQC2.Slider.SnapAlways
+                    value: kcm.pointerStep
+                    enabled: kcm.enabled
+
+                    onMoved: kcm.pointerStep = value;
+
+                    // The row keeps D-pad focus; value is applied on release
+                    // of the row's Left/Right keys through onMoved.
+                    Connections {
+                        target: kcm
+                        function onPointerStepChanged() {
+                            if (!cursorSlider.pressed) {
+                                cursorSlider.value = kcm.pointerStep;
+                            }
+                        }
+                    }
+                }
+
+                QQC2.Label {
+                    text: Math.round(kcm.pointerStep) === kcm.pointerStep
+                          ? Math.round(kcm.pointerStep).toString()
+                          : kcm.pointerStep.toFixed(1)
+                    font.pixelSize: Bigscreen.Units.defaultFontPixelSize
+                }
+            }
         }
 
         QQC2.Label {
@@ -189,9 +244,9 @@ Bigscreen.ScrollablePage {
             enabled: kcm.enabled
             visible: kcm.serviceAvailable && root.connectedGameControllers.length > 0
 
-            property Item upDelegate: (visible && enabled) ? gameControllerDelegate : hdmiPortDelegate.upDelegate
+            property Item upDelegate: (visible && enabled) ? gameControllerDelegate : cursorSpeedDelegate.upDelegate
             property Item downDelegate: (visible && enabled) ? gameControllerDelegate : autoSuppressDelegate.downDelegate
-            KeyNavigation.up: hdmiPortDelegate.upDelegate
+            KeyNavigation.up: cursorSpeedDelegate.upDelegate
             KeyNavigation.down: autoSuppressDelegate.downDelegate
 
             onCheckedChanged: {

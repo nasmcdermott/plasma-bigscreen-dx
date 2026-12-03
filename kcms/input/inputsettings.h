@@ -21,6 +21,7 @@ class InputSettings : public KQuickConfigModule
     Q_PROPERTY(bool cecEnabled READ cecEnabled WRITE setCecEnabled NOTIFY cecEnabledChanged)
     Q_PROPERTY(int hdmiPort READ hdmiPort WRITE setHdmiPort NOTIFY hdmiPortChanged)
     Q_PROPERTY(bool autoSuppressInput READ autoSuppressInput WRITE setAutoSuppressInput NOTIFY autoSuppressInputChanged)
+    Q_PROPERTY(double pointerStep READ pointerStep WRITE setPointerStep NOTIFY pointerStepChanged)
     Q_PROPERTY(QVariantList connectedControllers READ connectedControllers NOTIFY connectedControllersChanged)
 
 public:
@@ -45,6 +46,9 @@ public:
 
     QVariantList connectedControllers() const;
 
+    double pointerStep() const;
+    void setPointerStep(double step);
+
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void setControllerEnabled(const QString &uniqueIdentifier, bool enabled);
     Q_INVOKABLE void setStartButtonEnabledWhenSuppressed(const QString &uniqueIdentifier, bool enabled);
@@ -56,6 +60,7 @@ Q_SIGNALS:
     void cecEnabledChanged();
     void hdmiPortChanged();
     void autoSuppressInputChanged();
+    void pointerStepChanged();
     void connectedControllersChanged();
 
 private Q_SLOTS:
@@ -74,6 +79,7 @@ private:
     bool m_cecEnabled = true;
     int m_hdmiPort = 0;
     bool m_autoSuppressInput = true;
+    double m_pointerStep = 5.0;
     bool m_updateScheduled = false;
     QVariantList m_connectedControllers;
 };

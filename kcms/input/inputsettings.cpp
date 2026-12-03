@@ -246,6 +246,21 @@ void InputSettings::scheduleUpdateFromService()
     });
 }
 
+double InputSettings::pointerStep() const
+{
+    return m_pointerStep;
+}
+
+void InputSettings::setPointerStep(double step)
+{
+    if (!m_interface) {
+        return;
+    }
+
+    m_interface->setPointerStep(qBound(1.0, step, 15.0));
+    updateFromService();
+}
+
 void InputSettings::updateFromService()
 {
     m_updateScheduled = false;
@@ -282,6 +297,12 @@ void InputSettings::updateFromService()
     if (m_autoSuppressInput != autoSuppressInput) {
         m_autoSuppressInput = autoSuppressInput;
         Q_EMIT autoSuppressInputChanged();
+    }
+
+    double pointerStep = m_interface->pointerStep();
+    if (m_pointerStep != pointerStep) {
+        m_pointerStep = pointerStep;
+        Q_EMIT pointerStepChanged();
     }
 
     QDBusPendingReply<QVariantList> reply = m_interface->connectedControllers();
