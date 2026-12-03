@@ -45,6 +45,7 @@ Item {
 
     // --- Artwork ---------------------------------------------------------
     readonly property string mediaArt: {
+        cacheVersion; // dependency: re-evaluate when the cache updates
         if (!heroData) return "";
         if (heroData.type === "media") {
             return heroData.art || "";
@@ -339,14 +340,62 @@ Item {
         resolveAppHero(heroData.title, heroData.subtitle || "");
     }
 
+    // Seam prevention: the displayed art (currentArtUrl) only changes when a
+    // new URL is genuinely available, never to "" mid-resolve; the
+    // previous layer keeps the last successfully decoded hero visible under
+    // the current one, so switching entries cross-fades instead of flashing
+    // the wallpaper.
+    property string currentArtUrl: ""
+    property string lastGoodArtUrl: ""
+
+    onMediaArtChanged: {
+        if (root.mediaArt !== "") {
+            root.currentArtUrl = root.mediaArt;
+            return;
+        }
+        // Empty resolution outcome: fall back to the wallpaper only when the
+        // miss is settled (cache knows the title has no hero), not while a
+        // SteamGridDB resolve is still in flight.
+        let settled = true;
+        if (heroData) {
+            if (heroData.type === "app" && heroData.title !== ""
+                && appHeroCache[heroData.title] === undefined) {
+                settled = false;
+            }
+        }
+        if (settled) {
+            root.currentArtUrl = "";
+            root.lastGoodArtUrl = "";
+        }
+    }
+
+
+    // Underlay: the previous hero stays fully rendered here while the new
+    // one decodes, so the background never snaps to the wallpaper between
+    // entries.
+    Image {
+        id: previousArtImage
+        anchors.fill: parent
+        source: root.lastGoodArtUrl
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        visible: root.lastGoodArtUrl !== "" && artImage.status !== Image.Ready
+        opacity: visible ? 1 : 0
+    }
+
     Image {
         id: artImage
         anchors.fill: parent
-        source: root.mediaArt
+        source: root.currentArtUrl
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         opacity: status === Image.Ready ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
+        onStatusChanged: {
+            if (status === Image.Ready && source !== "") {
+                root.lastGoodArtUrl = root.currentArtUrl;
+            }
+        }
     }
 
     // Scrim: darken the top (clock/title legibility) and the bottom (rows)
@@ -441,6 +490,7 @@ Item {
     // Cache maps app title → hero url, or "" for a known miss. Persisted in
     // the applet config so lookups learned once are instant from then on.
     Component.onCompleted: {
+        currentArtUrl = mediaArt;
         loadHeroMap();
         loadTileMap();
     }
