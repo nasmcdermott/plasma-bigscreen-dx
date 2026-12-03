@@ -187,27 +187,24 @@ Bigscreen.ScrollablePage {
             KeyNavigation.up: hdmiPortDelegate.upDelegate
             KeyNavigation.down: gameControllersView.downDelegate
 
+            // Left/Right on the row adjust the slider; Up/Down keep moving
+            // the row focus up and down the page.
             Keys.onLeftPressed: cursorSlider.decrease()
             Keys.onRightPressed: cursorSlider.increase()
 
-            contentItem: RowLayout {
-                width: parent.width
+            trailing: RowLayout {
                 spacing: Kirigami.Units.largeSpacing
 
                 QQC2.Slider {
                     id: cursorSlider
-                    Layout.fillWidth: true
                     from: 1.0
                     to: 15.0
                     stepSize: 0.5
                     snapMode: QQC2.Slider.SnapAlways
                     value: kcm.pointerStep
-                    enabled: kcm.enabled
+                    focusPolicy: Qt.NoFocus  // the row owns D-pad navigation
 
                     onMoved: kcm.pointerStep = value;
-
-                    // The row keeps D-pad focus; value is applied on release
-                    // of the row's Left/Right keys through onMoved.
                     Connections {
                         target: kcm
                         function onPointerStepChanged() {
@@ -216,6 +213,8 @@ Bigscreen.ScrollablePage {
                             }
                         }
                     }
+                    Accessible.ignored: false
+                    Accessible.description: cursorSpeedDelegate.description
                 }
 
                 QQC2.Label {
