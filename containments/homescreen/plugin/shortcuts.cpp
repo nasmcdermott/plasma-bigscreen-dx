@@ -291,12 +291,10 @@ void Shortcuts::cursorShortcutPressed(const QString &component, const QString &n
             iface->asyncCall(QStringLiteral("holdPointerArrow"), d, 0);
         }
     } else if (name == QLatin1String("cursor-click")) {
-        // Tap => left button down (released on key-up). If the key is held
-        // long enough to reach a first autorepeat, the hold becomes a single
-        // right click instead (see repeated handler) — TV-style context menu.
+        // Tap => full left click on press. If the key keeps autorepeating,
+        // the hold becomes a single right click instead (repeated handler).
         if (!m_clickConversionDone) {
-            m_clickConversionDone = false;
-            cursorDBusInterface()->asyncCall(QStringLiteral("pressPointerButton"), BTN_LEFT);
+            cursorDBusInterface()->asyncCall(QStringLiteral("clickPointerButton"), BTN_LEFT);
         }
     } else if (name == QLatin1String("cursor-off")) {
         Q_EMIT cursorOff();
@@ -330,9 +328,6 @@ void Shortcuts::cursorShortcutReleased(const QString &component, const QString &
     bool isDir = false;
     const int d = cursorDirDelta(name, isDir);
     if (!isDir) {
-        if (name == QLatin1String("cursor-click") && !m_clickConversionDone) {
-            cursorDBusInterface()->asyncCall(QStringLiteral("releasePointerButton"), BTN_LEFT);
-        }
         m_clickConversionDone = false;
         return;
     }
