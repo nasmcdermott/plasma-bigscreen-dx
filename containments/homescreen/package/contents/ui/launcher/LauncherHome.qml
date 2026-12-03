@@ -253,6 +253,7 @@ FocusScope {
                     id: favMover
                     modelData: typeof model !== "undefined" ? model : null
                     running: modelData ? root.isRunning(modelData.ApplicationStorageIdRole) : false
+                    heroApi: root.heroApi
 
                     // Other favorites are dimmed while one is moved
                     opacity: (root.movingFavorite && root.movingFavorite !== favMover) ? 0.5 : 1
