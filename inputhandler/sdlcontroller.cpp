@@ -392,10 +392,17 @@ SdlDevice::~SdlDevice()
 
 void SdlDevice::updateMouseMovement()
 {
+    // Stick-driven cursor is only active when cursor navigation is enabled
+    // (daemon-level toggle, disabled means the right stick must not move the
+    // cursor at all).
+    if (!ControllerManager::instance().pointerNavigationEnabled()) {
+        return;
+    }
+
     // Suppress mouse movement when input is suppressed, unless cursor
     // navigation mode is on (then mounted daemons like remote helpers must
     // not disable the mouse)
-    if (m_controller->isSuppressInput() && !ControllerManager::instance().pointerNavigationEnabled()) {
+    if (m_controller->isSuppressInput()) {
         return;
     }
 
