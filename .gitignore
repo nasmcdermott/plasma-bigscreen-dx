@@ -9,4 +9,5 @@
 .idea
 /cmake-build*
 build
+build-cn/
 .vscodebuild/

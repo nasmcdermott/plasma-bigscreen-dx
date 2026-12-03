@@ -1,6 +1,0 @@
-module org.kde.plasma.bigscreen.linkredirector
-typeinfo plasma-bigscreen-linkredirector.qmltypes
-prefer :/qt/qml/org/kde/plasma/bigscreen/linkredirector/
-Main 254.0 Main.qml
-depends QtQuick
-

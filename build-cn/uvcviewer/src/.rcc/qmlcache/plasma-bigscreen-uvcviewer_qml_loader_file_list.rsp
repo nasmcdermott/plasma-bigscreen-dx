@@ -1,7 +1,0 @@
---resource
-/home/nostoid/projects/plasma-bigscreen-dx/build-cn/uvcviewer/src/.qt/rcc/qmake_org_kde_plasma_bigscreen_uvcviewer.qrc
---resource
-/home/nostoid/projects/plasma-bigscreen-dx/build-cn/uvcviewer/src/.qt/rcc/plasma-bigscreen-uvcviewer_raw_qml_0.qrc
-/qt/qml/org/kde/plasma/bigscreen/uvcviewer/Main.qml
-/qt/qml/org/kde/plasma/bigscreen/uvcviewer/UvcViewer.qml
-/qt/qml/org/kde/plasma/bigscreen/uvcviewer/CameraHomePage.qml

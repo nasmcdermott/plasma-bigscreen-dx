@@ -1,8 +1,0 @@
-module org.kde.bigscreen.controllerhandler
-linktarget controllerhandlerplugin
-optional plugin controllerhandlerplugin
-classname org_kde_bigscreen_controllerhandlerPlugin
-typeinfo controllerhandlerplugin.qmltypes
-prefer :/qt/qml/org/kde/bigscreen/controllerhandler/
-depends QtQuick
-

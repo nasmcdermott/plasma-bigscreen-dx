@@ -1,9 +1,0 @@
-<RCC>
-  <qresource prefix="/qt/qml/org/kde/plasma/bigscreen/settings/">
-    <file alias="Main.qml">/home/nostoid/projects/plasma-bigscreen-dx/settingsapp/qml/Main.qml</file>
-    <file alias="ConfigWindowSidebar.qml">/home/nostoid/projects/plasma-bigscreen-dx/settingsapp/qml/ConfigWindowSidebar.qml</file>
-    <file alias="KCMContainer.qml">/home/nostoid/projects/plasma-bigscreen-dx/settingsapp/qml/KCMContainer.qml</file>
-    <file alias="SidebarDelegate.qml">/home/nostoid/projects/plasma-bigscreen-dx/settingsapp/qml/SidebarDelegate.qml</file>
-  </qresource>
-</RCC>
-

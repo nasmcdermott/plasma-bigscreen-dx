@@ -1,8 +1,0 @@
-org.kde.bigscreen(bigscreenplugin)
-org.kde.bigscreen.shell(bigscreenshell)
-org.kde.bigscreen.controllerhandler(controllerhandlerplugin)
-org.kde.plasma.bigscreen.uvcviewer(plasma-bigscreen-uvcviewer)
-org.kde.plasma.bigscreen.settings(plasma-bigscreen-settings)
-org.kde.bigscreen.webapp.sources(plasma-bigscreen-webapp-plugin)
-org.kde.bigscreen.webapp(plasma-bigscreen-webapp)
-org.kde.plasma.bigscreen.linkredirector(plasma-bigscreen-linkredirector)

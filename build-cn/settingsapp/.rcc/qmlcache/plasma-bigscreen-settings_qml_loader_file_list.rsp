@@ -1,8 +1,0 @@
---resource
-/home/nostoid/projects/plasma-bigscreen-dx/build-cn/settingsapp/.qt/rcc/qmake_org_kde_plasma_bigscreen_settings.qrc
---resource
-/home/nostoid/projects/plasma-bigscreen-dx/build-cn/settingsapp/.qt/rcc/plasma-bigscreen-settings_raw_qml_0.qrc
-/qt/qml/org/kde/plasma/bigscreen/settings/Main.qml
-/qt/qml/org/kde/plasma/bigscreen/settings/ConfigWindowSidebar.qml
-/qt/qml/org/kde/plasma/bigscreen/settings/KCMContainer.qml
-/qt/qml/org/kde/plasma/bigscreen/settings/SidebarDelegate.qml

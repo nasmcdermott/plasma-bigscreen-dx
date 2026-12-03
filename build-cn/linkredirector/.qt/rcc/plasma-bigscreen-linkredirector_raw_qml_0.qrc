@@ -1,6 +1,0 @@
-<RCC>
-  <qresource prefix="/qt/qml/org/kde/plasma/bigscreen/linkredirector/">
-    <file alias="Main.qml">/home/nostoid/projects/plasma-bigscreen-dx/linkredirector/Main.qml</file>
-  </qresource>
-</RCC>
-

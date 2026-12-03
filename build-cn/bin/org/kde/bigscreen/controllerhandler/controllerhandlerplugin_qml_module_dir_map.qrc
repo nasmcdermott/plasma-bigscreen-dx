@@ -1,6 +1,0 @@
-<RCC>
-  <qresource prefix="/">
-    <file alias="/qt/qml/org/kde/bigscreen/controllerhandler">/home/nostoid/projects/plasma-bigscreen-dx/build-cn/bin/org/kde/bigscreen/controllerhandler</file>
-
-  </qresource>
-</RCC>
