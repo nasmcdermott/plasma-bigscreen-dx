@@ -1,0 +1,13 @@
+--bare
+-I
+/usr/lib64/qt6/qml
+-I
+/home/nostoid/projects/plasma-bigscreen-dx/build-cn/webapp-viewer
+-I
+/home/nostoid/projects/plasma-bigscreen-dx/build-cn/bin/org/kde/bigscreen/webapp
+-I
+/home/nostoid/projects/plasma-bigscreen-dx/build-cn/bin
+-I
+/usr/lib64/qt6/qml
+--resource
+/home/nostoid/projects/plasma-bigscreen-dx/build-cn/webapp-viewer/.qt/rcc/qmake_org_kde_bigscreen_webapp.qrc

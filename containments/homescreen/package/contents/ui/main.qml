@@ -95,8 +95,33 @@ ContainmentItem {
         }
     }
 
+    function updateCursorShortcuts() {
+        const anyShellSurface = homeOverlayWindow.visible
+            || (searchWindow !== null && searchWindow.visible)
+            || (favsManagerWindowView !== null && favsManagerWindowView.visible);
+
+        // Arrow keys + D-pad: captured for cursor only in regular apps; inside
+        // any shell surface they must navigate the shell itself.
+        Shortcuts.setCursorShortcuts(ControllerHandler.ControllerHandlerStatus.pointerNavigationEnabled
+            && !anyShellSurface);
+
+        // Tell the inputhandler daemon so gamepad/CEC D-pad also passes through.
+        ControllerHandler.ControllerHandlerStatus.setOverlayVisibility(anyShellSurface);
+    }
+
     Connections {
         target: Shortcuts
+
+        function onCursorNudge(dx, dy) {
+            ControllerHandler.ControllerHandlerStatus.nudgeCursor(dx, dy);
+        }
+        function onCursorClick(button) {
+            ControllerHandler.ControllerHandlerStatus.clickCursor(button);
+        }
+        function onCursorOff() {
+            ControllerHandler.ControllerHandlerStatus.setPointerNavigationEnabled(false);
+            root.updateCursorShortcuts();
+        }
 
         function onToggleHomeScreen() {
             if (homeOverlayWindow.visible) {
@@ -186,6 +211,7 @@ ContainmentItem {
     }
 
     Component.onCompleted: {
+        root.updateCursorShortcuts();
         for (var i in Plasmoid.applets) {
             root.addApplet(Plasmoid.applets[i], -1, -1)
         }
@@ -242,6 +268,35 @@ ContainmentItem {
 
     FavoritesManager {
         id: favsManagerWindowView
+    }
+
+
+    Connections {
+        target: ControllerHandler.ControllerHandlerStatus
+        function onPointerNavigationEnabledChanged() {
+            root.updateCursorShortcuts();
+        }
+    }
+
+    Connections {
+        target: homeOverlayWindow
+        function onVisibleChanged() {
+            root.updateCursorShortcuts();
+        }
+    }
+
+    Connections {
+        target: searchWindow
+        function onVisibleChanged() {
+            root.updateCursorShortcuts();
+        }
+    }
+
+    Connections {
+        target: favsManagerWindowView
+        function onVisibleChanged() {
+            root.updateCursorShortcuts();
+        }
     }
 
     HomeOverlayWindow {

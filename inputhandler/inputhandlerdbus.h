@@ -30,6 +30,7 @@ class InputHandlerDBus : public QObject, protected QDBusContext
     Q_PROPERTY(bool enabled READ isEnabled WRITE setEnabled NOTIFY enabledChanged)
     Q_PROPERTY(bool gameControllerEnabled READ isGameControllerEnabled WRITE setGameControllerEnabled NOTIFY gameControllerEnabledChanged)
     Q_PROPERTY(bool cecEnabled READ isCecEnabled WRITE setCecEnabled NOTIFY cecEnabledChanged)
+    Q_PROPERTY(bool pointerNavigationEnabled READ isPointerNavigationEnabled WRITE setPointerNavigationEnabled NOTIFY pointerNavigationEnabledChanged)
     Q_PROPERTY(int hdmiPort READ hdmiPort WRITE setHdmiPort NOTIFY hdmiPortChanged)
 
 public:
@@ -56,6 +57,31 @@ public:
 
     bool isCecEnabled() const;
     void setCecEnabled(bool enabled);
+
+    bool isPointerNavigationEnabled() const;
+    void setPointerNavigationEnabled(bool enabled);
+
+    bool isOverlayVisible() const;
+
+    double pointerStep() const;
+    void setPointerStep(double step);
+
+    bool isGamepadPointerNavigation() const;
+    void setGamepadPointerNavigation(bool enabled);
+
+    // Synthetically moved pointer input (used by the shell for keyboard-driven
+    // cursor navigation, since keyboard events bypass the inputhandler)
+    Q_SCRIPTABLE void emitPointerDelta(double dx, double dy);
+    Q_SCRIPTABLE void emitPointerClick(int button);
+    Q_SCRIPTABLE void holdPointerArrow(int dx, int dy);
+    Q_SCRIPTABLE void pressPointerButton(int button);
+    Q_SCRIPTABLE void releasePointerButton(int button);
+    Q_SCRIPTABLE void clickPointerButton(int button);
+    Q_SCRIPTABLE void releasePointerArrow(int dx, int dy);
+    Q_SCRIPTABLE void setOverlayVisible(bool visible);
+    Q_PROPERTY(bool overlayVisible READ isOverlayVisible NOTIFY overlayVisibleChanged);
+    Q_PROPERTY(double pointerStep READ pointerStep WRITE setPointerStep NOTIFY pointerStepChanged);
+    Q_PROPERTY(bool gamepadPointerNavigationEnabled READ isGamepadPointerNavigation WRITE setGamepadPointerNavigation NOTIFY gamepadPointerNavigationChanged);
 
     int hdmiPort() const;
     void setHdmiPort(int port);
@@ -103,6 +129,10 @@ Q_SIGNALS:
     Q_SCRIPTABLE void homeActionRequested();
     Q_SCRIPTABLE void enabledChanged(bool enabled);
     Q_SCRIPTABLE void gameControllerEnabledChanged(bool enabled);
+    Q_SCRIPTABLE void pointerNavigationEnabledChanged(bool enabled);
+    Q_SCRIPTABLE void overlayVisibleChanged(bool visible);
+    Q_SCRIPTABLE void pointerStepChanged(double step);
+    Q_SCRIPTABLE void gamepadPointerNavigationChanged(bool enabled);
     Q_SCRIPTABLE void cecEnabledChanged(bool enabled);
     Q_SCRIPTABLE void hdmiPortChanged(int port);
     Q_SCRIPTABLE void connectedControllersChanged();

@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/">
+    <file alias="/qt/qml/org/kde/plasma/bigscreen/uvcviewer">/home/nostoid/projects/plasma-bigscreen-dx/build-cn/bin/org/kde/plasma/bigscreen/uvcviewer</file>
+
+  </qresource>
+</RCC>

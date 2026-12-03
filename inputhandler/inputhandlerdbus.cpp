@@ -38,6 +38,7 @@ InputHandlerDBus::InputHandlerDBus(QObject *parent)
     connect(&ControllerManager::instance(), &ControllerManager::homeActionRequested, this, &InputHandlerDBus::homeActionRequested);
     connect(&ControllerManager::instance(), &ControllerManager::enabledChanged, this, &InputHandlerDBus::enabledChanged);
     connect(&ControllerManager::instance(), &ControllerManager::gameControllerEnabledChanged, this, &InputHandlerDBus::gameControllerEnabledChanged);
+    connect(&ControllerManager::instance(), &ControllerManager::pointerNavigationEnabledChanged, this, &InputHandlerDBus::pointerNavigationEnabledChanged);
     connect(&ControllerManager::instance(), &ControllerManager::cecEnabledChanged, this, &InputHandlerDBus::cecEnabledChanged);
     connect(&ControllerManager::instance(), &ControllerManager::connectedControllersChanged, this, &InputHandlerDBus::connectedControllersChanged);
 
@@ -155,6 +156,98 @@ bool InputHandlerDBus::isCecEnabled() const
 void InputHandlerDBus::setCecEnabled(bool enabled)
 {
     ControllerManager::instance().setCecEnabled(enabled);
+}
+
+bool InputHandlerDBus::isPointerNavigationEnabled() const
+{
+    return ControllerManager::instance().pointerNavigationEnabled();
+}
+
+void InputHandlerDBus::setPointerNavigationEnabled(bool enabled)
+{
+    ControllerManager::instance().setPointerNavigationEnabled(enabled);
+}
+
+void InputHandlerDBus::emitPointerDelta(double dx, double dy)
+{
+    ControllerManager::instance().emitPointerMotion(dx, dy);
+}
+
+void InputHandlerDBus::emitPointerClick(int button)
+{
+    auto &cm = ControllerManager::instance();
+    cm.emitPointerButton(button, true);
+    cm.emitPointerButton(button, false);
+}
+
+void InputHandlerDBus::holdPointerArrow(int dx, int dy)
+{
+    ControllerManager::instance().holdPointerArrow(dx, dy);
+}
+
+void InputHandlerDBus::pressPointerButton(int button)
+{
+    ControllerManager::instance().emitPointerButton(button, true);
+}
+
+void InputHandlerDBus::releasePointerButton(int button)
+{
+    ControllerManager::instance().emitPointerButton(button, false);
+}
+
+void InputHandlerDBus::clickPointerButton(int button)
+{
+    auto &cm = ControllerManager::instance();
+    cm.emitPointerButton(button, true);
+    cm.emitPointerButton(button, false);
+}
+
+void InputHandlerDBus::releasePointerArrow(int dx, int dy)
+{
+    ControllerManager::instance().releasePointerArrow(dx, dy);
+}
+
+bool InputHandlerDBus::isGamepadPointerNavigation() const
+{
+    return ControllerManager::instance().gamepadPointerNavigation();
+}
+
+void InputHandlerDBus::setGamepadPointerNavigation(bool enabled)
+{
+    bool old = ControllerManager::instance().gamepadPointerNavigation();
+    ControllerManager::instance().setGamepadPointerNavigation(enabled);
+    if (ControllerManager::instance().gamepadPointerNavigation() != old) {
+        Q_EMIT gamepadPointerNavigationChanged(enabled);
+    }
+}
+
+double InputHandlerDBus::pointerStep() const
+{
+    return ControllerManager::instance().pointerStep();
+}
+
+void InputHandlerDBus::setPointerStep(double step)
+{
+    double old = ControllerManager::instance().pointerStep();
+    ControllerManager::instance().setPointerStep(step);
+    if (ControllerManager::instance().pointerStep() != old) {
+        Q_EMIT pointerStepChanged(ControllerManager::instance().pointerStep());
+    }
+}
+
+bool InputHandlerDBus::isOverlayVisible() const
+{
+    return ControllerManager::instance().overlayVisible();
+}
+
+void InputHandlerDBus::setOverlayVisible(bool visible)
+{
+    if (ControllerManager::instance().overlayVisible() == visible) {
+        return;
+    }
+
+    ControllerManager::instance().setOverlayVisible(visible);
+    Q_EMIT overlayVisibleChanged(visible);
 }
 
 int InputHandlerDBus::hdmiPort() const

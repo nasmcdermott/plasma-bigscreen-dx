@@ -54,6 +54,8 @@ void ControllerHandlerStatus::connectToService()
     bus.connect(SERVICE, PATH, IFACE, QStringLiteral("inputSuppressedChanged"), this, SLOT(onInputSuppressedChanged(bool, bool)));
     bus.connect(SERVICE, PATH, IFACE, QStringLiteral("enabledChanged"), this, SLOT(onEnabledChanged(bool)));
     bus.connect(SERVICE, PATH, IFACE, QStringLiteral("gameControllerEnabledChanged"), this, SLOT(onGameControllerEnabledChanged(bool)));
+    bus.connect(SERVICE, PATH, IFACE, QStringLiteral("pointerNavigationEnabledChanged"), this, SLOT(onPointerNavigationEnabledChanged(bool)));
+    bus.connect(SERVICE, PATH, IFACE, QStringLiteral("pointerStepChanged"), this, SLOT(onPointerStepChanged(double)));
     bus.connect(SERVICE, PATH, IFACE, QStringLiteral("homeActionRequested"), this, SIGNAL(homeActionRequested()));
 
     m_serviceAvailable = true;
@@ -73,6 +75,8 @@ void ControllerHandlerStatus::disconnectFromService()
         bus.disconnect(SERVICE, PATH, IFACE, QStringLiteral("inputSuppressedChanged"), this, SLOT(onInputSuppressedChanged(bool, bool)));
         bus.disconnect(SERVICE, PATH, IFACE, QStringLiteral("enabledChanged"), this, SLOT(onEnabledChanged(bool)));
         bus.disconnect(SERVICE, PATH, IFACE, QStringLiteral("gameControllerEnabledChanged"), this, SLOT(onGameControllerEnabledChanged(bool)));
+    bus.disconnect(SERVICE, PATH, IFACE, QStringLiteral("pointerNavigationEnabledChanged"), this, SLOT(onPointerNavigationEnabledChanged(bool)));
+    bus.disconnect(SERVICE, PATH, IFACE, QStringLiteral("pointerStepChanged"), this, SLOT(onPointerStepChanged(double)));
         bus.disconnect(SERVICE, PATH, IFACE, QStringLiteral("homeActionRequested"), this, SIGNAL(homeActionRequested()));
 
         delete m_dbusInterface;
@@ -97,6 +101,8 @@ void ControllerHandlerStatus::updateConnectionStatus()
     bool newInputManuallySuppressed = m_dbusInterface->property("inputManuallySuppressed").toBool();
     bool newEnabled = m_dbusInterface->property("enabled").toBool();
     bool newGameControllerEnabled = m_dbusInterface->property("gameControllerEnabled").toBool();
+    bool newPointerNavigationEnabled = m_dbusInterface->property("pointerNavigationEnabled").toBool();
+    double newPointerStep = m_dbusInterface->property("pointerStep").toDouble();
 
     if (newSdlConnected != m_sdlControllerConnected) {
         m_sdlControllerConnected = newSdlConnected;
@@ -122,6 +128,16 @@ void ControllerHandlerStatus::updateConnectionStatus()
     if (newGameControllerEnabled != m_gameControllerEnabled) {
         m_gameControllerEnabled = newGameControllerEnabled;
         Q_EMIT gameControllerEnabledChanged();
+    }
+
+    if (newPointerNavigationEnabled != m_pointerNavigationEnabled) {
+        m_pointerNavigationEnabled = newPointerNavigationEnabled;
+        Q_EMIT pointerNavigationEnabledChanged();
+    }
+
+    if (newPointerStep != m_pointerStep) {
+        m_pointerStep = newPointerStep;
+        Q_EMIT pointerStepChanged();
     }
 }
 
@@ -155,6 +171,61 @@ bool ControllerHandlerStatus::enabled() const
 bool ControllerHandlerStatus::gameControllerEnabled() const
 {
     return m_gameControllerEnabled;
+}
+
+bool ControllerHandlerStatus::pointerNavigationEnabled() const
+{
+    return m_pointerNavigationEnabled;
+}
+
+double ControllerHandlerStatus::pointerStep() const
+{
+    return m_pointerStep;
+}
+
+void ControllerHandlerStatus::setPointerStep(double step)
+{
+    if (!m_dbusInterface) {
+        return;
+    }
+    m_dbusInterface->setProperty("pointerStep", qBound(1.0, step, 15.0));
+}
+
+void ControllerHandlerStatus::setPointerNavigationEnabled(bool enabled)
+{
+    if (!m_dbusInterface) {
+        return;
+    }
+
+    // Truth is owned by the inputhandler service; the change notification
+    // updates this property when the service emits pointerNavigationEnabledChanged.
+    m_dbusInterface->setProperty("pointerNavigationEnabled", enabled);
+}
+
+void ControllerHandlerStatus::setOverlayVisibility(bool visible)
+{
+    if (!m_dbusInterface) {
+        return;
+    }
+    m_dbusInterface->setProperty("overlayVisible", visible);
+}
+
+void ControllerHandlerStatus::nudgeCursor(double dx, double dy)
+{
+    if (!m_dbusInterface) {
+        return;
+    }
+
+    m_dbusInterface->asyncCall(QStringLiteral("emitPointerDelta"), dx, dy);
+}
+
+void ControllerHandlerStatus::clickCursor(int button)
+{
+    if (!m_dbusInterface) {
+        return;
+    }
+
+    m_dbusInterface->asyncCall(QStringLiteral("emitPointerClick"), button);
 }
 
 void ControllerHandlerStatus::setInputSuppressed(bool suppress)
@@ -250,6 +321,22 @@ void ControllerHandlerStatus::onGameControllerEnabledChanged(bool enabled)
     if (m_gameControllerEnabled != enabled) {
         m_gameControllerEnabled = enabled;
         Q_EMIT gameControllerEnabledChanged();
+    }
+}
+
+void ControllerHandlerStatus::onPointerStepChanged(double step)
+{
+    if (step != m_pointerStep) {
+        m_pointerStep = step;
+        Q_EMIT pointerStepChanged();
+    }
+}
+
+void ControllerHandlerStatus::onPointerNavigationEnabledChanged(bool enabled)
+{
+    if (m_pointerNavigationEnabled != enabled) {
+        m_pointerNavigationEnabled = enabled;
+        Q_EMIT pointerNavigationEnabledChanged();
     }
 }
 

@@ -1,0 +1,7 @@
+--resource
+/home/nostoid/projects/plasma-bigscreen-dx/build-cn/webapp-viewer/.qt/rcc/qmake_org_kde_bigscreen_webapp_sources.qrc
+--resource
+/home/nostoid/projects/plasma-bigscreen-dx/build-cn/webapp-viewer/.qt/rcc/plasma-bigscreen-webapp-plugin_raw_qml_0.qrc
+/qt/qml/org/kde/bigscreen/webapp/sources/WebApp.qml
+/qt/qml/org/kde/bigscreen/webapp/sources/WebAppView.qml
+/qt/qml/org/kde/bigscreen/webapp/sources/WebView.qml

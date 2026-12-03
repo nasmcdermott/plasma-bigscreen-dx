@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/">
+    <file alias="/qt/qml/org/kde/bigscreen/webapp">/home/nostoid/projects/plasma-bigscreen-dx/build-cn/bin/org/kde/bigscreen/webapp</file>
+
+  </qresource>
+</RCC>

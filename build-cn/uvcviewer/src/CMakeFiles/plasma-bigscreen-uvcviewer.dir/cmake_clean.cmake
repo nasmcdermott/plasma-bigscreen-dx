@@ -1,0 +1,42 @@
+file(REMOVE_RECURSE
+  "../../bin/org/kde/plasma/bigscreen/uvcviewer/plasma-bigscreen-uvcviewer.qmltypes"
+  "../../bin/plasma-bigscreen-uvcviewer"
+  "../../bin/plasma-bigscreen-uvcviewer.pdb"
+  ".qt/rcc/qrc_plasma-bigscreen-uvcviewer_raw_qml_0.cpp"
+  ".qt/rcc/qrc_qmake_org_kde_plasma_bigscreen_uvcviewer.cpp"
+  ".rcc/qmlcache/plasma-bigscreen-uvcviewer_CameraHomePage_qml.cpp"
+  ".rcc/qmlcache/plasma-bigscreen-uvcviewer_Main_qml.cpp"
+  ".rcc/qmlcache/plasma-bigscreen-uvcviewer_UvcViewer_qml.cpp"
+  ".rcc/qmlcache/plasma-bigscreen-uvcviewer_qmlcache_loader.cpp"
+  "CMakeFiles/plasma-bigscreen-uvcviewer_autogen.dir/AutogenUsed.txt"
+  "CMakeFiles/plasma-bigscreen-uvcviewer_autogen.dir/ParseCache.txt"
+  "plasma-bigscreen-uvcviewer_autogen"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/.qt/rcc/qrc_plasma-bigscreen-uvcviewer_raw_qml_0.cpp.o"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/.qt/rcc/qrc_plasma-bigscreen-uvcviewer_raw_qml_0.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/.qt/rcc/qrc_qmake_org_kde_plasma_bigscreen_uvcviewer.cpp.o"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/.qt/rcc/qrc_qmake_org_kde_plasma_bigscreen_uvcviewer.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/.rcc/qmlcache/plasma-bigscreen-uvcviewer_CameraHomePage_qml.cpp.o"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/.rcc/qmlcache/plasma-bigscreen-uvcviewer_CameraHomePage_qml.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/.rcc/qmlcache/plasma-bigscreen-uvcviewer_Main_qml.cpp.o"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/.rcc/qmlcache/plasma-bigscreen-uvcviewer_Main_qml.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/.rcc/qmlcache/plasma-bigscreen-uvcviewer_UvcViewer_qml.cpp.o"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/.rcc/qmlcache/plasma-bigscreen-uvcviewer_UvcViewer_qml.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/.rcc/qmlcache/plasma-bigscreen-uvcviewer_qmlcache_loader.cpp.o"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/.rcc/qmlcache/plasma-bigscreen-uvcviewer_qmlcache_loader.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/main.cpp.o"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/main.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/plasma-bigscreen-uvcviewer_autogen/mocs_compilation.cpp.o"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/plasma-bigscreen-uvcviewer_autogen/mocs_compilation.cpp.o.d"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/plasma-bigscreen-uvcviewer_qmltyperegistrations.cpp.o"
+  "CMakeFiles/plasma-bigscreen-uvcviewer.dir/plasma-bigscreen-uvcviewer_qmltyperegistrations.cpp.o.d"
+  "meta_types/plasma-bigscreen-uvcviewer_json_file_list.txt"
+  "meta_types/plasma-bigscreen-uvcviewer_json_file_list.txt.timestamp"
+  "meta_types/qt6plasma-bigscreen-uvcviewer_metatypes.json"
+  "meta_types/qt6plasma-bigscreen-uvcviewer_metatypes.json.gen"
+  "plasma-bigscreen-uvcviewer_qmltyperegistrations.cpp"
+)
+
+# Per-language clean rules from dependency scanning.
+foreach(lang CXX)
+  include(CMakeFiles/plasma-bigscreen-uvcviewer.dir/cmake_clean_${lang}.cmake OPTIONAL)
+endforeach()

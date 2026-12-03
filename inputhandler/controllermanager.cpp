@@ -8,6 +8,72 @@
 #include "inputhandlersettings.h"
 #include "xdgremotedesktopsystem.h"
 
+#include <QTimer>
+
+#include <linux/input-event-codes.h>
+
+static constexpr int POINTER_MOTION_INTERVAL_MS = 25;
+
+// Returns true if the key was consumed for pointer navigation.
+bool ControllerManager::processPointerNavigation(Device *device, int key, bool pressed)
+{
+    switch (key) {
+    case KEY_UP:
+    case KEY_DOWN:
+    case KEY_LEFT:
+    case KEY_RIGHT:
+        if (pressed) {
+            m_pointerNavHeldKeys.insert(key);
+        } else {
+            m_pointerNavHeldKeys.remove(key);
+        }
+
+        if (m_pointerNavHeldKeys.isEmpty()) {
+            m_pointerMotionTimer->stop();
+        } else {
+            m_pointerMotionTimer->start();
+        }
+        return true;
+    case KEY_ENTER:
+    case KEY_KPENTER:
+    case KEY_OK:
+        if (pressed) {
+            m_enterHoldDevice = device;
+            // Decide on release: held past the timer => one right click and
+            // no left press at all; released early => one left click.
+            m_enterHoldTimer->start();
+        } else if (m_enterHoldTimer->isActive()) {
+            m_enterHoldTimer->stop();
+            emitPointerButton(m_enterHoldDevice, BTN_LEFT, true);
+            emitPointerButton(m_enterHoldDevice, BTN_LEFT, false);
+        }
+        return true;
+    default:
+        return false;
+    }
+}
+
+void ControllerManager::movePointerFromHeldKeys()
+{
+    double deltaX = 0.0;
+    double deltaY = 0.0;
+
+    if (m_pointerNavHeldKeys.contains(KEY_LEFT)) {
+        deltaX -= m_pointerStep;
+    }
+    if (m_pointerNavHeldKeys.contains(KEY_RIGHT)) {
+        deltaX += m_pointerStep;
+    }
+    if (m_pointerNavHeldKeys.contains(KEY_UP)) {
+        deltaY -= m_pointerStep;
+    }
+    if (m_pointerNavHeldKeys.contains(KEY_DOWN)) {
+        deltaY += m_pointerStep;
+    }
+
+    emitPointerMotion(deltaX, deltaY);
+}
+
 ControllerManager::ControllerManager(QObject *parent)
     : QObject(parent)
 {
@@ -20,6 +86,28 @@ ControllerManager::ControllerManager(QObject *parent)
     QStringList startButtonDisabledWhenSuppressedControllers = settings->startButtonDisabledWhenSuppressedControllers();
     m_startButtonDisabledWhenSuppressedControllers =
         QSet<QString>(startButtonDisabledWhenSuppressedControllers.cbegin(), startButtonDisabledWhenSuppressedControllers.cend());
+    m_pointerNavigationEnabled = settings->pointerNavigationEnabled();
+    m_pointerStep = qBound(1.0, settings->pointerStep(), 15.0);
+    m_gamepadPointerNavigation = settings->gamepadPointerNavigation();
+
+    m_pointerMotionTimer = new QTimer(this);
+    m_pointerMotionTimer->setInterval(POINTER_MOTION_INTERVAL_MS);
+    connect(m_pointerMotionTimer, &QTimer::timeout, this, &ControllerManager::movePointerFromHeldKeys);
+
+    m_enterHoldTimer = new QTimer(this);
+    m_enterHoldTimer->setSingleShot(true);
+    m_enterHoldTimer->setInterval(400);
+    connect(m_enterHoldTimer, &QTimer::timeout, this, [this]() {
+        Device *device = m_enterHoldDevice;
+        if (!device) {
+            return;
+        }
+        // Hold: left press becomes a single right click (context menu)
+        emitPointerButton(device, BTN_LEFT, false);
+        emitPointerButton(device, BTN_RIGHT, true);
+        emitPointerButton(device, BTN_RIGHT, false);
+    });
+
 
     resetInputSystem();
 }
@@ -139,9 +227,144 @@ void ControllerManager::emitPointerButton(int button, bool pressed)
     m_inputSystem->emitPointerButton(button, pressed);
 }
 
+bool ControllerManager::pointerNavigationEnabled() const
+{
+    return m_pointerNavigationEnabled;
+}
+
+void ControllerManager::setPointerNavigationEnabled(bool enabled)
+{
+    if (m_pointerNavigationEnabled == enabled) {
+        return;
+    }
+
+    m_pointerNavigationEnabled = enabled;
+
+    // Drop any held pointer navigation state so bindings don't get stuck
+    m_pointerNavHeldKeys.clear();
+    m_pointerMotionTimer->stop();
+    releaseAllPressedInput();
+
+    auto *settings = InputHandlerSettings::self();
+    settings->setPointerNavigationEnabled(enabled);
+    settings->save();
+    Q_EMIT pointerNavigationEnabledChanged(enabled);
+}
+
+bool ControllerManager::gamepadPointerNavigation() const
+{
+    return m_gamepadPointerNavigation;
+}
+
+void ControllerManager::setGamepadPointerNavigation(bool enabled)
+{
+    if (m_gamepadPointerNavigation == enabled) {
+        return;
+    }
+
+    m_gamepadPointerNavigation = enabled;
+
+    auto *settings = InputHandlerSettings::self();
+    settings->setGamepadPointerNavigation(enabled);
+    settings->save();
+
+    if (!enabled) {
+        // Left stick and D-pad go back to normal navigation; drop any held
+        // cursor state so the pointer doesn't keep drifting.
+        m_pointerNavHeldKeys.clear();
+        m_pointerMotionTimer->stop();
+        releaseAllPressedInput();
+    }
+
+    Q_EMIT gamepadPointerNavigationChanged(enabled);
+}
+
+double ControllerManager::pointerStep() const
+{
+    return m_pointerStep;
+}
+
+void ControllerManager::setPointerStep(double step)
+{
+    const double clamped = qBound(1.0, step, 15.0);
+    if (m_pointerStep == clamped) {
+        return;
+    }
+
+    m_pointerStep = clamped;
+
+    auto *settings = InputHandlerSettings::self();
+    settings->setPointerStep(clamped);
+    settings->save();
+    Q_EMIT pointerStepChanged(clamped);
+}
+
+void ControllerManager::holdPointerArrow(int dx, int dy)
+{
+    if (!m_pointerNavigationEnabled || m_overlayVisible) {
+        return;
+    }
+    int key = -1;
+    if (dx < 0) key = KEY_LEFT;
+    else if (dx > 0) key = KEY_RIGHT;
+    else if (dy < 0) key = KEY_UP;
+    else if (dy > 0) key = KEY_DOWN;
+    if (key < 0 || m_pointerNavHeldKeys.contains(key)) {
+        return;
+    }
+    m_pointerNavHeldKeys.insert(key);
+    m_pointerMotionTimer->start();
+}
+
+void ControllerManager::releasePointerArrow(int dx, int dy)
+{
+    int key = -1;
+    if (dx < 0) key = KEY_LEFT;
+    else if (dx > 0) key = KEY_RIGHT;
+    else if (dy < 0) key = KEY_UP;
+    else if (dy > 0) key = KEY_DOWN;
+    if (key < 0) {
+        return;
+    }
+    if (!m_pointerNavHeldKeys.remove(key)) {
+        return;
+    }
+    if (m_pointerNavHeldKeys.isEmpty()) {
+        m_pointerMotionTimer->stop();
+    }
+}
+
+bool ControllerManager::overlayVisible() const
+{
+    return m_overlayVisible;
+}
+
+void ControllerManager::setOverlayVisible(bool visible)
+{
+    if (m_overlayVisible == visible) {
+        return;
+    }
+    m_overlayVisible = visible;
+    // When a shell surface (quick settings overlay etc.) is up, gamepad/CEC
+    // arrows must navigate the shell instead of driving the cursor; drop held
+    // cursor state so nothing sticks.
+    m_pointerNavHeldKeys.clear();
+    m_pointerMotionTimer->stop();
+    releaseAllPressedInput();
+}
+
 void ControllerManager::emitKey(Device *device, int key, bool pressed)
 {
     if (!m_inputSystem || !device) {
+        return;
+    }
+
+    const bool gamepadDirection = device->getDeviceType() == DeviceGamepad
+        && (key == KEY_UP || key == KEY_DOWN || key == KEY_LEFT || key == KEY_RIGHT);
+    const bool dpadToCursor = !gamepadDirection || m_gamepadPointerNavigation;
+
+    if (m_pointerNavigationEnabled && !m_overlayVisible && dpadToCursor
+        && processPointerNavigation(device, key, pressed)) {
         return;
     }
 

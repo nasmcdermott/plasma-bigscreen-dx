@@ -18,6 +18,20 @@
         <entry name="cecEnabled" key="CecEnabled" type="Bool">
             <default>true</default>
         </entry>
+        <entry name="pointerNavigationEnabled" key="PointerNavigationEnabled" type="Bool">
+            <whatsthis><![CDATA[Route D-pad, left stick and directional keys to the mouse cursor instead of keyboard arrows, and Enter/OK to a left click.]]></whatsthis>
+            <default>false</default>
+        </entry>
+        <entry name="pointerStep" key="PointerStep" type="Double">
+            <whatsthis><![CDATA[Pointer distance moved per 25 ms tick while a direction is held during cursor navigation.]]></whatsthis>
+            <min>1.0</min>
+            <max>15.0</max>
+            <default>5.0</default>
+        </entry>
+        <entry name="gamepadPointerNavigation" key="GamepadPointerNavigation" type="Bool">
+            <whatsthis><![CDATA[While cursor navigation is enabled, let the gamepad's left analog stick and D-pad steer the cursor as well. When off, they keep their normal navigation role and only the right analog stick moves the cursor.]]></whatsthis>
+            <default>false</default>
+        </entry>
         <entry name="autoSuppressInput" key="AutoSuppressInput" type="Bool">
             <default>true</default>
         </entry>

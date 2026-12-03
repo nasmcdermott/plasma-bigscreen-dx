@@ -167,9 +167,98 @@ Bigscreen.ScrollablePage {
             }
 
             property Item upDelegate: (visible && enabled) ? hdmiPortDelegate : cecDelegate.upDelegate
-            property Item downDelegate: (visible && enabled) ? hdmiPortDelegate : gameControllerDelegate.downDelegate
+            property Item downDelegate: (visible && enabled) ? hdmiPortDelegate : cursorSpeedDelegate.downDelegate
             KeyNavigation.up: cecDelegate.upDelegate
-            KeyNavigation.down: gameControllerDelegate.downDelegate
+            KeyNavigation.down: cursorSpeedDelegate.downDelegate
+        }
+
+        // Controller cursor sensitivity: slider controls the pointer
+        // distance per 25 ms motion tick (1-15, default 5) used while
+        // cursor navigation routes arrows/OK to the mouse cursor.
+        Bigscreen.ButtonDelegate {
+            id: cursorSpeedDelegate
+            text: i18n("Controller Cursor")
+            description: i18n("Pointer speed with cursor navigation: %1 px/s", Math.round(kcm.pointerStep / 0.025))
+            icon.name: "input-mouse-symbolic"
+            visible: kcm.serviceAvailable
+
+            property Item upDelegate: (visible && enabled) ? cursorSpeedDelegate : hdmiPortDelegate.upDelegate
+            property Item downDelegate: (visible && enabled) ? cursorSpeedDelegate : stickCursorDelegate.downDelegate
+            KeyNavigation.up: hdmiPortDelegate.upDelegate
+            KeyNavigation.down: stickCursorDelegate.downDelegate
+
+            // Left/Right on the row adjust the slider; Up/Down keep moving
+            // the row focus up and down the page. The value is written back
+            // here (not in onMoved) because decrease()/increase() triggered
+            // from the row's key handlers don't reliably emit moved().
+            Keys.onLeftPressed: {
+                cursorSlider.value = Math.max(cursorSlider.from, cursorSlider.value - cursorSlider.stepSize);
+                kcm.pointerStep = cursorSlider.value;
+            }
+            Keys.onRightPressed: {
+                cursorSlider.value = Math.min(cursorSlider.to, cursorSlider.value + cursorSlider.stepSize);
+                kcm.pointerStep = cursorSlider.value;
+            }
+
+            trailing: RowLayout {
+                width: Kirigami.Units.gridUnit * 24
+                spacing: Kirigami.Units.largeSpacing
+
+                QQC2.Slider {
+                    id: cursorSlider
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 18
+                    from: 1.0
+                    to: 15.0
+                    stepSize: 0.5
+                    snapMode: QQC2.Slider.SnapAlways
+                    value: kcm.pointerStep
+                    focusPolicy: Qt.NoFocus  // the row owns D-pad navigation
+
+                    onMoved: kcm.pointerStep = value;
+                    Connections {
+                        target: kcm
+                        function onPointerStepChanged() {
+                            if (!cursorSlider.pressed) {
+                                cursorSlider.value = kcm.pointerStep;
+                            }
+                        }
+                    }
+                    Accessible.ignored: false
+                    Accessible.description: cursorSpeedDelegate.description
+                }
+
+                QQC2.Label {
+                    text: Math.round(kcm.pointerStep) === kcm.pointerStep
+                          ? Math.round(kcm.pointerStep).toString()
+                          : kcm.pointerStep.toFixed(1)
+                    font.pixelSize: Bigscreen.Units.defaultFontPixelSize
+                }
+            }
+        }
+
+        // Whether the gamepad's left analog stick and D-pad also steer the
+        // cursor while cursor navigation is enabled. Off (default): they keep
+        // their normal navigation role; only the right stick moves the cursor.
+        Bigscreen.SwitchDelegate {
+            id: stickCursorDelegate
+            text: i18n("Gamepad cursor control")
+            description: i18n("Left analog stick and D-pad steer the cursor when cursor navigation is on. Off: they navigate the interface; the right analog stick always moves the cursor.")
+            icon.name: "input-gamepad-symbolic"
+            checked: kcm.gamepadPointerNavigation
+            enabled: kcm.serviceAvailable && kcm.enabled
+            visible: kcm.serviceAvailable
+
+            property Item upDelegate: (visible && enabled) ? stickCursorDelegate : cursorSpeedDelegate.upDelegate
+            property Item downDelegate: (visible && enabled) ? stickCursorDelegate : gameControllersView.downDelegate
+            KeyNavigation.up: cursorSpeedDelegate.upDelegate
+            KeyNavigation.down: gameControllersView.downDelegate
+
+            onCheckedChanged: {
+                if (kcm.gamepadPointerNavigation !== checked) {
+                    kcm.gamepadPointerNavigation = checked;
+                }
+            }
         }
 
         QQC2.Label {
@@ -189,9 +278,9 @@ Bigscreen.ScrollablePage {
             enabled: kcm.enabled
             visible: kcm.serviceAvailable && root.connectedGameControllers.length > 0
 
-            property Item upDelegate: (visible && enabled) ? gameControllerDelegate : hdmiPortDelegate.upDelegate
+            property Item upDelegate: (visible && enabled) ? gameControllerDelegate : stickCursorDelegate.upDelegate
             property Item downDelegate: (visible && enabled) ? gameControllerDelegate : autoSuppressDelegate.downDelegate
-            KeyNavigation.up: hdmiPortDelegate.upDelegate
+            KeyNavigation.up: stickCursorDelegate.upDelegate
             KeyNavigation.down: autoSuppressDelegate.downDelegate
 
             onCheckedChanged: {

@@ -21,6 +21,8 @@ class ControllerHandlerStatus : public QObject
     Q_PROPERTY(bool inputManuallySuppressed READ inputManuallySuppressed NOTIFY inputSuppressedChanged)
     Q_PROPERTY(bool enabled READ enabled NOTIFY enabledChanged)
     Q_PROPERTY(bool gameControllerEnabled READ gameControllerEnabled NOTIFY gameControllerEnabledChanged)
+    Q_PROPERTY(bool pointerNavigationEnabled READ pointerNavigationEnabled WRITE setPointerNavigationEnabled NOTIFY pointerNavigationEnabledChanged)
+    Q_PROPERTY(double pointerStep READ pointerStep WRITE setPointerStep NOTIFY pointerStepChanged)
 
 public:
     explicit ControllerHandlerStatus(QObject *parent = nullptr);
@@ -33,11 +35,20 @@ public:
     bool inputManuallySuppressed() const;
     bool enabled() const;
     bool gameControllerEnabled() const;
+    bool pointerNavigationEnabled() const;
+    double pointerStep() const;
+    Q_INVOKABLE void setPointerNavigationEnabled(bool enabled);
+    Q_INVOKABLE void setPointerStep(double step);
+    Q_INVOKABLE void setOverlayVisibility(bool visible);
 
     void setInputSuppressed(bool suppress);
 
     Q_INVOKABLE void beginIgnoreSuppression();
     Q_INVOKABLE void endIgnoreSuppression();
+
+    // Cursor navigation feed (routed to the inputhandler daemon over DBus)
+    Q_INVOKABLE void nudgeCursor(double dx, double dy);
+    Q_INVOKABLE void clickCursor(int button);
 
     Q_INVOKABLE bool isSdlControllerConnected();
     Q_INVOKABLE bool isCecControllerConnected();
@@ -49,6 +60,8 @@ Q_SIGNALS:
     void inputSuppressedChanged(bool suppressed, bool automatic);
     void enabledChanged();
     void gameControllerEnabledChanged();
+    void pointerNavigationEnabledChanged();
+    void pointerStepChanged();
 
     void sdlControllerAdded(const QString &name);
     void sdlControllerRemoved(const QString &name);
@@ -66,6 +79,8 @@ private Q_SLOTS:
     void onInputSuppressedChanged(bool suppressed, bool automatic);
     void onEnabledChanged(bool enabled);
     void onGameControllerEnabledChanged(bool enabled);
+    void onPointerNavigationEnabledChanged(bool enabled);
+    void onPointerStepChanged(double step);
 
 private:
     void updateConnectionStatus();
@@ -80,4 +95,6 @@ private:
     bool m_inputManuallySuppressed = false;
     bool m_enabled = true;
     bool m_gameControllerEnabled = true;
+    bool m_pointerNavigationEnabled = false;
+    double m_pointerStep = 5.0;
 };

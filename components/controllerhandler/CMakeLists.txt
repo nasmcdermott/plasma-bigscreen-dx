@@ -15,6 +15,7 @@ target_link_libraries(controllerhandlerplugin
         Qt::Qml
         Qt::Quick
         Qt::DBus
+        KF6::I18n
 )
 
 ecm_finalize_qml_module(controllerhandlerplugin)

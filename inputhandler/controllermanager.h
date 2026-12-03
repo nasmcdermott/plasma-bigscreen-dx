@@ -7,6 +7,7 @@
 #pragma once
 
 #include "device.h"
+#include <QPointer>
 #include <QElapsedTimer>
 #include <QHash>
 #include <QObject>
@@ -16,6 +17,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 
+class QTimer;
 class XdgRemoteDesktopSystem;
 
 class ControllerManager : public QObject
@@ -42,6 +44,20 @@ public:
 
     bool cecEnabled() const;
     void setCecEnabled(bool enabled);
+
+    /** Route directional keys / OK to pointer motion and clicks instead of keyboard events */
+    bool pointerNavigationEnabled() const;
+    bool gamepadPointerNavigation() const;
+    void setGamepadPointerNavigation(bool enabled);
+    double pointerStep() const;
+    void setPointerStep(double step);
+    void setPointerNavigationEnabled(bool enabled);
+
+    void holdPointerArrow(int dx, int dy);
+    void releasePointerArrow(int dx, int dy);
+
+    bool overlayVisible() const;
+    void setOverlayVisible(bool visible);
 
     bool controllerEnabled(const QString &uniqueIdentifier) const;
     void setControllerEnabled(const QString &uniqueIdentifier, bool enabled);
@@ -72,6 +88,9 @@ Q_SIGNALS:
     void homeActionRequested();
     void enabledChanged(bool enabled);
     void gameControllerEnabledChanged(bool enabled);
+    void pointerNavigationEnabledChanged(bool enabled);
+    void pointerStepChanged(double step);
+    void gamepadPointerNavigationChanged(bool enabled);
     void cecEnabledChanged(bool enabled);
     void connectedControllersChanged();
 
@@ -79,6 +98,8 @@ private:
     bool deviceAllowed(Device *device) const;
     Device *deviceForUniqueIdentifier(const QString &uniqueIdentifier) const;
     void releaseAllPressedInput();
+    bool processPointerNavigation(Device *device, int key, bool pressed);
+    void movePointerFromHeldKeys();
     void releasePressedInput(DeviceType type);
 
     bool m_enabled = true;
@@ -89,6 +110,15 @@ private:
     QSet<QString> m_startButtonDisabledWhenSuppressedControllers;
     QVector<Device *> m_connectedDevices;
     QScopedPointer<XdgRemoteDesktopSystem> m_inputSystem;
+
+    bool m_pointerNavigationEnabled = false;
+    bool m_gamepadPointerNavigation = false;
+    double m_pointerStep = 5.0;
+    bool m_overlayVisible = false;
+    QSet<int> m_pointerNavHeldKeys;
+    QTimer *m_enterHoldTimer = nullptr;
+    QPointer<Device> m_enterHoldDevice;
+    QTimer *m_pointerMotionTimer = nullptr;
 
     QHash<Device *, QSet<int>> m_pressedKeys;
     QHash<Device *, QSet<int>> m_pressedPointerButtons;
