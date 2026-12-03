@@ -188,9 +188,17 @@ Bigscreen.ScrollablePage {
             KeyNavigation.down: gameControllersView.downDelegate
 
             // Left/Right on the row adjust the slider; Up/Down keep moving
-            // the row focus up and down the page.
-            Keys.onLeftPressed: cursorSlider.decrease()
-            Keys.onRightPressed: cursorSlider.increase()
+            // the row focus up and down the page. The value is written back
+            // here (not in onMoved) because decrease()/increase() triggered
+            // from the row's key handlers don't reliably emit moved().
+            Keys.onLeftPressed: {
+                cursorSlider.value = Math.max(cursorSlider.from, cursorSlider.value - cursorSlider.stepSize);
+                kcm.pointerStep = cursorSlider.value;
+            }
+            Keys.onRightPressed: {
+                cursorSlider.value = Math.min(cursorSlider.to, cursorSlider.value + cursorSlider.stepSize);
+                kcm.pointerStep = cursorSlider.value;
+            }
 
             trailing: RowLayout {
                 width: Kirigami.Units.gridUnit * 24
