@@ -8,6 +8,7 @@
 #include <QAction>
 #include <QDBusConnection>
 #include <QDBusInterface>
+#include <QVariant>
 #include <QKeySequence>
 #include <QLoggingCategory>
 
@@ -69,6 +70,7 @@ void CursorNavigationShortcuts::createActions()
     makeAction(m_left, QStringLiteral("cursor-left"), i18n("Move cursor left"));
     makeAction(m_right, QStringLiteral("cursor-right"), i18n("Move cursor right"));
     makeAction(m_click, QStringLiteral("cursor-click"), i18n("Click at cursor position"));
+    makeAction(m_off, QStringLiteral("cursor-off"), i18n("Turn off cursor navigation"));
 
     // KGlobalAccel registers the actions and grabs the keys; we subscribe to
     // the resulting broadcast ourselves because the in-process QAction trigger
@@ -99,12 +101,14 @@ void CursorNavigationShortcuts::registerActions()
     accel->setShortcut(m_left, {QKeySequence(Qt::Key_Left)});
     accel->setShortcut(m_right, {QKeySequence(Qt::Key_Right)});
     accel->setShortcut(m_click, {QKeySequence(Qt::Key_Return), QKeySequence(Qt::Key_Enter)});
+    // Back/Escape is the emergency exit while cursor mode captures arrows
+    accel->setShortcut(m_off, {QKeySequence(Qt::Key_Back), QKeySequence(Qt::Key_Escape)});
 }
 
 void CursorNavigationShortcuts::unregisterActions()
 {
     auto *accel = KGlobalAccel::self();
-    const QList<QAction *> actions{m_up, m_down, m_left, m_right, m_click};
+    const QList<QAction *> actions{m_up, m_down, m_left, m_right, m_click, m_off};
     for (QAction *a : actions) {
         if (a) {
             accel->setShortcut(a, QList<QKeySequence>());
@@ -128,6 +132,14 @@ void CursorNavigationShortcuts::processShortcutPressed(const QString &component,
         move(MOVE_STEP_PX, 0);
     } else if (name == QLatin1String("cursor-click")) {
         click(BTN_LEFT);
+    } else if (name == QLatin1String("cursor-off")) {
+        setActive(false);
+        // Tell the daemon so gamepad/CEC paths stop routing to the pointer too
+        QDBusInterface iface(QStringLiteral("org.kde.plasma.bigscreen.inputhandler"),
+                             QStringLiteral("/InputHandler"),
+                             QStringLiteral("org.kde.plasma.bigscreen.inputhandler"),
+                             QDBusConnection::sessionBus(), this);
+        iface.setProperty("pointerNavigationEnabled", QVariant(false));
     }
 }
 

@@ -55,4 +55,5 @@ private:
     QAction *m_up = nullptr;
     QAction *m_down = nullptr;
     QAction *m_click = nullptr;
+    QAction *m_off = nullptr;
 };

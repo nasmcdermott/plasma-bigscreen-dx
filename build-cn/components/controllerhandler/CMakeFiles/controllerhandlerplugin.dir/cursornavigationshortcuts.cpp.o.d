@@ -393,7 +393,7 @@ components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/cursornaviga
  /usr/include/qt6/QtDBus/qdbuserror.h \
  /usr/include/qt6/QtDBus/qdbusextratypes.h \
  /usr/include/qt6/QtDBus/qdbuspendingcall.h \
- /usr/include/qt6/QtGui/QKeySequence \
+ /usr/include/qt6/QtCore/QVariant /usr/include/qt6/QtGui/QKeySequence \
  /usr/include/qt6/QtCore/QLoggingCategory \
  /usr/include/qt6/QtCore/qloggingcategory.h \
  /usr/include/KF6/KGlobalAccel/KGlobalAccel \
@@ -410,4 +410,4 @@ components/controllerhandler/CMakeFiles/controllerhandlerplugin.dir/cursornaviga
  /usr/include/qt6/QtCore/QLatin1Char /usr/include/qt6/QtCore/QString \
  /usr/include/qt6/QtCore/QStringList /usr/include/KF6/KI18n/kuitsetup.h \
  /usr/include/qt6/QtCore/QHash /usr/include/KF6/KI18n/klocalizedcontext.h \
- /usr/include/qt6/QtCore/QVariant /usr/include/linux/input-event-codes.h
+ /usr/include/linux/input-event-codes.h
