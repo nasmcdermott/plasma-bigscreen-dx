@@ -380,4 +380,6 @@ containments/homescreen/plugin/CMakeFiles/org.kde.bigscreen.homescreen.dir/short
  /usr/include/KF6/KI18n/kuitsetup.h \
  /usr/include/KF6/KI18n/klocalizedcontext.h \
  /usr/include/qt6/QtCore/QVariant /usr/include/qt6/QtDBus/QDBusConnection \
+ /usr/include/qt6/QtCore/QLoggingCategory \
+ /usr/include/qt6/QtCore/qloggingcategory.h \
  /usr/include/linux/input-event-codes.h

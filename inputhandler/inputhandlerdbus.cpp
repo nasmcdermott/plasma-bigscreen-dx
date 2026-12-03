@@ -180,6 +180,31 @@ void InputHandlerDBus::emitPointerClick(int button)
     cm.emitPointerButton(button, false);
 }
 
+void InputHandlerDBus::holdPointerArrow(int dx, int dy)
+{
+    ControllerManager::instance().holdPointerArrow(dx, dy);
+}
+
+void InputHandlerDBus::releasePointerArrow(int dx, int dy)
+{
+    ControllerManager::instance().releasePointerArrow(dx, dy);
+}
+
+bool InputHandlerDBus::isOverlayVisible() const
+{
+    return ControllerManager::instance().overlayVisible();
+}
+
+void InputHandlerDBus::setOverlayVisible(bool visible)
+{
+    if (ControllerManager::instance().overlayVisible() == visible) {
+        return;
+    }
+
+    ControllerManager::instance().setOverlayVisible(visible);
+    Q_EMIT overlayVisibleChanged(visible);
+}
+
 int InputHandlerDBus::hdmiPort() const
 {
     return InputHandlerSettings::self()->hdmiPort();

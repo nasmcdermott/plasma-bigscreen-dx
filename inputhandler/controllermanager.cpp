@@ -226,13 +226,67 @@ void ControllerManager::setPointerNavigationEnabled(bool enabled)
     Q_EMIT pointerNavigationEnabledChanged(enabled);
 }
 
+void ControllerManager::holdPointerArrow(int dx, int dy)
+{
+    if (!m_pointerNavigationEnabled || m_overlayVisible) {
+        return;
+    }
+    int key = -1;
+    if (dx < 0) key = KEY_LEFT;
+    else if (dx > 0) key = KEY_RIGHT;
+    else if (dy < 0) key = KEY_UP;
+    else if (dy > 0) key = KEY_DOWN;
+    if (key < 0 || m_pointerNavHeldKeys.contains(key)) {
+        return;
+    }
+    m_pointerNavHeldKeys.insert(key);
+    m_pointerMotionTimer->start();
+}
+
+void ControllerManager::releasePointerArrow(int dx, int dy)
+{
+    int key = -1;
+    if (dx < 0) key = KEY_LEFT;
+    else if (dx > 0) key = KEY_RIGHT;
+    else if (dy < 0) key = KEY_UP;
+    else if (dy > 0) key = KEY_DOWN;
+    if (key < 0) {
+        return;
+    }
+    if (!m_pointerNavHeldKeys.remove(key)) {
+        return;
+    }
+    if (m_pointerNavHeldKeys.isEmpty()) {
+        m_pointerMotionTimer->stop();
+    }
+}
+
+bool ControllerManager::overlayVisible() const
+{
+    return m_overlayVisible;
+}
+
+void ControllerManager::setOverlayVisible(bool visible)
+{
+    if (m_overlayVisible == visible) {
+        return;
+    }
+    m_overlayVisible = visible;
+    // When a shell surface (quick settings overlay etc.) is up, gamepad/CEC
+    // arrows must navigate the shell instead of driving the cursor; drop held
+    // cursor state so nothing sticks.
+    m_pointerNavHeldKeys.clear();
+    m_pointerMotionTimer->stop();
+    releaseAllPressedInput();
+}
+
 void ControllerManager::emitKey(Device *device, int key, bool pressed)
 {
     if (!m_inputSystem || !device) {
         return;
     }
 
-    if (m_pointerNavigationEnabled && processPointerNavigation(device, key, pressed)) {
+    if (m_pointerNavigationEnabled && !m_overlayVisible && processPointerNavigation(device, key, pressed)) {
         return;
     }
 

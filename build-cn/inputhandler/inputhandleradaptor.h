@@ -34,6 +34,7 @@ class InputhandlerAdaptor: public QDBusAbstractAdaptor
 "    <property access=\"readwrite\" type=\"b\" name=\"cecEnabled\"/>\n"
 "    <property access=\"readwrite\" type=\"b\" name=\"pointerNavigationEnabled\"/>\n"
 "    <property access=\"readwrite\" type=\"i\" name=\"hdmiPort\"/>\n"
+"    <property access=\"read\" type=\"b\" name=\"overlayVisible\"/>\n"
 "    <signal name=\"sdlControllerAdded\">\n"
 "      <arg direction=\"out\" type=\"s\" name=\"name\"/>\n"
 "    </signal>\n"
@@ -62,6 +63,9 @@ class InputhandlerAdaptor: public QDBusAbstractAdaptor
 "    </signal>\n"
 "    <signal name=\"pointerNavigationEnabledChanged\">\n"
 "      <arg direction=\"out\" type=\"b\" name=\"enabled\"/>\n"
+"    </signal>\n"
+"    <signal name=\"overlayVisibleChanged\">\n"
+"      <arg direction=\"out\" type=\"b\" name=\"visible\"/>\n"
 "    </signal>\n"
 "    <signal name=\"cecEnabledChanged\">\n"
 "      <arg direction=\"out\" type=\"b\" name=\"enabled\"/>\n"
@@ -139,6 +143,17 @@ class InputhandlerAdaptor: public QDBusAbstractAdaptor
 "    <method name=\"emitPointerClick\">\n"
 "      <arg direction=\"in\" type=\"i\" name=\"button\"/>\n"
 "    </method>\n"
+"    <method name=\"holdPointerArrow\">\n"
+"      <arg direction=\"in\" type=\"i\" name=\"dx\"/>\n"
+"      <arg direction=\"in\" type=\"i\" name=\"dy\"/>\n"
+"    </method>\n"
+"    <method name=\"releasePointerArrow\">\n"
+"      <arg direction=\"in\" type=\"i\" name=\"dx\"/>\n"
+"      <arg direction=\"in\" type=\"i\" name=\"dy\"/>\n"
+"    </method>\n"
+"    <method name=\"setOverlayVisible\">\n"
+"      <arg direction=\"in\" type=\"b\" name=\"visible\"/>\n"
+"    </method>\n"
 "  </interface>\n"
         "")
 public:
@@ -176,6 +191,9 @@ public: // PROPERTIES
     bool inputSuppressed() const;
     void setInputSuppressed(bool value);
 
+    Q_PROPERTY(bool overlayVisible READ overlayVisible)
+    bool overlayVisible() const;
+
     Q_PROPERTY(bool pointerNavigationEnabled READ pointerNavigationEnabled WRITE setPointerNavigationEnabled)
     bool pointerNavigationEnabled() const;
     void setPointerNavigationEnabled(bool value);
@@ -186,6 +204,7 @@ public Q_SLOTS: // METHODS
     void emitPointerClick(int button);
     void emitPointerDelta(double dx, double dy);
     void endIgnoreSuppression();
+    void holdPointerArrow(int dx, int dy);
     bool isActiveSource();
     bool isCecControllerConnected();
     bool isSdlControllerConnected();
@@ -193,6 +212,7 @@ public Q_SLOTS: // METHODS
     int queryAudioStatus();
     QString queryDeviceOsdName(int logicalAddress);
     int queryDevicePowerStatus(int logicalAddress);
+    void releasePointerArrow(int dx, int dy);
     bool sendActiveSource();
     bool sendImageViewOn(int logicalAddress);
     int sendMuteToggle();
@@ -201,6 +221,7 @@ public Q_SLOTS: // METHODS
     int sendVolumeDown();
     int sendVolumeUp();
     void setControllerEnabled(const QString &uniqueIdentifier, bool enabled);
+    void setOverlayVisible(bool visible);
     void setStartButtonEnabledWhenSuppressed(const QString &uniqueIdentifier, bool enabled);
 Q_SIGNALS: // SIGNALS
     void autoSuppressInputChanged(bool enabled);
@@ -213,6 +234,7 @@ Q_SIGNALS: // SIGNALS
     void hdmiPortChanged(int port);
     void homeActionRequested();
     void inputSuppressedChanged(bool suppressed, bool automatic);
+    void overlayVisibleChanged(bool visible);
     void pointerNavigationEnabledChanged(bool enabled);
     void sdlControllerAdded(const QString &name);
     void sdlControllerRemoved(const QString &name);

@@ -47,6 +47,12 @@ public:
     // back to normal app navigation.
     Q_INVOKABLE void setCursorShortcuts(bool active);
 
+private Q_SLOTS:
+    void cursorShortcutPressed(const QString &component, const QString &name, qlonglong timestamp);
+    void cursorShortcutRepeated(const QString &component, const QString &name, qlonglong timestamp);
+    void cursorShortcutReleased(const QString &component, const QString &name, qlonglong timestamp);
+
+
 Q_SIGNALS:
     void toggleSettingsOverlay();
     void toggleTasksOverlay();

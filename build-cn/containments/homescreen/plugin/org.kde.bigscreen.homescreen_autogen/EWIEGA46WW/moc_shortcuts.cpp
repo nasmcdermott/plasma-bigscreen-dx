@@ -51,6 +51,12 @@ template <> constexpr inline auto Shortcuts::qt_create_metaobjectdata<qt_meta_ta
         "cursorClick",
         "button",
         "cursorOff",
+        "cursorShortcutPressed",
+        "component",
+        "name",
+        "timestamp",
+        "cursorShortcutRepeated",
+        "cursorShortcutReleased",
         "setCursorShortcuts",
         "active"
     };
@@ -76,9 +82,21 @@ template <> constexpr inline auto Shortcuts::qt_create_metaobjectdata<qt_meta_ta
         }}),
         // Signal 'cursorOff'
         QtMocHelpers::SignalData<void()>(12, 2, QMC::AccessPublic, QMetaType::Void),
+        // Slot 'cursorShortcutPressed'
+        QtMocHelpers::SlotData<void(const QString &, const QString &, qlonglong)>(13, 2, QMC::AccessPrivate, QMetaType::Void, {{
+            { QMetaType::QString, 14 }, { QMetaType::QString, 15 }, { QMetaType::LongLong, 16 },
+        }}),
+        // Slot 'cursorShortcutRepeated'
+        QtMocHelpers::SlotData<void(const QString &, const QString &, qlonglong)>(17, 2, QMC::AccessPrivate, QMetaType::Void, {{
+            { QMetaType::QString, 14 }, { QMetaType::QString, 15 }, { QMetaType::LongLong, 16 },
+        }}),
+        // Slot 'cursorShortcutReleased'
+        QtMocHelpers::SlotData<void(const QString &, const QString &, qlonglong)>(18, 2, QMC::AccessPrivate, QMetaType::Void, {{
+            { QMetaType::QString, 14 }, { QMetaType::QString, 15 }, { QMetaType::LongLong, 16 },
+        }}),
         // Method 'setCursorShortcuts'
-        QtMocHelpers::MethodData<void(bool)>(13, 2, QMC::AccessPublic, QMetaType::Void, {{
-            { QMetaType::Bool, 14 },
+        QtMocHelpers::MethodData<void(bool)>(19, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Bool, 20 },
         }}),
     };
     QtMocHelpers::UintData qt_properties {
@@ -111,7 +129,10 @@ void Shortcuts::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, v
         case 5: _t->cursorNudge((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2]))); break;
         case 6: _t->cursorClick((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
         case 7: _t->cursorOff(); break;
-        case 8: _t->setCursorShortcuts((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1]))); break;
+        case 8: _t->cursorShortcutPressed((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<qlonglong>>(_a[3]))); break;
+        case 9: _t->cursorShortcutRepeated((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<qlonglong>>(_a[3]))); break;
+        case 10: _t->cursorShortcutReleased((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<qlonglong>>(_a[3]))); break;
+        case 11: _t->setCursorShortcuts((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1]))); break;
         default: ;
         }
     }
@@ -154,14 +175,14 @@ int Shortcuts::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 9)
+        if (_id < 12)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 9;
+        _id -= 12;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 9)
+        if (_id < 12)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 9;
+        _id -= 12;
     }
     return _id;
 }

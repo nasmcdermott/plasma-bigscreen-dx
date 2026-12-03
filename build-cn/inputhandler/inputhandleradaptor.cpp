@@ -111,6 +111,12 @@ void InputhandlerAdaptor::setInputSuppressed(bool value)
     parent()->setProperty("inputSuppressed", QVariant::fromValue(value));
 }
 
+bool InputhandlerAdaptor::overlayVisible() const
+{
+    // get the value of property overlayVisible
+    return qvariant_cast< bool >(parent()->property("overlayVisible"));
+}
+
 bool InputhandlerAdaptor::pointerNavigationEnabled() const
 {
     // get the value of property pointerNavigationEnabled
@@ -153,6 +159,12 @@ void InputhandlerAdaptor::endIgnoreSuppression()
     parent()->endIgnoreSuppression();
 }
 
+void InputhandlerAdaptor::holdPointerArrow(int dx, int dy)
+{
+    // handle method call org.kde.plasma.bigscreen.inputhandler.holdPointerArrow
+    parent()->holdPointerArrow(dx, dy);
+}
+
 bool InputhandlerAdaptor::isActiveSource()
 {
     // handle method call org.kde.plasma.bigscreen.inputhandler.isActiveSource
@@ -193,6 +205,12 @@ int InputhandlerAdaptor::queryDevicePowerStatus(int logicalAddress)
 {
     // handle method call org.kde.plasma.bigscreen.inputhandler.queryDevicePowerStatus
     return parent()->queryDevicePowerStatus(logicalAddress);
+}
+
+void InputhandlerAdaptor::releasePointerArrow(int dx, int dy)
+{
+    // handle method call org.kde.plasma.bigscreen.inputhandler.releasePointerArrow
+    parent()->releasePointerArrow(dx, dy);
 }
 
 bool InputhandlerAdaptor::sendActiveSource()
@@ -241,6 +259,12 @@ void InputhandlerAdaptor::setControllerEnabled(const QString &uniqueIdentifier, 
 {
     // handle method call org.kde.plasma.bigscreen.inputhandler.setControllerEnabled
     parent()->setControllerEnabled(uniqueIdentifier, enabled);
+}
+
+void InputhandlerAdaptor::setOverlayVisible(bool visible)
+{
+    // handle method call org.kde.plasma.bigscreen.inputhandler.setOverlayVisible
+    parent()->setOverlayVisible(visible);
 }
 
 void InputhandlerAdaptor::setStartButtonEnabledWhenSuppressed(const QString &uniqueIdentifier, bool enabled)

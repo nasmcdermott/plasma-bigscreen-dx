@@ -51,70 +51,80 @@ template <> constexpr inline auto InputhandlerAdaptor::qt_create_metaobjectdata<
         "b\" name=\"gameControllerEnabled\"/>\n    <property access=\"readw"
         "rite\" type=\"b\" name=\"cecEnabled\"/>\n    <property access=\"re"
         "adwrite\" type=\"b\" name=\"pointerNavigationEnabled\"/>\n    <pro"
-        "perty access=\"readwrite\" type=\"i\" name=\"hdmiPort\"/>\n    <si"
-        "gnal name=\"sdlControllerAdded\">\n      <arg direction=\"out\" ty"
-        "pe=\"s\" name=\"name\"/>\n    </signal>\n    <signal name=\"sdlCon"
-        "trollerRemoved\">\n      <arg direction=\"out\" type=\"s\" name=\""
-        "name\"/>\n    </signal>\n    <signal name=\"cecControllerAdded\">\n"
-        "      <arg direction=\"out\" type=\"s\" name=\"name\"/>\n    </sig"
-        "nal>\n    <signal name=\"cecControllerRemoved\">\n      <arg direc"
-        "tion=\"out\" type=\"s\" name=\"name\"/>\n    </signal>\n    <signa"
-        "l name=\"inputSuppressedChanged\">\n      <arg direction=\"out\" t"
-        "ype=\"b\" name=\"suppressed\"/>\n      <arg direction=\"out\" type"
-        "=\"b\" name=\"automatic\"/>\n    </signal>\n    <signal name=\"aut"
-        "oSuppressInputChanged\">\n      <arg direction=\"out\" type=\"b\" "
-        "name=\"enabled\"/>\n    </signal>\n    <signal name=\"homeActionRe"
-        "quested\"/>\n    <signal name=\"enabledChanged\">\n      <arg dire"
-        "ction=\"out\" type=\"b\" name=\"enabled\"/>\n    </signal>\n    <s"
-        "ignal name=\"gameControllerEnabledChanged\">\n      <arg direction"
-        "=\"out\" type=\"b\" name=\"enabled\"/>\n    </signal>\n    <signal"
-        " name=\"pointerNavigationEnabledChanged\">\n      <arg direction=\""
-        "out\" type=\"b\" name=\"enabled\"/>\n    </signal>\n    <signal na"
-        "me=\"cecEnabledChanged\">\n      <arg direction=\"out\" type=\"b\""
-        " name=\"enabled\"/>\n    </signal>\n    <signal name=\"hdmiPortCha"
-        "nged\">\n      <arg direction=\"out\" type=\"i\" name=\"port\"/>\n"
-        "    </signal>\n    <signal name=\"connectedControllersChanged\"/>\n"
-        "    <method name=\"isSdlControllerConnected\">\n      <arg directi"
-        "on=\"out\" type=\"b\"/>\n    </method>\n    <method name=\"isCecCo"
-        "ntrollerConnected\">\n      <arg direction=\"out\" type=\"b\"/>\n "
-        "   </method>\n    <method name=\"connectedControllers\">\n      <a"
-        "rg direction=\"out\" type=\"av\"/>\n    </method>\n    <method nam"
-        "e=\"beginIgnoreSuppression\"/>\n    <method name=\"endIgnoreSuppre"
-        "ssion\"/>\n    <method name=\"setControllerEnabled\">\n      <arg "
-        "direction=\"in\" type=\"s\" name=\"uniqueIdentifier\"/>\n      <ar"
-        "g direction=\"in\" type=\"b\" name=\"enabled\"/>\n    </method>\n "
-        "   <method name=\"setStartButtonEnabledWhenSuppressed\">\n      <a"
-        "rg direction=\"in\" type=\"s\" name=\"uniqueIdentifier\"/>\n      "
-        "<arg direction=\"in\" type=\"b\" name=\"enabled\"/>\n    </method>"
-        "\n    <method name=\"sendSdlControllerRumble\">\n      <arg direct"
-        "ion=\"out\" type=\"b\"/>\n      <arg direction=\"in\" type=\"i\" n"
-        "ame=\"lowFreq\"/>\n      <arg direction=\"in\" type=\"i\" name=\"h"
-        "ighFreq\"/>\n      <arg direction=\"in\" type=\"i\" name=\"duratio"
-        "nMs\"/>\n    </method>\n    <method name=\"sendStandby\">\n      <"
-        "arg direction=\"out\" type=\"b\"/>\n      <arg direction=\"in\" ty"
-        "pe=\"i\" name=\"logicalAddress\"/>\n    </method>\n    <method nam"
-        "e=\"sendImageViewOn\">\n      <arg direction=\"out\" type=\"b\"/>\n"
-        "      <arg direction=\"in\" type=\"i\" name=\"logicalAddress\"/>\n"
-        "    </method>\n    <method name=\"sendActiveSource\">\n      <arg "
-        "direction=\"out\" type=\"b\"/>\n    </method>\n    <method name=\""
-        "queryDevicePowerStatus\">\n      <arg direction=\"out\" type=\"i\""
-        "/>\n      <arg direction=\"in\" type=\"i\" name=\"logicalAddress\""
-        "/>\n    </method>\n    <method name=\"queryActiveSource\">\n      "
-        "<arg direction=\"out\" type=\"i\"/>\n    </method>\n    <method na"
-        "me=\"isActiveSource\">\n      <arg direction=\"out\" type=\"b\"/>\n"
-        "    </method>\n    <method name=\"queryDeviceOsdName\">\n      <ar"
-        "g direction=\"out\" type=\"s\"/>\n      <arg direction=\"in\" type"
-        "=\"i\" name=\"logicalAddress\"/>\n    </method>\n    <method name="
-        "\"sendVolumeUp\">\n      <arg direction=\"out\" type=\"i\"/>\n    "
-        "</method>\n    <method name=\"sendVolumeDown\">\n      <arg direct"
-        "ion=\"out\" type=\"i\"/>\n    </method>\n    <method name=\"sendMu"
-        "teToggle\">\n      <arg direction=\"out\" type=\"i\"/>\n    </meth"
-        "od>\n    <method name=\"queryAudioStatus\">\n      <arg direction="
-        "\"out\" type=\"i\"/>\n    </method>\n    <method name=\"emitPointe"
-        "rDelta\">\n      <arg direction=\"in\" type=\"d\" name=\"dx\"/>\n "
-        "     <arg direction=\"in\" type=\"d\" name=\"dy\"/>\n    </method>"
-        "\n    <method name=\"emitPointerClick\">\n      <arg direction=\"i"
-        "n\" type=\"i\" name=\"button\"/>\n    </method>\n  </interface>\n",
+        "perty access=\"readwrite\" type=\"i\" name=\"hdmiPort\"/>\n    <pr"
+        "operty access=\"read\" type=\"b\" name=\"overlayVisible\"/>\n    <"
+        "signal name=\"sdlControllerAdded\">\n      <arg direction=\"out\" "
+        "type=\"s\" name=\"name\"/>\n    </signal>\n    <signal name=\"sdlC"
+        "ontrollerRemoved\">\n      <arg direction=\"out\" type=\"s\" name="
+        "\"name\"/>\n    </signal>\n    <signal name=\"cecControllerAdded\""
+        ">\n      <arg direction=\"out\" type=\"s\" name=\"name\"/>\n    </"
+        "signal>\n    <signal name=\"cecControllerRemoved\">\n      <arg di"
+        "rection=\"out\" type=\"s\" name=\"name\"/>\n    </signal>\n    <si"
+        "gnal name=\"inputSuppressedChanged\">\n      <arg direction=\"out\""
+        " type=\"b\" name=\"suppressed\"/>\n      <arg direction=\"out\" ty"
+        "pe=\"b\" name=\"automatic\"/>\n    </signal>\n    <signal name=\"a"
+        "utoSuppressInputChanged\">\n      <arg direction=\"out\" type=\"b\""
+        " name=\"enabled\"/>\n    </signal>\n    <signal name=\"homeActionR"
+        "equested\"/>\n    <signal name=\"enabledChanged\">\n      <arg dir"
+        "ection=\"out\" type=\"b\" name=\"enabled\"/>\n    </signal>\n    <"
+        "signal name=\"gameControllerEnabledChanged\">\n      <arg directio"
+        "n=\"out\" type=\"b\" name=\"enabled\"/>\n    </signal>\n    <signa"
+        "l name=\"pointerNavigationEnabledChanged\">\n      <arg direction="
+        "\"out\" type=\"b\" name=\"enabled\"/>\n    </signal>\n    <signal "
+        "name=\"overlayVisibleChanged\">\n      <arg direction=\"out\" type"
+        "=\"b\" name=\"visible\"/>\n    </signal>\n    <signal name=\"cecEn"
+        "abledChanged\">\n      <arg direction=\"out\" type=\"b\" name=\"en"
+        "abled\"/>\n    </signal>\n    <signal name=\"hdmiPortChanged\">\n "
+        "     <arg direction=\"out\" type=\"i\" name=\"port\"/>\n    </sign"
+        "al>\n    <signal name=\"connectedControllersChanged\"/>\n    <meth"
+        "od name=\"isSdlControllerConnected\">\n      <arg direction=\"out\""
+        " type=\"b\"/>\n    </method>\n    <method name=\"isCecControllerCo"
+        "nnected\">\n      <arg direction=\"out\" type=\"b\"/>\n    </metho"
+        "d>\n    <method name=\"connectedControllers\">\n      <arg directi"
+        "on=\"out\" type=\"av\"/>\n    </method>\n    <method name=\"beginI"
+        "gnoreSuppression\"/>\n    <method name=\"endIgnoreSuppression\"/>\n"
+        "    <method name=\"setControllerEnabled\">\n      <arg direction=\""
+        "in\" type=\"s\" name=\"uniqueIdentifier\"/>\n      <arg direction="
+        "\"in\" type=\"b\" name=\"enabled\"/>\n    </method>\n    <method n"
+        "ame=\"setStartButtonEnabledWhenSuppressed\">\n      <arg direction"
+        "=\"in\" type=\"s\" name=\"uniqueIdentifier\"/>\n      <arg directi"
+        "on=\"in\" type=\"b\" name=\"enabled\"/>\n    </method>\n    <metho"
+        "d name=\"sendSdlControllerRumble\">\n      <arg direction=\"out\" "
+        "type=\"b\"/>\n      <arg direction=\"in\" type=\"i\" name=\"lowFre"
+        "q\"/>\n      <arg direction=\"in\" type=\"i\" name=\"highFreq\"/>\n"
+        "      <arg direction=\"in\" type=\"i\" name=\"durationMs\"/>\n    "
+        "</method>\n    <method name=\"sendStandby\">\n      <arg direction"
+        "=\"out\" type=\"b\"/>\n      <arg direction=\"in\" type=\"i\" name"
+        "=\"logicalAddress\"/>\n    </method>\n    <method name=\"sendImage"
+        "ViewOn\">\n      <arg direction=\"out\" type=\"b\"/>\n      <arg d"
+        "irection=\"in\" type=\"i\" name=\"logicalAddress\"/>\n    </method"
+        ">\n    <method name=\"sendActiveSource\">\n      <arg direction=\""
+        "out\" type=\"b\"/>\n    </method>\n    <method name=\"queryDeviceP"
+        "owerStatus\">\n      <arg direction=\"out\" type=\"i\"/>\n      <a"
+        "rg direction=\"in\" type=\"i\" name=\"logicalAddress\"/>\n    </me"
+        "thod>\n    <method name=\"queryActiveSource\">\n      <arg directi"
+        "on=\"out\" type=\"i\"/>\n    </method>\n    <method name=\"isActiv"
+        "eSource\">\n      <arg direction=\"out\" type=\"b\"/>\n    </metho"
+        "d>\n    <method name=\"queryDeviceOsdName\">\n      <arg direction"
+        "=\"out\" type=\"s\"/>\n      <arg direction=\"in\" type=\"i\" name"
+        "=\"logicalAddress\"/>\n    </method>\n    <method name=\"sendVolum"
+        "eUp\">\n      <arg direction=\"out\" type=\"i\"/>\n    </method>\n"
+        "    <method name=\"sendVolumeDown\">\n      <arg direction=\"out\""
+        " type=\"i\"/>\n    </method>\n    <method name=\"sendMuteToggle\">"
+        "\n      <arg direction=\"out\" type=\"i\"/>\n    </method>\n    <m"
+        "ethod name=\"queryAudioStatus\">\n      <arg direction=\"out\" typ"
+        "e=\"i\"/>\n    </method>\n    <method name=\"emitPointerDelta\">\n"
+        "      <arg direction=\"in\" type=\"d\" name=\"dx\"/>\n      <arg d"
+        "irection=\"in\" type=\"d\" name=\"dy\"/>\n    </method>\n    <meth"
+        "od name=\"emitPointerClick\">\n      <arg direction=\"in\" type=\""
+        "i\" name=\"button\"/>\n    </method>\n    <method name=\"holdPoint"
+        "erArrow\">\n      <arg direction=\"in\" type=\"i\" name=\"dx\"/>\n"
+        "      <arg direction=\"in\" type=\"i\" name=\"dy\"/>\n    </method"
+        ">\n    <method name=\"releasePointerArrow\">\n      <arg direction"
+        "=\"in\" type=\"i\" name=\"dx\"/>\n      <arg direction=\"in\" type"
+        "=\"i\" name=\"dy\"/>\n    </method>\n    <method name=\"setOverlay"
+        "Visible\">\n      <arg direction=\"in\" type=\"b\" name=\"visible\""
+        "/>\n    </method>\n  </interface>\n",
         "autoSuppressInputChanged",
         "",
         "enabled",
@@ -131,6 +141,8 @@ template <> constexpr inline auto InputhandlerAdaptor::qt_create_metaobjectdata<
         "inputSuppressedChanged",
         "suppressed",
         "automatic",
+        "overlayVisibleChanged",
+        "visible",
         "pointerNavigationEnabledChanged",
         "sdlControllerAdded",
         "sdlControllerRemoved",
@@ -143,6 +155,7 @@ template <> constexpr inline auto InputhandlerAdaptor::qt_create_metaobjectdata<
         "dx",
         "dy",
         "endIgnoreSuppression",
+        "holdPointerArrow",
         "isActiveSource",
         "isCecControllerConnected",
         "isSdlControllerConnected",
@@ -151,6 +164,7 @@ template <> constexpr inline auto InputhandlerAdaptor::qt_create_metaobjectdata<
         "queryDeviceOsdName",
         "logicalAddress",
         "queryDevicePowerStatus",
+        "releasePointerArrow",
         "sendActiveSource",
         "sendImageViewOn",
         "sendMuteToggle",
@@ -163,6 +177,7 @@ template <> constexpr inline auto InputhandlerAdaptor::qt_create_metaobjectdata<
         "sendVolumeUp",
         "setControllerEnabled",
         "uniqueIdentifier",
+        "setOverlayVisible",
         "setStartButtonEnabledWhenSuppressed",
         "autoSuppressInput",
         "cecEnabled",
@@ -170,6 +185,7 @@ template <> constexpr inline auto InputhandlerAdaptor::qt_create_metaobjectdata<
         "hdmiPort",
         "inputManuallySuppressed",
         "inputSuppressed",
+        "overlayVisible",
         "pointerNavigationEnabled"
     };
 
@@ -210,96 +226,114 @@ template <> constexpr inline auto InputhandlerAdaptor::qt_create_metaobjectdata<
         QtMocHelpers::SignalData<void(bool, bool)>(18, 6, QMC::AccessPublic, QMetaType::Void, {{
             { QMetaType::Bool, 19 }, { QMetaType::Bool, 20 },
         }}),
-        // Signal 'pointerNavigationEnabledChanged'
+        // Signal 'overlayVisibleChanged'
         QtMocHelpers::SignalData<void(bool)>(21, 6, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Bool, 22 },
+        }}),
+        // Signal 'pointerNavigationEnabledChanged'
+        QtMocHelpers::SignalData<void(bool)>(23, 6, QMC::AccessPublic, QMetaType::Void, {{
             { QMetaType::Bool, 7 },
         }}),
         // Signal 'sdlControllerAdded'
-        QtMocHelpers::SignalData<void(const QString &)>(22, 6, QMC::AccessPublic, QMetaType::Void, {{
+        QtMocHelpers::SignalData<void(const QString &)>(24, 6, QMC::AccessPublic, QMetaType::Void, {{
             { QMetaType::QString, 9 },
         }}),
         // Signal 'sdlControllerRemoved'
-        QtMocHelpers::SignalData<void(const QString &)>(23, 6, QMC::AccessPublic, QMetaType::Void, {{
+        QtMocHelpers::SignalData<void(const QString &)>(25, 6, QMC::AccessPublic, QMetaType::Void, {{
             { QMetaType::QString, 9 },
         }}),
         // Slot 'beginIgnoreSuppression'
-        QtMocHelpers::SlotData<void()>(24, 6, QMC::AccessPublic, QMetaType::Void),
+        QtMocHelpers::SlotData<void()>(26, 6, QMC::AccessPublic, QMetaType::Void),
         // Slot 'connectedControllers'
-        QtMocHelpers::SlotData<QVariantList()>(25, 6, QMC::AccessPublic, 0x80000000 | 26),
+        QtMocHelpers::SlotData<QVariantList()>(27, 6, QMC::AccessPublic, 0x80000000 | 28),
         // Slot 'emitPointerClick'
-        QtMocHelpers::SlotData<void(int)>(27, 6, QMC::AccessPublic, QMetaType::Void, {{
-            { QMetaType::Int, 28 },
+        QtMocHelpers::SlotData<void(int)>(29, 6, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 30 },
         }}),
         // Slot 'emitPointerDelta'
-        QtMocHelpers::SlotData<void(double, double)>(29, 6, QMC::AccessPublic, QMetaType::Void, {{
-            { QMetaType::Double, 30 }, { QMetaType::Double, 31 },
+        QtMocHelpers::SlotData<void(double, double)>(31, 6, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Double, 32 }, { QMetaType::Double, 33 },
         }}),
         // Slot 'endIgnoreSuppression'
-        QtMocHelpers::SlotData<void()>(32, 6, QMC::AccessPublic, QMetaType::Void),
+        QtMocHelpers::SlotData<void()>(34, 6, QMC::AccessPublic, QMetaType::Void),
+        // Slot 'holdPointerArrow'
+        QtMocHelpers::SlotData<void(int, int)>(35, 6, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 32 }, { QMetaType::Int, 33 },
+        }}),
         // Slot 'isActiveSource'
-        QtMocHelpers::SlotData<bool()>(33, 6, QMC::AccessPublic, QMetaType::Bool),
+        QtMocHelpers::SlotData<bool()>(36, 6, QMC::AccessPublic, QMetaType::Bool),
         // Slot 'isCecControllerConnected'
-        QtMocHelpers::SlotData<bool()>(34, 6, QMC::AccessPublic, QMetaType::Bool),
+        QtMocHelpers::SlotData<bool()>(37, 6, QMC::AccessPublic, QMetaType::Bool),
         // Slot 'isSdlControllerConnected'
-        QtMocHelpers::SlotData<bool()>(35, 6, QMC::AccessPublic, QMetaType::Bool),
+        QtMocHelpers::SlotData<bool()>(38, 6, QMC::AccessPublic, QMetaType::Bool),
         // Slot 'queryActiveSource'
-        QtMocHelpers::SlotData<int()>(36, 6, QMC::AccessPublic, QMetaType::Int),
+        QtMocHelpers::SlotData<int()>(39, 6, QMC::AccessPublic, QMetaType::Int),
         // Slot 'queryAudioStatus'
-        QtMocHelpers::SlotData<int()>(37, 6, QMC::AccessPublic, QMetaType::Int),
+        QtMocHelpers::SlotData<int()>(40, 6, QMC::AccessPublic, QMetaType::Int),
         // Slot 'queryDeviceOsdName'
-        QtMocHelpers::SlotData<QString(int)>(38, 6, QMC::AccessPublic, QMetaType::QString, {{
-            { QMetaType::Int, 39 },
+        QtMocHelpers::SlotData<QString(int)>(41, 6, QMC::AccessPublic, QMetaType::QString, {{
+            { QMetaType::Int, 42 },
         }}),
         // Slot 'queryDevicePowerStatus'
-        QtMocHelpers::SlotData<int(int)>(40, 6, QMC::AccessPublic, QMetaType::Int, {{
-            { QMetaType::Int, 39 },
+        QtMocHelpers::SlotData<int(int)>(43, 6, QMC::AccessPublic, QMetaType::Int, {{
+            { QMetaType::Int, 42 },
+        }}),
+        // Slot 'releasePointerArrow'
+        QtMocHelpers::SlotData<void(int, int)>(44, 6, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 32 }, { QMetaType::Int, 33 },
         }}),
         // Slot 'sendActiveSource'
-        QtMocHelpers::SlotData<bool()>(41, 6, QMC::AccessPublic, QMetaType::Bool),
+        QtMocHelpers::SlotData<bool()>(45, 6, QMC::AccessPublic, QMetaType::Bool),
         // Slot 'sendImageViewOn'
-        QtMocHelpers::SlotData<bool(int)>(42, 6, QMC::AccessPublic, QMetaType::Bool, {{
-            { QMetaType::Int, 39 },
+        QtMocHelpers::SlotData<bool(int)>(46, 6, QMC::AccessPublic, QMetaType::Bool, {{
+            { QMetaType::Int, 42 },
         }}),
         // Slot 'sendMuteToggle'
-        QtMocHelpers::SlotData<int()>(43, 6, QMC::AccessPublic, QMetaType::Int),
+        QtMocHelpers::SlotData<int()>(47, 6, QMC::AccessPublic, QMetaType::Int),
         // Slot 'sendSdlControllerRumble'
-        QtMocHelpers::SlotData<bool(int, int, int)>(44, 6, QMC::AccessPublic, QMetaType::Bool, {{
-            { QMetaType::Int, 45 }, { QMetaType::Int, 46 }, { QMetaType::Int, 47 },
+        QtMocHelpers::SlotData<bool(int, int, int)>(48, 6, QMC::AccessPublic, QMetaType::Bool, {{
+            { QMetaType::Int, 49 }, { QMetaType::Int, 50 }, { QMetaType::Int, 51 },
         }}),
         // Slot 'sendStandby'
-        QtMocHelpers::SlotData<bool(int)>(48, 6, QMC::AccessPublic, QMetaType::Bool, {{
-            { QMetaType::Int, 39 },
+        QtMocHelpers::SlotData<bool(int)>(52, 6, QMC::AccessPublic, QMetaType::Bool, {{
+            { QMetaType::Int, 42 },
         }}),
         // Slot 'sendVolumeDown'
-        QtMocHelpers::SlotData<int()>(49, 6, QMC::AccessPublic, QMetaType::Int),
+        QtMocHelpers::SlotData<int()>(53, 6, QMC::AccessPublic, QMetaType::Int),
         // Slot 'sendVolumeUp'
-        QtMocHelpers::SlotData<int()>(50, 6, QMC::AccessPublic, QMetaType::Int),
+        QtMocHelpers::SlotData<int()>(54, 6, QMC::AccessPublic, QMetaType::Int),
         // Slot 'setControllerEnabled'
-        QtMocHelpers::SlotData<void(const QString &, bool)>(51, 6, QMC::AccessPublic, QMetaType::Void, {{
-            { QMetaType::QString, 52 }, { QMetaType::Bool, 7 },
+        QtMocHelpers::SlotData<void(const QString &, bool)>(55, 6, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::QString, 56 }, { QMetaType::Bool, 7 },
+        }}),
+        // Slot 'setOverlayVisible'
+        QtMocHelpers::SlotData<void(bool)>(57, 6, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Bool, 22 },
         }}),
         // Slot 'setStartButtonEnabledWhenSuppressed'
-        QtMocHelpers::SlotData<void(const QString &, bool)>(53, 6, QMC::AccessPublic, QMetaType::Void, {{
-            { QMetaType::QString, 52 }, { QMetaType::Bool, 7 },
+        QtMocHelpers::SlotData<void(const QString &, bool)>(58, 6, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::QString, 56 }, { QMetaType::Bool, 7 },
         }}),
     };
     QtMocHelpers::UintData qt_properties {
         // property 'autoSuppressInput'
-        QtMocHelpers::PropertyData<bool>(54, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet),
+        QtMocHelpers::PropertyData<bool>(59, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet),
         // property 'cecEnabled'
-        QtMocHelpers::PropertyData<bool>(55, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet),
+        QtMocHelpers::PropertyData<bool>(60, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet),
         // property 'enabled'
         QtMocHelpers::PropertyData<bool>(7, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet),
         // property 'gameControllerEnabled'
-        QtMocHelpers::PropertyData<bool>(56, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet),
+        QtMocHelpers::PropertyData<bool>(61, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet),
         // property 'hdmiPort'
-        QtMocHelpers::PropertyData<int>(57, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet),
+        QtMocHelpers::PropertyData<int>(62, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet),
         // property 'inputManuallySuppressed'
-        QtMocHelpers::PropertyData<bool>(58, QMetaType::Bool, QMC::DefaultPropertyFlags),
+        QtMocHelpers::PropertyData<bool>(63, QMetaType::Bool, QMC::DefaultPropertyFlags),
         // property 'inputSuppressed'
-        QtMocHelpers::PropertyData<bool>(59, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet),
+        QtMocHelpers::PropertyData<bool>(64, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet),
+        // property 'overlayVisible'
+        QtMocHelpers::PropertyData<bool>(65, QMetaType::Bool, QMC::DefaultPropertyFlags),
         // property 'pointerNavigationEnabled'
-        QtMocHelpers::PropertyData<bool>(60, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet),
+        QtMocHelpers::PropertyData<bool>(66, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet),
     };
     QtMocHelpers::UintData qt_enums {
     };
@@ -336,45 +370,49 @@ void InputhandlerAdaptor::qt_static_metacall(QObject *_o, QMetaObject::Call _c, 
         case 7: _t->hdmiPortChanged((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
         case 8: _t->homeActionRequested(); break;
         case 9: _t->inputSuppressedChanged((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2]))); break;
-        case 10: _t->pointerNavigationEnabledChanged((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1]))); break;
-        case 11: _t->sdlControllerAdded((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1]))); break;
-        case 12: _t->sdlControllerRemoved((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1]))); break;
-        case 13: _t->beginIgnoreSuppression(); break;
-        case 14: { QVariantList _r = _t->connectedControllers();
+        case 10: _t->overlayVisibleChanged((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1]))); break;
+        case 11: _t->pointerNavigationEnabledChanged((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1]))); break;
+        case 12: _t->sdlControllerAdded((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1]))); break;
+        case 13: _t->sdlControllerRemoved((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1]))); break;
+        case 14: _t->beginIgnoreSuppression(); break;
+        case 15: { QVariantList _r = _t->connectedControllers();
             if (_a[0]) *reinterpret_cast<QVariantList*>(_a[0]) = std::move(_r); }  break;
-        case 15: _t->emitPointerClick((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
-        case 16: _t->emitPointerDelta((*reinterpret_cast<std::add_pointer_t<double>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<double>>(_a[2]))); break;
-        case 17: _t->endIgnoreSuppression(); break;
-        case 18: { bool _r = _t->isActiveSource();
+        case 16: _t->emitPointerClick((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
+        case 17: _t->emitPointerDelta((*reinterpret_cast<std::add_pointer_t<double>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<double>>(_a[2]))); break;
+        case 18: _t->endIgnoreSuppression(); break;
+        case 19: _t->holdPointerArrow((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2]))); break;
+        case 20: { bool _r = _t->isActiveSource();
             if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
-        case 19: { bool _r = _t->isCecControllerConnected();
+        case 21: { bool _r = _t->isCecControllerConnected();
             if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
-        case 20: { bool _r = _t->isSdlControllerConnected();
+        case 22: { bool _r = _t->isSdlControllerConnected();
             if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
-        case 21: { int _r = _t->queryActiveSource();
+        case 23: { int _r = _t->queryActiveSource();
             if (_a[0]) *reinterpret_cast<int*>(_a[0]) = std::move(_r); }  break;
-        case 22: { int _r = _t->queryAudioStatus();
+        case 24: { int _r = _t->queryAudioStatus();
             if (_a[0]) *reinterpret_cast<int*>(_a[0]) = std::move(_r); }  break;
-        case 23: { QString _r = _t->queryDeviceOsdName((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])));
+        case 25: { QString _r = _t->queryDeviceOsdName((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])));
             if (_a[0]) *reinterpret_cast<QString*>(_a[0]) = std::move(_r); }  break;
-        case 24: { int _r = _t->queryDevicePowerStatus((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])));
+        case 26: { int _r = _t->queryDevicePowerStatus((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])));
             if (_a[0]) *reinterpret_cast<int*>(_a[0]) = std::move(_r); }  break;
-        case 25: { bool _r = _t->sendActiveSource();
+        case 27: _t->releasePointerArrow((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2]))); break;
+        case 28: { bool _r = _t->sendActiveSource();
             if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
-        case 26: { bool _r = _t->sendImageViewOn((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])));
+        case 29: { bool _r = _t->sendImageViewOn((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])));
             if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
-        case 27: { int _r = _t->sendMuteToggle();
+        case 30: { int _r = _t->sendMuteToggle();
             if (_a[0]) *reinterpret_cast<int*>(_a[0]) = std::move(_r); }  break;
-        case 28: { bool _r = _t->sendSdlControllerRumble((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[3])));
+        case 31: { bool _r = _t->sendSdlControllerRumble((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[3])));
             if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
-        case 29: { bool _r = _t->sendStandby((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])));
+        case 32: { bool _r = _t->sendStandby((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])));
             if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
-        case 30: { int _r = _t->sendVolumeDown();
+        case 33: { int _r = _t->sendVolumeDown();
             if (_a[0]) *reinterpret_cast<int*>(_a[0]) = std::move(_r); }  break;
-        case 31: { int _r = _t->sendVolumeUp();
+        case 34: { int _r = _t->sendVolumeUp();
             if (_a[0]) *reinterpret_cast<int*>(_a[0]) = std::move(_r); }  break;
-        case 32: _t->setControllerEnabled((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2]))); break;
-        case 33: _t->setStartButtonEnabledWhenSuppressed((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2]))); break;
+        case 35: _t->setControllerEnabled((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2]))); break;
+        case 36: _t->setOverlayVisible((*reinterpret_cast<std::add_pointer_t<bool>>(_a[1]))); break;
+        case 37: _t->setStartButtonEnabledWhenSuppressed((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2]))); break;
         default: ;
         }
     }
@@ -399,11 +437,13 @@ void InputhandlerAdaptor::qt_static_metacall(QObject *_o, QMetaObject::Call _c, 
             return;
         if (QtMocHelpers::indexOfMethod<void (InputhandlerAdaptor::*)(bool , bool )>(_a, &InputhandlerAdaptor::inputSuppressedChanged, 9))
             return;
-        if (QtMocHelpers::indexOfMethod<void (InputhandlerAdaptor::*)(bool )>(_a, &InputhandlerAdaptor::pointerNavigationEnabledChanged, 10))
+        if (QtMocHelpers::indexOfMethod<void (InputhandlerAdaptor::*)(bool )>(_a, &InputhandlerAdaptor::overlayVisibleChanged, 10))
             return;
-        if (QtMocHelpers::indexOfMethod<void (InputhandlerAdaptor::*)(const QString & )>(_a, &InputhandlerAdaptor::sdlControllerAdded, 11))
+        if (QtMocHelpers::indexOfMethod<void (InputhandlerAdaptor::*)(bool )>(_a, &InputhandlerAdaptor::pointerNavigationEnabledChanged, 11))
             return;
-        if (QtMocHelpers::indexOfMethod<void (InputhandlerAdaptor::*)(const QString & )>(_a, &InputhandlerAdaptor::sdlControllerRemoved, 12))
+        if (QtMocHelpers::indexOfMethod<void (InputhandlerAdaptor::*)(const QString & )>(_a, &InputhandlerAdaptor::sdlControllerAdded, 12))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (InputhandlerAdaptor::*)(const QString & )>(_a, &InputhandlerAdaptor::sdlControllerRemoved, 13))
             return;
     }
     if (_c == QMetaObject::ReadProperty) {
@@ -416,7 +456,8 @@ void InputhandlerAdaptor::qt_static_metacall(QObject *_o, QMetaObject::Call _c, 
         case 4: *reinterpret_cast<int*>(_v) = _t->hdmiPort(); break;
         case 5: *reinterpret_cast<bool*>(_v) = _t->inputManuallySuppressed(); break;
         case 6: *reinterpret_cast<bool*>(_v) = _t->inputSuppressed(); break;
-        case 7: *reinterpret_cast<bool*>(_v) = _t->pointerNavigationEnabled(); break;
+        case 7: *reinterpret_cast<bool*>(_v) = _t->overlayVisible(); break;
+        case 8: *reinterpret_cast<bool*>(_v) = _t->pointerNavigationEnabled(); break;
         default: break;
         }
     }
@@ -429,7 +470,7 @@ void InputhandlerAdaptor::qt_static_metacall(QObject *_o, QMetaObject::Call _c, 
         case 3: _t->setGameControllerEnabled(*reinterpret_cast<bool*>(_v)); break;
         case 4: _t->setHdmiPort(*reinterpret_cast<int*>(_v)); break;
         case 6: _t->setInputSuppressed(*reinterpret_cast<bool*>(_v)); break;
-        case 7: _t->setPointerNavigationEnabled(*reinterpret_cast<bool*>(_v)); break;
+        case 8: _t->setPointerNavigationEnabled(*reinterpret_cast<bool*>(_v)); break;
         default: break;
         }
     }
@@ -454,20 +495,20 @@ int InputhandlerAdaptor::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 34)
+        if (_id < 38)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 34;
+        _id -= 38;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 34)
+        if (_id < 38)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 34;
+        _id -= 38;
     }
     if (_c == QMetaObject::ReadProperty || _c == QMetaObject::WriteProperty
             || _c == QMetaObject::ResetProperty || _c == QMetaObject::BindableProperty
             || _c == QMetaObject::RegisterPropertyMetaType) {
         qt_static_metacall(this, _c, _id, _a);
-        _id -= 8;
+        _id -= 9;
     }
     return _id;
 }
@@ -533,20 +574,26 @@ void InputhandlerAdaptor::inputSuppressedChanged(bool _t1, bool _t2)
 }
 
 // SIGNAL 10
-void InputhandlerAdaptor::pointerNavigationEnabledChanged(bool _t1)
+void InputhandlerAdaptor::overlayVisibleChanged(bool _t1)
 {
     QMetaObject::activate<void>(this, &staticMetaObject, 10, nullptr, _t1);
 }
 
 // SIGNAL 11
-void InputhandlerAdaptor::sdlControllerAdded(const QString & _t1)
+void InputhandlerAdaptor::pointerNavigationEnabledChanged(bool _t1)
 {
     QMetaObject::activate<void>(this, &staticMetaObject, 11, nullptr, _t1);
 }
 
 // SIGNAL 12
-void InputhandlerAdaptor::sdlControllerRemoved(const QString & _t1)
+void InputhandlerAdaptor::sdlControllerAdded(const QString & _t1)
 {
     QMetaObject::activate<void>(this, &staticMetaObject, 12, nullptr, _t1);
+}
+
+// SIGNAL 13
+void InputhandlerAdaptor::sdlControllerRemoved(const QString & _t1)
+{
+    QMetaObject::activate<void>(this, &staticMetaObject, 13, nullptr, _t1);
 }
 QT_WARNING_POP

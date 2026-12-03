@@ -181,6 +181,14 @@ void ControllerHandlerStatus::setPointerNavigationEnabled(bool enabled)
     m_dbusInterface->setProperty("pointerNavigationEnabled", enabled);
 }
 
+void ControllerHandlerStatus::setOverlayVisibility(bool visible)
+{
+    if (!m_dbusInterface) {
+        return;
+    }
+    m_dbusInterface->setProperty("overlayVisible", visible);
+}
+
 void ControllerHandlerStatus::nudgeCursor(double dx, double dy)
 {
     if (!m_dbusInterface) {

@@ -7,6 +7,7 @@
 #include <QAction>
 #include <QDBusConnection>
 #include <QDBusInterface>
+#include <QLoggingCategory>
 
 #include <linux/input-event-codes.h>
 
@@ -99,6 +100,23 @@ void Shortcuts::initializeShortcuts()
     connect(toggleDisplaySearchAction, &QAction::triggered, this, [this]() {
         Q_EMIT toggleSearch();
     });
+
+    auto bus = QDBusConnection::sessionBus();
+    bus.connect(QStringLiteral("org.kde.kglobalaccel"),
+                QStringLiteral("/component/plasmashell"),
+                QStringLiteral("org.kde.kglobalaccel.Component"),
+                QStringLiteral("globalShortcutPressed"),
+                this, SLOT(cursorShortcutPressed(QString, QString, qlonglong)));
+    bus.connect(QStringLiteral("org.kde.kglobalaccel"),
+                QStringLiteral("/component/plasmashell"),
+                QStringLiteral("org.kde.kglobalaccel.Component"),
+                QStringLiteral("globalShortcutRepeated"),
+                this, SLOT(cursorShortcutRepeated(QString, QString, qlonglong)));
+    bus.connect(QStringLiteral("org.kde.kglobalaccel"),
+                QStringLiteral("/component/plasmashell"),
+                QStringLiteral("org.kde.kglobalaccel.Component"),
+                QStringLiteral("globalShortcutReleased"),
+                this, SLOT(cursorShortcutReleased(QString, QString, qlonglong)));
 }
 
 QList<QKeySequence> Shortcuts::activateSettingsShortcut() const
@@ -248,6 +266,63 @@ QDBusInterface *Shortcuts::cursorDBusInterface()
 }
 
 
+
+static int cursorDirDelta(const QString &name, bool &isDir)
+{
+    isDir = true;
+    if (name == QLatin1String("cursor-up")) return -1;     // will become dy
+    if (name == QLatin1String("cursor-down")) return 1;
+    if (name == QLatin1String("cursor-left")) return -1;   // dx
+    if (name == QLatin1String("cursor-right")) return 1;
+    isDir = false;
+    return 0;
+}
+
+void Shortcuts::cursorShortcutPressed(const QString &component, const QString &name, qlonglong)
+{
+    if (!m_cursorShortcutsActive || component != QLatin1String("plasmashell")) {
+        return;
+    }
+    bool isDir = false;
+    const int d = cursorDirDelta(name, isDir);
+    if (isDir) {
+        const bool vertical = name == QLatin1String("cursor-up") || name == QLatin1String("cursor-down");
+        QDBusInterface *iface = cursorDBusInterface();
+        if (vertical) {
+            iface->asyncCall(QStringLiteral("holdPointerArrow"), 0, d);
+        } else {
+            iface->asyncCall(QStringLiteral("holdPointerArrow"), d, 0);
+        }
+    } else if (name == QLatin1String("cursor-click")) {
+        Q_EMIT cursorClick(BTN_LEFT);
+    } else if (name == QLatin1String("cursor-off")) {
+        Q_EMIT cursorOff();
+    }
+}
+
+void Shortcuts::cursorShortcutRepeated(const QString &component, const QString &name, qlonglong)
+{
+    cursorShortcutPressed(component, name, 0);
+}
+
+void Shortcuts::cursorShortcutReleased(const QString &component, const QString &name, qlonglong)
+{
+    if (!m_cursorShortcutsActive || component != QLatin1String("plasmashell")) {
+        return;
+    }
+    bool isDir = false;
+    const int d = cursorDirDelta(name, isDir);
+    if (!isDir) {
+        return;
+    }
+    const bool vertical = name == QLatin1String("cursor-up") || name == QLatin1String("cursor-down");
+    QDBusInterface *iface = cursorDBusInterface();
+    if (vertical) {
+        iface->asyncCall(QStringLiteral("releasePointerArrow"), 0, d);
+    } else {
+        iface->asyncCall(QStringLiteral("releasePointerArrow"), d, 0);
+    }
+}
 
 void Shortcuts::resetDisplaySearchShortcut()
 {

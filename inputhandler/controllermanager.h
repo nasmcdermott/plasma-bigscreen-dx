@@ -48,6 +48,12 @@ public:
     bool pointerNavigationEnabled() const;
     void setPointerNavigationEnabled(bool enabled);
 
+    void holdPointerArrow(int dx, int dy);
+    void releasePointerArrow(int dx, int dy);
+
+    bool overlayVisible() const;
+    void setOverlayVisible(bool visible);
+
     bool controllerEnabled(const QString &uniqueIdentifier) const;
     void setControllerEnabled(const QString &uniqueIdentifier, bool enabled);
 
@@ -99,6 +105,7 @@ private:
     QScopedPointer<XdgRemoteDesktopSystem> m_inputSystem;
 
     bool m_pointerNavigationEnabled = false;
+    bool m_overlayVisible = false;
     QSet<int> m_pointerNavHeldKeys;
     QTimer *m_pointerMotionTimer = nullptr;
 

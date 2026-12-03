@@ -9,6 +9,7 @@
     <property name="cecEnabled" type="b" access="readwrite"/>
     <property name="pointerNavigationEnabled" type="b" access="readwrite"/>
     <property name="hdmiPort" type="i" access="readwrite"/>
+    <property name="overlayVisible" type="b" access="read"/>
     <signal name="sdlControllerAdded">
       <arg name="name" type="s" direction="out"/>
     </signal>
@@ -38,6 +39,9 @@
     </signal>
     <signal name="pointerNavigationEnabledChanged">
       <arg name="enabled" type="b" direction="out"/>
+    </signal>
+    <signal name="overlayVisibleChanged">
+      <arg name="visible" type="b" direction="out"/>
     </signal>
     <signal name="cecEnabledChanged">
       <arg name="enabled" type="b" direction="out"/>
@@ -117,6 +121,17 @@
     </method>
     <method name="emitPointerClick">
       <arg name="button" type="i" direction="in"/>
+    </method>
+    <method name="holdPointerArrow">
+      <arg name="dx" type="i" direction="in"/>
+      <arg name="dy" type="i" direction="in"/>
+    </method>
+    <method name="releasePointerArrow">
+      <arg name="dx" type="i" direction="in"/>
+      <arg name="dy" type="i" direction="in"/>
+    </method>
+    <method name="setOverlayVisible">
+      <arg name="visible" type="b" direction="in"/>
     </method>
   </interface>
 </node>

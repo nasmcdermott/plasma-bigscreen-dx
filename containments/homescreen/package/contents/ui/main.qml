@@ -96,10 +96,17 @@ ContainmentItem {
     }
 
     function updateCursorShortcuts() {
+        const anyShellSurface = homeOverlayWindow.visible
+            || (searchWindow !== null && searchWindow.visible)
+            || (favsManagerWindowView !== null && favsManagerWindowView.visible);
+
+        // Arrow keys + D-pad: captured for cursor only in regular apps; inside
+        // any shell surface they must navigate the shell itself.
         Shortcuts.setCursorShortcuts(ControllerHandler.ControllerHandlerStatus.pointerNavigationEnabled
-            && !homeOverlayWindow.visible
-            && !(searchWindow !== null && searchWindow.visible)
-            && !(favsManagerWindowView !== null && favsManagerWindowView.visible));
+            && !anyShellSurface);
+
+        // Tell the inputhandler daemon so gamepad/CEC D-pad also passes through.
+        ControllerHandler.ControllerHandlerStatus.setOverlayVisibility(anyShellSurface);
     }
 
     Connections {
