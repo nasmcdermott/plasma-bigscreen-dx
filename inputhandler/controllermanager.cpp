@@ -40,11 +40,13 @@ bool ControllerManager::processPointerNavigation(Device *device, int key, bool p
     case KEY_OK:
         if (pressed) {
             m_enterHoldDevice = device;
-            // select fires immediately as a full left click; a hold at/over
-            // the timer becomes a single right click (release is a no-op)
-            emitPointerButton(device, BTN_LEFT, true);
-            emitPointerButton(device, BTN_LEFT, false);
+            // Decide on release: held past the timer => one right click and
+            // no left press at all; released early => one left click.
             m_enterHoldTimer->start();
+        } else if (m_enterHoldTimer->isActive()) {
+            m_enterHoldTimer->stop();
+            emitPointerButton(m_enterHoldDevice, BTN_LEFT, true);
+            emitPointerButton(m_enterHoldDevice, BTN_LEFT, false);
         }
         return true;
     default:

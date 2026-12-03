@@ -8,6 +8,7 @@
 #include <QDBusConnection>
 #include <QDBusInterface>
 #include <QLoggingCategory>
+#include <QTimer>
 
 #include <linux/input-event-codes.h>
 
@@ -99,6 +100,15 @@ void Shortcuts::initializeShortcuts()
 
     connect(toggleDisplaySearchAction, &QAction::triggered, this, [this]() {
         Q_EMIT toggleSearch();
+    });
+
+    QTimer *clickHoldTimer = m_clickHoldTimer = new QTimer(this);
+    m_clickHoldTimer->setSingleShot(true);
+    m_clickHoldTimer->setInterval(300);
+    connect(clickHoldTimer, &QTimer::timeout, this, [this]() {
+        // Held long enough: one right click, no left click at all
+        m_clickConversionDone = true;
+        cursorDBusInterface()->asyncCall(QStringLiteral("clickPointerButton"), BTN_RIGHT);
     });
 
     auto bus = QDBusConnection::sessionBus();
@@ -291,11 +301,11 @@ void Shortcuts::cursorShortcutPressed(const QString &component, const QString &n
             iface->asyncCall(QStringLiteral("holdPointerArrow"), d, 0);
         }
     } else if (name == QLatin1String("cursor-click")) {
-        // Tap => full left click on press. If the key keeps autorepeating,
-        // the hold becomes a single right click instead (repeated handler).
-        if (!m_clickConversionDone) {
-            cursorDBusInterface()->asyncCall(QStringLiteral("clickPointerButton"), BTN_LEFT);
-        }
+        // Wait for release: released within 300 ms => left click; held past
+        // the timer => single right click (timeout above). No left press is
+        // ever sent for a hold.
+        m_clickConversionDone = false;
+        m_clickHoldTimer->start();
     } else if (name == QLatin1String("cursor-off")) {
         Q_EMIT cursorOff();
     }
@@ -310,13 +320,6 @@ void Shortcuts::cursorShortcutRepeated(const QString &component, const QString &
     const int d = cursorDirDelta(name, isDir);
     if (isDir) {
         cursorShortcutPressed(component, name, 0);
-        return;
-    }
-    if (name == QLatin1String("cursor-click") && !m_clickConversionDone) {
-        // Held select: convert the held-down left button to one right click
-        cursorDBusInterface()->asyncCall(QStringLiteral("releasePointerButton"), BTN_LEFT);
-        cursorDBusInterface()->asyncCall(QStringLiteral("clickPointerButton"), BTN_RIGHT);
-        m_clickConversionDone = true;
     }
 }
 
@@ -328,6 +331,11 @@ void Shortcuts::cursorShortcutReleased(const QString &component, const QString &
     bool isDir = false;
     const int d = cursorDirDelta(name, isDir);
     if (!isDir) {
+        if (name == QLatin1String("cursor-click") && m_clickHoldTimer->isActive()) {
+            // released quickly: this was a tap => left click
+            m_clickHoldTimer->stop();
+            cursorDBusInterface()->asyncCall(QStringLiteral("clickPointerButton"), BTN_LEFT);
+        }
         m_clickConversionDone = false;
         return;
     }

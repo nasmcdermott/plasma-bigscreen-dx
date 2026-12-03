@@ -75,6 +75,7 @@ private:
 
     bool m_cursorShortcutsActive = false;
     bool m_clickConversionDone = false;
+    QTimer *m_clickHoldTimer = nullptr;
     QHash<QString, QAction *> m_cursorActions;
     QDBusInterface *m_cursorIface = nullptr;
 

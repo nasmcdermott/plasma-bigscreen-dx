@@ -382,4 +382,9 @@ containments/homescreen/plugin/CMakeFiles/org.kde.bigscreen.homescreen.dir/short
  /usr/include/qt6/QtCore/QVariant /usr/include/qt6/QtDBus/QDBusConnection \
  /usr/include/qt6/QtCore/QLoggingCategory \
  /usr/include/qt6/QtCore/qloggingcategory.h \
+ /usr/include/qt6/QtCore/QTimer /usr/include/qt6/QtCore/qtimer.h \
+ /usr/include/qt6/QtCore/qbasictimer.h \
+ /usr/include/qt6/QtCore/qabstracteventdispatcher.h \
+ /usr/include/qt6/QtCore/qeventloop.h \
+ /usr/include/qt6/QtCore/qdeadlinetimer.h \
  /usr/include/linux/input-event-codes.h
