@@ -181,6 +181,13 @@ def sync_file(path: Path, newest_by_id: dict, entries: list) -> bool:
     except (OSError, json.JSONDecodeError) as e:
         print(f"bridge: {path.name} unreadable: {e}", file=sys.stderr)
         return False
+    # Only the publisher feed files ({"spec":"watch-next","cards":[...]}) are
+    # in scope. Drop-directory companions like meta.json are a keyed metadata
+    # map whose "cards" is a dict — iterating it as a card list used to throw
+    # "'str' object has no attribute 'get'" every run.
+    if feed.get("spec") != "watch-next" or not isinstance(feed.get("cards"), list):
+        print(f"bridge: {path.name}: not a feed file, skipping")
+        return False
     changed = False
     changed = add_missing_cards(feed, entries)
     # Next-up cards ride the same truth: a series the user just engaged with
