@@ -8,9 +8,56 @@
 #include "inputhandlersettings.h"
 #include "xdgremotedesktopsystem.h"
 
+#include <QDateTime>
+#include <QDir>
+#include <QFileInfo>
+#include <QFile>
+#include <QStandardPaths>
 #include <QTimer>
 
 #include <linux/input-event-codes.h>
+
+
+namespace {
+// The rc file is shared with the KCM and other daemons, whose stale KConfig
+// views can rewrite the whole file (including pointerNavigationEnabled) on
+// their next save. Persist the daemon-side intent to a file only this
+// daemon writes, and treat it as the authority at startup.
+QString pointerNavIntentPath()
+{
+    const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
+    return base + QStringLiteral("/dx/cursor-nav-intent");
+}
+
+void writePointerNavIntent(bool enabled)
+{
+    const QString path = pointerNavIntentPath();
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QFile f(path);
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        f.write(enabled ? "true" : "false");
+    }
+}
+
+// Returns false when no intent file exists (nothing to heal from).
+bool readPointerNavIntent(bool *value)
+{
+    QFile f(pointerNavIntentPath());
+    if (!f.open(QIODevice::ReadOnly)) {
+        return false;
+    }
+    const QByteArray v = f.readAll().trimmed();
+    if (v == "true") {
+        *value = true;
+        return true;
+    }
+    if (v == "false") {
+        *value = false;
+        return true;
+    }
+    return false;
+}
+}
 
 static constexpr int POINTER_MOTION_INTERVAL_MS = 25;
 
@@ -88,6 +135,18 @@ ControllerManager::ControllerManager(QObject *parent)
         QSet<QString>(startButtonDisabledWhenSuppressedControllers.cbegin(), startButtonDisabledWhenSuppressedControllers.cend());
     m_pointerNavigationEnabled = settings->pointerNavigationEnabled();
     m_pointerStep = qBound(1.0, settings->pointerStep(), 15.0);
+    // Heal a KConfig race: another process (KCM, dead daemon) may have
+    // rewritten the rc file with a stale pointerNavigationEnabled after the
+    // user's last toggle. The intent file is written on every daemon-side
+    // change, so it is the durable user intent.
+    bool intent = m_pointerNavigationEnabled;
+    if (readPointerNavIntent(&intent) && intent != m_pointerNavigationEnabled) {
+        m_pointerNavigationEnabled = intent;
+        settings->setPointerNavigationEnabled(intent);
+        settings->save();
+        qInfo() << "Restored pointerNavigationEnabled from intent file:" << intent;
+    }
+    writePointerNavIntent(m_pointerNavigationEnabled);
     m_gamepadPointerNavigation = settings->gamepadPointerNavigation();
 
     m_pointerMotionTimer = new QTimer(this);
@@ -237,6 +296,8 @@ void ControllerManager::setPointerNavigationEnabled(bool enabled)
     if (m_pointerNavigationEnabled == enabled) {
         return;
     }
+
+    writePointerNavIntent(enabled);
 
     m_pointerNavigationEnabled = enabled;
 
