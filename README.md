@@ -3,17 +3,17 @@
 - SPDX-License-Identifier: CC0-1.0
 -->
 
-# Plasma Bigscreen
+# Plasma Bigscreen DX
 
-This repository contains shell components for Plasma Bigscreen.
-
+This repository contains shell components for Plasma Bigscreen DX.
+Original
 * Project page: [plasma-bigscreen.org](https://plasma-bigscreen.org)
 * Repository: [invent.kde.org/plasma/plasma-bigscreen](https://invent.kde.org/plasma/plasma-bigscreen)
 * Documentation: [plasma-bigscreen.org/docs](https://plasma-bigscreen.org/docs/)
 * Wiki: [userbase.kde.org/Plasma_Bigscreen](https://userbase.kde.org/Plasma_Bigscreen)
 * Development channel: [matrix.to/#/#plasma-bigscreen:kde.org](https://matrix.to/#/#plasma-bigscreen:kde.org)
 
-Plasma Bigscreen is a user-friendly, open-source, Wayland desktop environment designed for devices like HTPCs and SBCs connected to TVs and projectors. It provides an intuitive experience that allows for easy navigation from a distance using remote controls. Discover an engaging environment that adapts to your preferences, offering the safety and privacy protection that come with free and open source software!
+Plasma Bigscreen is a user-friendly, open-source, Wayland desktop environment designed for devices like HTPCs and SBCs connected to TVs and projectors. It provides an intuitive experience that allows for easy navigation from a distance using remote controls. Discover an engaging environment that adapts to your preferences, offering the safety and privacy protection that come with free and open source software! DX adds a watch-next feed consumer, Fire-TV-style parental PIN controls, a weather widget, mouse control through arrows/gamepad and custom hero, logo and thumbnail art using SteamGridDB API and custom images.
 
 <img src="lookandfeel/contents/splash/images/logo-big.svg" width=100px/>
 
@@ -30,7 +30,7 @@ Plasma Bigscreen is a user-friendly, open-source, Wayland desktop environment de
 * [uvcviewer](uvcviewer) - Standalone application to view camera input, paired with a UVC adapter it can view input from other devices (ex. consoles)
 * [webapp-viewer](webapp-viewer) - Application to view webapps added from the settings
 
-<img src="screenshots/Screenshot_20261202_030000.png" width=1000px/>
+<img src="screenshots/Screenshot_20261203_232437.png" width=1000px/>
 
 ### CEC and controller support
 
