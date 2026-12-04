@@ -243,22 +243,15 @@ Bigscreen.ScrollablePage {
         Bigscreen.SwitchDelegate {
             id: stickCursorDelegate
             text: i18n("Gamepad cursor control")
-            description: i18n("Left analog stick and D-pad steer the cursor when cursor navigation is on. Off: they navigate the interface; the right analog stick always moves the cursor.")
-            icon.name: "input-gamepad-symbolic"
-            checked: kcm.gamepadPointerNavigation
-            enabled: kcm.serviceAvailable && kcm.enabled
+            description: i18n("DEPRECATED: cursor navigation now covers arrows, D-pad, both sticks and OK/Enter uniformly. This toggle no longer has any effect and will be removed.")
+            checked: false
+            enabled: false
             visible: kcm.serviceAvailable
 
             property Item upDelegate: (visible && enabled) ? stickCursorDelegate : cursorSpeedDelegate.upDelegate
             property Item downDelegate: (visible && enabled) ? stickCursorDelegate : gameControllersView.downDelegate
             KeyNavigation.up: cursorSpeedDelegate.upDelegate
             KeyNavigation.down: gameControllersView.downDelegate
-
-            onCheckedChanged: {
-                if (kcm.gamepadPointerNavigation !== checked) {
-                    kcm.gamepadPointerNavigation = checked;
-                }
-            }
         }
 
         QQC2.Label {

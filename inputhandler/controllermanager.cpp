@@ -420,11 +420,12 @@ void ControllerManager::emitKey(Device *device, int key, bool pressed)
         return;
     }
 
-    const bool gamepadDirection = device->getDeviceType() == DeviceGamepad
-        && (key == KEY_UP || key == KEY_DOWN || key == KEY_LEFT || key == KEY_RIGHT);
-    const bool dpadToCursor = !gamepadDirection || m_gamepadPointerNavigation;
-
-    if (m_pointerNavigationEnabled && !m_overlayVisible && dpadToCursor
+    // Cursor navigation ON: arrows (real or gamepad-emulated), D-pad and
+    // both analog sticks steer the pointer. OFF: they navigate the
+    // interface. The old gamepadPointerNavigation split could not work:
+    // keyboard-emulated gamepad arrows are indistinguishable from real
+    // arrows once they reach the homescreen's global shortcuts.
+    if (m_pointerNavigationEnabled && !m_overlayVisible
         && processPointerNavigation(device, key, pressed)) {
         return;
     }
