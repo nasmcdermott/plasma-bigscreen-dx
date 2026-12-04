@@ -51,15 +51,16 @@ pushd "$SRC" > /dev/null
 # ---------------------------------------------------------------------------
 for p in "$PATCH_DIR"/000*.patch; do
     echo "Applying $(basename "$p")"
-    patch -p1 --forward < "$p" || git apply -3 "$p" || true
+    patch -p1 --forward < "$p" || echo "  already applied, skipped"
 done
 
 # ---------------------------------------------------------------------------
 # 3. Build
 # ---------------------------------------------------------------------------
-cmake -B "$BUILD_DIR" -S . \\
-    -G Ninja \\
-    -DCMAKE_BUILD_TYPE=Release \\
+rm -rf "$BUILD_DIR"
+cmake -B "$BUILD_DIR" -S . \
+    -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
     -DBUILD_TESTING=OFF
 ninja -C "$BUILD_DIR"
 popd > /dev/null
@@ -74,15 +75,18 @@ LAYOUT_OUT="$HOME/.local/share/plasma/keyboard/layouts/en_US"
 DESKTOP_USER="$HOME/.local/share/applications/org.kde.plasma.keyboard.desktop"
 
 mkdir -p "$(dirname "$BIN")" "$(dirname "$DESKTOP_USER")"
-cp -f "$BUILD_DIR//bin/plasma-keyboard" "$BIN"
+cp -f "$BUILD_DIR/bin/plasma-keyboard" "$BIN"
 
 # BreezeCentered style (copy the system Breeze QML module, patch the
 # candidate delegate to spread candidates -> full row width, rename module)
-rm -rf "$(dirname "$STYLE_DIR")"
-mkdir -p "$(dirname "$STYLE_DIR")"
+rm -rf $(dirname "$STYLE_DIR")
+mkdir -p $(dirname "$STYLE_DIR")
 cp -r /usr/lib64/qt6/qml/QtQuick/VirtualKeyboard/Styles/Breeze "$STYLE_DIR"
-sed -i 's|^module QtQuick.VirtualKeyboard.Styles.Breeze$|module QtQuick.VirtualKeyboard.Styles.BreezeCentered|' "$STYLE_DIR/qmldir"
-sed -i '/^prefer /d' "$STYLE_DIR/qmldir"
+cat > "$STYLE_DIR/qmldir" <<'QMLDIR'
+module QtQuick.VirtualKeyboard.Styles.BreezeCentered
+depends QtQuick
+KeyboardStyle 6.0 style.qml
+QMLDIR
 # make the candidate list even thirds with a centered label
 python3 - "$STYLE_DIR/style.qml" <<'PYEOF'
 import sys
@@ -121,6 +125,7 @@ chmod +x "$LAYOUT_OUT/predictive-sync-apps.sh"
 # ---------------------------------------------------------------------------
 # kwinrc -> desktop file that points at the dx binary with a user-space
 # BreezeCentered QML module import path.
+[ -f "$DESKTOP_USER" ] || cp /usr/share/applications/org.kde.plasma.keyboard.desktop "$DESKTOP_USER"
 sed -i "s|^Exec=.*|Exec=env QML_IMPORT_PATH=$HOME/.local/share/plasma-keyboard-style $BIN|" "$DESKTOP_USER"
 kwriteconfig6 --file kwinrc --group Wayland --key InputMethod "$DESKTOP_USER"
 kbuildsycoca6 >/dev/null
@@ -128,9 +133,12 @@ kbuildsycoca6 >/dev/null
 # ---------------------------------------------------------------------------
 # 6. Spawn the new keyboard
 # ---------------------------------------------------------------------------
-if pgrep -f "^/usr/bin/plasma-keyboard" >/dev/null; then
-    pkill -SEGV -f "^/usr/bin/plasma-keyboard"
-    sleep 3
+# KWin caches the InputMethod desktop entry until reconfigure; reapply it and
+# bounce the currently-running keyboard so it picks up the new binary/style.
+qdbus org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+if pgrep -x plasma-keyboard >/dev/null; then
+    pkill -SEGV -x plasma-keyboard || true
+    sleep 4
 fi
 
 echo
