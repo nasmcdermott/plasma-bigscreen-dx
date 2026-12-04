@@ -21,6 +21,15 @@ ControllerHandlerStatus::ControllerHandlerStatus(QObject *parent)
     connect(m_serviceWatcher, &QDBusServiceWatcher::serviceRegistered, this, &ControllerHandlerStatus::connectToService);
     connect(m_serviceWatcher, &QDBusServiceWatcher::serviceUnregistered, this, &ControllerHandlerStatus::disconnectFromService);
 
+    // Reconciliation: DBus signals can be missed (daemon restart races,
+    // dropped connections). Poll the daemon's properties periodically so
+    // cached state cannot stay stale; every callback is change-guarded, so
+    // no-ops are cheap.
+    m_reconcileTimer = new QTimer(this);
+    m_reconcileTimer->setInterval(10 * 1000);
+    connect(m_reconcileTimer, &QTimer::timeout, this, &ControllerHandlerStatus::updateConnectionStatus);
+    m_reconcileTimer->start();
+
     if (QDBusConnection::sessionBus().interface()->isServiceRegistered(SERVICE)) {
         connectToService();
     }
@@ -91,7 +100,7 @@ void ControllerHandlerStatus::disconnectFromService()
 
 void ControllerHandlerStatus::updateConnectionStatus()
 {
-    if (!m_dbusInterface) {
+    if (!m_dbusInterface || !m_dbusInterface->isValid()) {
         return;
     }
 

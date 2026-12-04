@@ -399,12 +399,9 @@ void SdlDevice::updateMouseMovement()
         return;
     }
 
-    // Suppress mouse movement when input is suppressed, unless cursor
-    // navigation mode is on (then mounted daemons like remote helpers must
-    // not disable the mouse)
-    if (m_controller->isSuppressInput()) {
-        return;
-    }
+    // Suppression must not block the stick cursor while cursor navigation is
+    // on: mounted daemons like remote helpers hold the device and would
+    // otherwise permanently disable the mouse (upstream behavior).
 
     // Check if right stick is outside deadzone
     if (qAbs(m_rightStickX) > MOUSE_DEADZONE || qAbs(m_rightStickY) > MOUSE_DEADZONE) {

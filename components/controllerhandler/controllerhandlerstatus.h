@@ -6,6 +6,7 @@
 #include <QDBusInterface>
 #include <QDBusServiceWatcher>
 #include <QObject>
+#include <QTimer>
 #include <qqmlregistration.h>
 
 class ControllerHandlerStatus : public QObject
@@ -87,6 +88,7 @@ private:
 
     QDBusInterface *m_dbusInterface = nullptr;
     QDBusServiceWatcher *m_serviceWatcher = nullptr;
+    QTimer *m_reconcileTimer = nullptr;
 
     bool m_sdlControllerConnected = false;
     bool m_cecControllerConnected = false;

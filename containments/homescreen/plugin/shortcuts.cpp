@@ -213,7 +213,13 @@ void Shortcuts::resetDisplayHomeOverlayShortcut()
 
 void Shortcuts::setCursorShortcuts(bool active)
 {
-    if (m_cursorShortcutsActive == active) {
+    // Only short-circuit when going active while already active. When going
+    // inactive, always unregister: the in-memory flag can disagree with
+    // reality (missed daemon signals, plasmashell restarts while the
+    // bindings were still registered), and KGlobalAccel calls are cheap and
+    // idempotent. A stale registered binding would keep eating arrow keys
+    // and steering the cursor with cursor navigation off.
+    if (m_cursorShortcutsActive == active && active) {
         return;
     }
     m_cursorShortcutsActive = active;

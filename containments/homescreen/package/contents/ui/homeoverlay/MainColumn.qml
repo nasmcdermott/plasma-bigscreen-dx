@@ -240,7 +240,7 @@ ColumnLayout {
                     && ControllerHandler.ControllerHandlerStatus.enabled
                 icon.name: "input-mouse-symbolic"
                 text: i18n("Cursor Navigation")
-                description: checked ? i18n("D-pad and OK move the pointer") : i18n("Arrows navigate the interface")
+                description: checked ? i18n("Arrow keys, D-pad and OK/Enter move the pointer") : i18n("Arrows navigate the interface")
 
                 checked: ControllerHandler.ControllerHandlerStatus.pointerNavigationEnabled
                 onToggled: {
