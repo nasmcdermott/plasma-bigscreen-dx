@@ -416,9 +416,12 @@ void SdlDevice::updateMouseMovement()
             normalizedY = (m_rightStickY - (m_rightStickY > 0 ? MOUSE_DEADZONE : -MOUSE_DEADZONE)) / (32767.0 - MOUSE_DEADZONE);
         }
 
-        // Apply sensitivity and send mouse movement
-        double deltaX = normalizedX * MOUSE_SENSITIVITY;
-        double deltaY = normalizedY * MOUSE_SENSITIVITY;
+        // Apply cursor speed setting (same value the arrow-key path uses) and
+        // send mouse movement. Scaled so default step 9 feels like the old
+        // fixed sensitivity of 15.
+        const double speed = ControllerManager::instance().pointerStep() / 9.0 * 15.0;
+        double deltaX = normalizedX * speed;
+        double deltaY = normalizedY * speed;
 
         ControllerManager::instance().emitPointerMotion(this, deltaX, deltaY);
     }
