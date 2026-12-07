@@ -27,11 +27,14 @@ private Q_SLOTS:
     void handleDevicesSelected(uint code, const QVariantMap &results);
     void handleSessionStarted(uint code, const QVariantMap &results);
     void handleSessionClosed(uint code, const QVariantMap &results);
+    void handlePortalNameOwnerChanged(const QString &name, const QString &oldOwner, const QString &newOwner);
 
 private:
     void preAuthorize();
     void createSession();
     bool isSessionReady() const;
+    void invalidateSession(const QString &reason);
+    void checkNotifyReply(const QDBusMessage &reply, const char *what);
     QString getRequestPath(const QString &handleToken);
 
     QDBusInterface *m_iface = nullptr;

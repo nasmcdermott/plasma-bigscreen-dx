@@ -7,11 +7,21 @@
 #include "xdgremotedesktopsystem.h"
 
 #include <QDBusConnection>
+#include <QDBusConnectionInterface>
 #include <QDBusInterface>
+#include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QDBusReply>
 #include <QRandomGenerator>
+
+// Portals that host/serve our RemoteDesktop session. When any of them restarts,
+// our session dies with it (the impl silently drops input for unknown sessions
+// while still returning success), so we watch for owner changes and rebuild.
+static const QStringList s_watchedPortalNames = {
+    QStringLiteral("org.freedesktop.impl.portal.desktop.kde"),
+    QStringLiteral("org.freedesktop.portal.Desktop"),
+};
 
 constexpr uint DEVICE_KEYBOARD = 1;
 constexpr uint DEVICE_POINTER = 2;
@@ -48,9 +58,36 @@ bool XdgRemoteDesktopSystem::init()
     // Pre-authorize this daemon for remote desktop access (no prompt).
     preAuthorize();
 
+    // Heal the session when the portal (router or impl) restarts underneath us.
+    if (QDBusConnection::sessionBus().interface()) {
+        QDBusConnection::sessionBus().connect(QStringLiteral("org.freedesktop.DBus"),
+                                              QStringLiteral("/org/freedesktop/DBus"),
+                                              QStringLiteral("org.freedesktop.DBus"),
+                                              QStringLiteral("NameOwnerChanged"),
+                                              this,
+                                              SLOT(handlePortalNameOwnerChanged(QString, QString, QString)));
+    }
+
     createSession();
     qDebug() << "XDG Remote Desktop: Using portal input system";
     return true;
+}
+
+void XdgRemoteDesktopSystem::handlePortalNameOwnerChanged(const QString &name, const QString &oldOwner, const QString &newOwner)
+{
+    if (!s_watchedPortalNames.contains(name)) {
+        return;
+    }
+    if (oldOwner.isEmpty() && newOwner.isEmpty()) {
+        return;
+    }
+    if (!m_sessionStarted && !m_connecting) {
+        return;
+    }
+    qWarning() << "XDG Remote Desktop: portal" << name << "changed owner (" << oldOwner << "->" << newOwner
+               << "), rebuilding session" << m_sessionPath.path();
+    invalidateSession(QStringLiteral("portal restart"));
+    createSession();
 }
 
 void XdgRemoteDesktopSystem::preAuthorize()
@@ -116,6 +153,24 @@ void XdgRemoteDesktopSystem::createSession()
 
     m_iface->asyncCall(QStringLiteral("CreateSession"),
                        QVariantMap{{QStringLiteral("session_handle_token"), sessionToken}, {QStringLiteral("handle_token"), token}});
+}
+
+void XdgRemoteDesktopSystem::invalidateSession(const QString &reason)
+{
+    if (m_sessionStarted || !m_sessionPath.path().isEmpty()) {
+        qDebug() << "XDG Remote Desktop: invalidating session" << m_sessionPath.path() << "(" << reason << ")";
+    }
+    m_sessionPath = QDBusObjectPath();
+    m_sessionStarted = false;
+}
+
+void XdgRemoteDesktopSystem::checkNotifyReply(const QDBusMessage &reply, const char *what)
+{
+    if (reply.type() == QDBusMessage::ErrorMessage) {
+        qWarning() << "XDG Remote Desktop:" << what << "failed:" << reply.errorName() << reply.errorMessage();
+        invalidateSession(reply.errorName());
+        createSession();
+    }
 }
 
 void XdgRemoteDesktopSystem::handleSessionCreated(uint code, const QVariantMap &results)
@@ -212,7 +267,7 @@ void XdgRemoteDesktopSystem::emitKey(int key, bool pressed)
         return;
     }
     qDebug() << "XDG Remote Desktop: key" << key << (pressed ? "pressed" : "released");
-    m_iface->call(QStringLiteral("NotifyKeyboardKeycode"), QVariant::fromValue(m_sessionPath), QVariantMap(), key, pressed ? 1u : 0u);
+    checkNotifyReply(m_iface->call(QStringLiteral("NotifyKeyboardKeycode"), QVariant::fromValue(m_sessionPath), QVariantMap(), key, pressed ? 1u : 0u), "NotifyKeyboardKeycode");
 }
 
 void XdgRemoteDesktopSystem::emitPointerMotion(double deltaX, double deltaY)
@@ -222,7 +277,7 @@ void XdgRemoteDesktopSystem::emitPointerMotion(double deltaX, double deltaY)
         return;
     }
     qDebug() << "XDG Remote Desktop: pointer motion" << deltaX << deltaY;
-    m_iface->call(QStringLiteral("NotifyPointerMotion"), QVariant::fromValue(m_sessionPath), QVariantMap(), deltaX, deltaY);
+    checkNotifyReply(m_iface->call(QStringLiteral("NotifyPointerMotion"), QVariant::fromValue(m_sessionPath), QVariantMap(), deltaX, deltaY), "NotifyPointerMotion");
 }
 
 void XdgRemoteDesktopSystem::emitPointerButton(int button, bool pressed)
@@ -232,7 +287,7 @@ void XdgRemoteDesktopSystem::emitPointerButton(int button, bool pressed)
         return;
     }
     qDebug() << "XDG Remote Desktop: button" << button << (pressed ? "pressed" : "released");
-    m_iface->call(QStringLiteral("NotifyPointerButton"), QVariant::fromValue(m_sessionPath), QVariantMap(), button, pressed ? 1u : 0u);
+    checkNotifyReply(m_iface->call(QStringLiteral("NotifyPointerButton"), QVariant::fromValue(m_sessionPath), QVariantMap(), button, pressed ? 1u : 0u), "NotifyPointerButton");
 }
 
 #include "moc_xdgremotedesktopsystem.cpp"
