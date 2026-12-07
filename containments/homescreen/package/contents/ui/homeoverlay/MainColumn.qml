@@ -175,6 +175,7 @@ ColumnLayout {
                 id: searchButton
                 Layout.fillWidth: true
 
+                KeyNavigation.up: homeButton
                 KeyNavigation.down: tasksButton.downItem
 
                 text: i18n("Search")
@@ -208,8 +209,8 @@ ColumnLayout {
                 id: controllerButton
                 Layout.fillWidth: true
 
-                property Item downItem: visible ? cursorButton.downItem : keyboardButton.downItem
-                property Item upItem: visible ? cursorButton : tasksButton.upItem
+                property Item downItem: visible ? controllerButton : cursorButton.downItem
+                property Item upItem: visible ? controllerButton : tasksButton.upItem
                 KeyNavigation.up: tasksButton.upItem
                 KeyNavigation.down: cursorButton.downItem
 
@@ -229,7 +230,7 @@ ColumnLayout {
                 id: cursorButton
                 Layout.fillWidth: true
 
-                property Item downItem: visible ? cursorButton : keyboardButton
+                property Item downItem: visible ? cursorButton : keyboardButton.downItem
                 property Item upItem: visible ? cursorButton : controllerButton.upItem
                 KeyNavigation.up: controllerButton.upItem
                 KeyNavigation.down: keyboardButton.downItem
