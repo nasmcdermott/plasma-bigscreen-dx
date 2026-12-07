@@ -14,6 +14,7 @@ FIX=0
 
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 HOME="$HOME"
+DXROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PASS=0; FAIL=0; REPAIRED=0
 
 ok()   { echo "  ok    $1"; PASS=$((PASS+1)); }
@@ -57,7 +58,29 @@ else bad "kwinrc InputMethod = '$IM'";
 # ---------------------------------------------------------- inputhandler ---
 section "inputhandler daemon (dx)"
 IH_BIN="$HOME/.local/bin/plasma-bigscreen-inputhandler-dx"
+IH_BIN="$HOME/.local/bin/plasma-bigscreen-inputhandler-dx"
 IH_SHIM="$HOME/.local/bin/plasma-bigscreen-inputhandler"
+IH_SRC="$DXROOT/inputhandler"
+[ -x "$IH_BIN" ] && ok "binary $IH_BIN" || bad "binary missing"
+[ -e "$IH_SHIM" ] && ok "PATH shim plasma-bigscreen-inputhandler" || bad "PATH shim missing"
+
+# Drift detector: the installed daemon must match a build of the current repo
+# tree, so a stale install can never masquerade as "healthy".
+if [ -x "$IH_BIN" ] && [ -f "$DXROOT/build/bin/plasma-bigscreen-inputhandler" ]; then
+    if cmp -s "$IH_BIN" "$DXROOT/build/bin/plasma-bigscreen-inputhandler"; then
+        ok "installed daemon matches repo build"
+    else
+        bad "installed daemon differs from repo build (redeploy: install and restart)"
+    fi
+fi
+
+# Gate invariant: GamepadPointerNavigation must survive in the rc (user toggle
+# must persist); rc absent keys are fine, contradictory stale values are not.
+GATE_RC=$(kreadconfig6 --file plasma-bigscreen-inputhandlerrc --group General --key GamepadPointerNavigation 2>/dev/null)
+case "$GATE_RC" in
+    true|"") ok "gamepad cursor gate in rc: '${GATE_RC:-<absent=false>}'";;
+    *) bad "gamepad cursor gate in rc: '$GATE_RC' (unexpected value)";;
+esac
 [ -x "$IH_BIN" ] && ok "binary $IH_BIN" || bad "binary missing"
 [ -e "$IH_SHIM" ] && ok "PATH shim plasma-bigscreen-inputhandler" || bad "PATH shim missing"
 
