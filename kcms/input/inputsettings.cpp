@@ -207,6 +207,7 @@ void InputSettings::connectToService()
     connect(m_interface, &OrgKdePlasmaBigscreenInputhandlerInterface::cecEnabledChanged, this, &InputSettings::scheduleUpdateFromService);
     connect(m_interface, &OrgKdePlasmaBigscreenInputhandlerInterface::hdmiPortChanged, this, &InputSettings::scheduleUpdateFromService);
     connect(m_interface, &OrgKdePlasmaBigscreenInputhandlerInterface::autoSuppressInputChanged, this, &InputSettings::scheduleUpdateFromService);
+    connect(m_interface, &OrgKdePlasmaBigscreenInputhandlerInterface::pointerNavigationEnabledChanged, this, &InputSettings::scheduleUpdateFromService);
     connect(m_interface, &OrgKdePlasmaBigscreenInputhandlerInterface::connectedControllersChanged, this, &InputSettings::scheduleUpdateFromService);
 
     m_serviceAvailable = true;
@@ -264,6 +265,11 @@ void InputSettings::setPointerStep(double step)
 bool InputSettings::gamepadPointerNavigation() const
 {
     return m_gamepadPointerNavigation;
+}
+
+bool InputSettings::pointerNavigationEnabled() const
+{
+    return m_pointerNavigationEnabled;
 }
 
 void InputSettings::setGamepadPointerNavigation(bool enabled)
@@ -324,6 +330,12 @@ void InputSettings::updateFromService()
     if (m_gamepadPointerNavigation != gamepadPointerNavigation) {
         m_gamepadPointerNavigation = gamepadPointerNavigation;
         Q_EMIT gamepadPointerNavigationChanged();
+    }
+
+    bool pointerNavigationEnabled = m_interface->pointerNavigationEnabled();
+    if (m_pointerNavigationEnabled != pointerNavigationEnabled) {
+        m_pointerNavigationEnabled = pointerNavigationEnabled;
+        Q_EMIT pointerNavigationEnabledChanged();
     }
 
     QDBusPendingReply<QVariantList> reply = m_interface->connectedControllers();

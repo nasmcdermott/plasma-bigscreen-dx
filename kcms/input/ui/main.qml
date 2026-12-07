@@ -243,10 +243,12 @@ Bigscreen.ScrollablePage {
         Bigscreen.SwitchDelegate {
             id: stickCursorDelegate
             text: i18n("Gamepad cursor control")
-            description: i18n("Left stick and D-pad also steer the cursor while Cursor Navigation is on. Off: they navigate the interface; the right stick still moves the cursor.")
+            description: kcm.pointerNavigationEnabled
+                ? i18n("Left stick and D-pad also steer the cursor while Cursor Navigation is on. Off: they navigate the interface; the right stick still moves the cursor.")
+                : i18n("Turn on Cursor Navigation in the Quick Settings first")
             icon.name: "input-gamepad-symbolic"
             checked: kcm.gamepadPointerNavigation
-            enabled: kcm.serviceAvailable && kcm.enabled
+            enabled: kcm.serviceAvailable && kcm.enabled && kcm.pointerNavigationEnabled
             visible: kcm.serviceAvailable
 
             property Item upDelegate: (visible && enabled) ? stickCursorDelegate : cursorSpeedDelegate.upDelegate

@@ -23,6 +23,10 @@ class InputSettings : public KQuickConfigModule
     Q_PROPERTY(bool autoSuppressInput READ autoSuppressInput WRITE setAutoSuppressInput NOTIFY autoSuppressInputChanged)
     Q_PROPERTY(double pointerStep READ pointerStep WRITE setPointerStep NOTIFY pointerStepChanged)
     Q_PROPERTY(bool gamepadPointerNavigation READ gamepadPointerNavigation WRITE setGamepadPointerNavigation NOTIFY gamepadPointerNavigationChanged)
+    // Read-only mirror of the daemon's master Cursor Navigation toggle
+    // (managed from the home overlay's Quick Settings); used to disable
+    // cursor-only settings while cursor navigation is off.
+    Q_PROPERTY(bool pointerNavigationEnabled READ pointerNavigationEnabled NOTIFY pointerNavigationEnabledChanged)
     Q_PROPERTY(QVariantList connectedControllers READ connectedControllers NOTIFY connectedControllersChanged)
 
 public:
@@ -51,6 +55,7 @@ public:
     void setPointerStep(double step);
     bool gamepadPointerNavigation() const;
     void setGamepadPointerNavigation(bool enabled);
+    bool pointerNavigationEnabled() const;
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void setControllerEnabled(const QString &uniqueIdentifier, bool enabled);
@@ -65,6 +70,7 @@ Q_SIGNALS:
     void autoSuppressInputChanged();
     void pointerStepChanged();
     void gamepadPointerNavigationChanged();
+    void pointerNavigationEnabledChanged();
     void connectedControllersChanged();
 
 private Q_SLOTS:
@@ -85,6 +91,7 @@ private:
     bool m_autoSuppressInput = true;
     double m_pointerStep = 5.0;
     bool m_gamepadPointerNavigation = false;
+    bool m_pointerNavigationEnabled = false;
     bool m_updateScheduled = false;
     QVariantList m_connectedControllers;
 };
