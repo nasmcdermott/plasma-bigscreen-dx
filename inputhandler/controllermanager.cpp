@@ -422,10 +422,27 @@ void ControllerManager::emitKey(Device *device, int key, bool pressed)
 
     // Gamepad D-pad/left-stick arrows steer the cursor only when the user
     // enabled gamepad cursor control; real keyboard arrows always steer it.
-    // Off: gamepad arrows keep their navigation role (right stick still moves
-    // the cursor).
+    // When the gamepad gate is off we must swallow the key instead of letting
+    // it reach the compositor keyboard: with cursor navigation on, KGlobalAccel
+    // holds grabs on the plain arrows, so a portal-emitted gamepad arrow is
+    // bounced back into holdPointerArrow and drives the cursor anyway — the
+    // very behavior the toggle promises to disable. Inside a shell surface
+    // (overlay/search visible) the grabs are unregistered, so pass the key
+    // through for normal navigation.
     const bool gamepadDirection = device->getDeviceType() == DeviceGamepad
         && (key == KEY_UP || key == KEY_DOWN || key == KEY_LEFT || key == KEY_RIGHT);
+
+    if (gamepadDirection && !m_gamepadPointerNavigation && m_pointerNavigationEnabled && !m_overlayVisible) {
+        if (!pressed && m_pointerNavHeldKeys.contains(key)) {
+            // A gate flip could land between press and release; release cleanly
+            // so a held cursor motion does not stick.
+            m_pointerNavHeldKeys.remove(key);
+            if (m_pointerNavHeldKeys.isEmpty()) {
+                m_pointerMotionTimer->stop();
+            }
+        }
+        return;
+    }
     const bool dpadToCursor = !gamepadDirection || m_gamepadPointerNavigation;
 
     if (m_pointerNavigationEnabled && !m_overlayVisible && dpadToCursor
