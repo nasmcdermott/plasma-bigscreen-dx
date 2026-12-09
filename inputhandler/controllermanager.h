@@ -119,6 +119,7 @@ private:
     QTimer *m_enterHoldTimer = nullptr;
     QTimer *m_enterTapTimer = nullptr;
     bool m_enterDragging = false;
+    bool m_enterSecondPress = false;
     QPointer<Device> m_enterHoldDevice;
     QTimer *m_pointerMotionTimer = nullptr;
 

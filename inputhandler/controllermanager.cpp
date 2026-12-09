@@ -87,23 +87,30 @@ bool ControllerManager::processPointerNavigation(Device *device, int key, bool p
         if (pressed) {
             m_enterHoldDevice = device;
             if (m_enterTapTimer->isActive()) {
-                // Second press inside the double-press window: left button
-                // goes down now and stays down until Select is released.
+                // Second press inside the double-press window. Held past the
+                // hold threshold => click-and-hold (drag); released early =>
+                // double click. See m_enterHoldTimer / release below.
                 m_enterTapTimer->stop();
-                m_enterDragging = true;
-                emitPointerButton(device, BTN_LEFT, true);
-                return true;
+                m_enterSecondPress = true;
             }
-            // Decide on release: held past the timer => one right click and
-            // no left press at all; released early => click (after the
-            // double-press window, see m_enterTapTimer).
+            // First press held past the timer => right click (context menu).
             m_enterHoldTimer->start();
         } else if (m_enterDragging) {
             m_enterDragging = false;
             emitPointerButton(m_enterHoldDevice, BTN_LEFT, false);
         } else if (m_enterHoldTimer->isActive()) {
             m_enterHoldTimer->stop();
-            m_enterTapTimer->start();
+            if (m_enterSecondPress) {
+                // Quick second press: double click.
+                m_enterSecondPress = false;
+                emitPointerButton(m_enterHoldDevice, BTN_LEFT, true);
+                emitPointerButton(m_enterHoldDevice, BTN_LEFT, false);
+                emitPointerButton(m_enterHoldDevice, BTN_LEFT, true);
+                emitPointerButton(m_enterHoldDevice, BTN_LEFT, false);
+            } else {
+                // Single tap: wait out the double-press window.
+                m_enterTapTimer->start();
+            }
         }
         return true;
     default:
@@ -170,6 +177,14 @@ ControllerManager::ControllerManager(QObject *parent)
     connect(m_enterHoldTimer, &QTimer::timeout, this, [this]() {
         Device *device = m_enterHoldDevice;
         if (!device) {
+            return;
+        }
+        if (m_enterSecondPress) {
+            // Second press held: left button goes down and stays down until
+            // Select is released (drag).
+            m_enterSecondPress = false;
+            m_enterDragging = true;
+            emitPointerButton(device, BTN_LEFT, true);
             return;
         }
         // Hold: left press becomes a single right click (context menu)
@@ -332,6 +347,7 @@ void ControllerManager::setPointerNavigationEnabled(bool enabled)
     m_enterHoldTimer->stop();
     m_enterTapTimer->stop();
     m_enterDragging = false;
+    m_enterSecondPress = false;
     releaseAllPressedInput();
 
     auto *settings = InputHandlerSettings::self();
