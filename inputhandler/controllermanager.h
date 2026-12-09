@@ -117,6 +117,8 @@ private:
     bool m_overlayVisible = false;
     QSet<int> m_pointerNavHeldKeys;
     QTimer *m_enterHoldTimer = nullptr;
+    QTimer *m_enterTapTimer = nullptr;
+    bool m_enterDragging = false;
     QPointer<Device> m_enterHoldDevice;
     QTimer *m_pointerMotionTimer = nullptr;
 

@@ -86,13 +86,24 @@ bool ControllerManager::processPointerNavigation(Device *device, int key, bool p
     case KEY_OK:
         if (pressed) {
             m_enterHoldDevice = device;
+            if (m_enterTapTimer->isActive()) {
+                // Second press inside the double-press window: left button
+                // goes down now and stays down until Select is released.
+                m_enterTapTimer->stop();
+                m_enterDragging = true;
+                emitPointerButton(device, BTN_LEFT, true);
+                return true;
+            }
             // Decide on release: held past the timer => one right click and
-            // no left press at all; released early => one left click.
+            // no left press at all; released early => click (after the
+            // double-press window, see m_enterTapTimer).
             m_enterHoldTimer->start();
+        } else if (m_enterDragging) {
+            m_enterDragging = false;
+            emitPointerButton(m_enterHoldDevice, BTN_LEFT, false);
         } else if (m_enterHoldTimer->isActive()) {
             m_enterHoldTimer->stop();
-            emitPointerButton(m_enterHoldDevice, BTN_LEFT, true);
-            emitPointerButton(m_enterHoldDevice, BTN_LEFT, false);
+            m_enterTapTimer->start();
         }
         return true;
     default:
@@ -165,6 +176,20 @@ ControllerManager::ControllerManager(QObject *parent)
         emitPointerButton(device, BTN_LEFT, false);
         emitPointerButton(device, BTN_RIGHT, true);
         emitPointerButton(device, BTN_RIGHT, false);
+    });
+
+    // Single Select tap: wait out the double-press window before clicking, so
+    // a second press can turn the pair into a click-and-hold instead.
+    m_enterTapTimer = new QTimer(this);
+    m_enterTapTimer->setSingleShot(true);
+    m_enterTapTimer->setInterval(300);
+    connect(m_enterTapTimer, &QTimer::timeout, this, [this]() {
+        Device *device = m_enterHoldDevice;
+        if (!device) {
+            return;
+        }
+        emitPointerButton(device, BTN_LEFT, true);
+        emitPointerButton(device, BTN_LEFT, false);
     });
 
 
@@ -304,6 +329,9 @@ void ControllerManager::setPointerNavigationEnabled(bool enabled)
     // Drop any held pointer navigation state so bindings don't get stuck
     m_pointerNavHeldKeys.clear();
     m_pointerMotionTimer->stop();
+    m_enterHoldTimer->stop();
+    m_enterTapTimer->stop();
+    m_enterDragging = false;
     releaseAllPressedInput();
 
     auto *settings = InputHandlerSettings::self();
