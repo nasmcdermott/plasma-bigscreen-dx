@@ -197,7 +197,7 @@ ControllerManager::ControllerManager(QObject *parent)
     // a second press can turn the pair into a click-and-hold instead.
     m_enterTapTimer = new QTimer(this);
     m_enterTapTimer->setSingleShot(true);
-    m_enterTapTimer->setInterval(300);
+    m_enterTapTimer->setInterval(500);
     connect(m_enterTapTimer, &QTimer::timeout, this, [this]() {
         Device *device = m_enterHoldDevice;
         if (!device) {
