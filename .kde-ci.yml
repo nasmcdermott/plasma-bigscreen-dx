@@ -4,7 +4,6 @@
 Dependencies:
  - 'on': ['@all']
    'require':
-    'frameworks/kauth': '@latest-kf6'
     'frameworks/kcmutils': '@latest-kf6'
     'frameworks/kcodecs': '@latest-kf6'
     'frameworks/kcompletion': '@latest-kf6'
@@ -28,7 +27,6 @@ Dependencies:
     'plasma/plasma-workspace': '@same'
     'plasma/plasma-activities': '@latest-kf6' # Different versioning due to being a former Framework
     'plasma/plasma-activities-stats': '@latest-kf6' # Different versioning due to being a former Framework
-    'plasma/plasma5support': '@same'
     'network/kdeconnect-kde': 'master'
 
 Options:
