@@ -28,6 +28,10 @@ ContainmentItem {
     Layout.minimumHeight: Screen.desktopAvailableHeight * 0.6
 
     property Item wallpaper
+    property var appletInstances: []
+    property string pendingWidgetPlacementPlugin: ""
+    property int placingAppletId: -1
+    property bool placingNewWidget: false
 
     function configureWallpaper() {
         Plasmoid.internalAction("configure").trigger();
@@ -96,7 +100,8 @@ ContainmentItem {
     }
 
     function updateCursorShortcuts() {
-        const anyShellSurface = homeOverlayWindow.visible
+        const anyShellSurface = root.placingAppletId >= 0
+            || homeOverlayWindow.visible
             || (searchWindow !== null && searchWindow.visible)
             || (favsManagerWindowView !== null && favsManagerWindowView.visible);
 
@@ -161,6 +166,24 @@ ContainmentItem {
     }
 
     Connections {
+        target: Plasmoid.containment
+        ignoreUnknownSignals: true
+
+        function onAppletAdded(applet, geometryHint) {
+            root.addApplet(applet);
+            if (root.pendingWidgetPlacementPlugin !== "" && applet.pluginName === root.pendingWidgetPlacementPlugin) {
+                root.pendingWidgetPlacementPlugin = "";
+                root.placingNewWidget = true;
+                root.startWidgetPlacement(applet.id);
+            }
+        }
+
+        function onAppletAboutToBeRemoved(applet) {
+            root.removeApplet(applet);
+        }
+    }
+
+    Connections {
         target: ControllerHandler.ControllerHandlerStatus
 
         function onHomeActionRequested() {
@@ -195,14 +218,40 @@ ContainmentItem {
         }
     }
 
+    Connections {
+        target: Plasmoid.configuration
+        function onWidgetPositionsChanged() {
+            homeScreen.widgetPositions = homeScreen.readWidgetPositions();
+        }
+    }
+
+    Connections {
+        target: favsManagerWindowView
+        function onWidgetPlacementRequested(pluginName) {
+            root.pendingWidgetPlacementPlugin = pluginName;
+            favsManagerWindowView.hideOverlay();
+        }
+        function onWidgetMoveRequested(appletId) {
+            root.placingNewWidget = false;
+            root.startWidgetPlacement(appletId);
+        }
+    }
+
+    Connections {
+        target: homeScreen
+        function onWidgetPlacementFinished(appletId, x, y, commit) {
+            root.finishWidgetPlacement(appletId, x, y, commit);
+        }
+    }
+
     // Trigger home overlay for back action
     Bigscreen.BackHandler.onActivated: {
         Bigscreen.NavigationRumble.playNavigationRumble();
-        homeOverlayWindow.showOverlay();
-    }
-
-    Containment.onAppletAdded: (applet, x, y) => {
-        addApplet(applet, x, y);
+        if (root.placingAppletId >= 0) {
+            homeScreen.finishPlacement(false);
+        } else {
+            homeOverlayWindow.showOverlay();
+        }
     }
 
     PowerManagementItem {
@@ -212,32 +261,72 @@ ContainmentItem {
 
     Component.onCompleted: {
         root.updateCursorShortcuts();
-        for (var i in Plasmoid.applets) {
-            root.addApplet(Plasmoid.applets[i], -1, -1)
+        for (var i = 0; i < Plasmoid.applets.length; ++i) {
+            root.addApplet(Plasmoid.applets[i]);
         }
     }
 
-    function addApplet(applet, x, y) {
-        print("Applet added: " + applet + " " + applet.title)
-        var container = appletContainerComponent.createObject(appletsLayout)
+    function startWidgetPlacement(appletId) {
+        root.placingAppletId = appletId;
+        homeScreen.placementAppletId = appletId;
+        root.updateCursorShortcuts();
+        Qt.callLater(homeScreen.focusPlacingApplet);
+    }
+
+    function addApplet(applet) {
+        if (!applet || appletInstances.some(instance => instance.applet === applet)) {
+            return;
+        }
 
         const appletItem = root.itemFor(applet);
-        appletItem.parent = container;
-        container.applet = appletItem;
-        appletItem.anchors.fill = container;
+        if (!appletItem) {
+            return;
+        }
+
         appletItem.visible = true;
         appletItem.expanded = false;
+        appletInstances = appletInstances.concat([{ applet: applet, item: appletItem }]);
     }
 
-    Component {
-        id: appletContainerComponent
-        Item {
-            property Item applet
-            visible: applet && applet.status !== PlasmaCore.Types.HiddenStatus && applet.status !== PlasmaCore.Types.PassiveStatus
-            Layout.fillHeight: true
-            Layout.fillWidth: true
-            Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+    function finishWidgetPlacement(appletId, x, y, commit) {
+        if (commit) {
+            let positions = {};
+            try {
+                positions = JSON.parse(Plasmoid.configuration.widgetPositions || "{}");
+                if (!positions || typeof positions !== "object" || Array.isArray(positions)) {
+                    positions = {};
+                }
+            } catch (error) {
+                positions = {};
+            }
+            positions[String(appletId)] = { x: x, y: y };
+            Plasmoid.configuration.widgetPositions = JSON.stringify(positions);
+        } else if (root.placingNewWidget) {
+            const applet = Plasmoid.applets.find(candidate => candidate.id === appletId);
+            const removeAction = applet ? applet.internalAction("remove") : null;
+            if (removeAction && removeAction.enabled) {
+                removeAction.trigger();
+            }
         }
+
+        root.placingAppletId = -1;
+        root.placingNewWidget = false;
+        root.pendingWidgetPlacementPlugin = "";
+        root.updateCursorShortcuts();
+        Qt.callLater(() => favsManagerWindowView.showOverlay());
+    }
+
+    function removeApplet(applet) {
+        const remainingInstances = [];
+        for (let i = 0; i < appletInstances.length; ++i) {
+            const instance = appletInstances[i];
+            if (instance.applet === applet) {
+                instance.item.parent = null;
+            } else {
+                remainingInstances.push(instance);
+            }
+        }
+        appletInstances = remainingInstances;
     }
 
     TaskManager.TasksModel {
@@ -372,5 +461,6 @@ ContainmentItem {
     HomeScreen {
         id: homeScreen
         anchors.fill: parent
+        applets: root.appletInstances
     }
 }

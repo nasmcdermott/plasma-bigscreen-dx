@@ -71,5 +71,8 @@
     <entry name="lockedApps" type="StringList">
         <default></default>
     </entry>
+    <entry name="widgetPositions" type="String">
+        <default>{}</default>
+    </entry>
 </group>
 </kcfg>

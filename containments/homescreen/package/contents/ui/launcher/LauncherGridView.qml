@@ -21,6 +21,7 @@ FocusScope {
     property var launchGate: null
     property var gateIsLocked: null
     property var heroApi: null
+    readonly property real firstRowTop: view.y + view.topMargin
 
     onFocusChanged: {
         if (focus) view.forceActiveFocus();

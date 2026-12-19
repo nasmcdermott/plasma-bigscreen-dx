@@ -16,6 +16,8 @@ import org.kde.private.biglauncher
 import org.kde.layershell as LayerShell
 import org.kde.plasma.plasmoid
 
+import "homeoverlay"
+
 Window {
     id: root
     title: i18n("Edit Home Screen")
@@ -29,20 +31,97 @@ Window {
     color: 'transparent'
 
     property int currentPageIndex: 0
+    property bool widgetBrowserVisible: false
+    property var widgetApplets: []
+    property int pendingWidgetFocusIndex: 0
+
+    signal widgetPlacementRequested(string pluginName)
+    signal widgetMoveRequested(int appletId)
+
+    function refreshWidgetList() {
+        widgetApplets = Plasmoid.applets.slice();
+    }
+
+    function widgetControlAt(index, controlName) {
+        const row = widgetManagementList.itemAtIndex(index);
+        return row ? row[controlName] : null;
+    }
+
+    function focusWidgetControl(index, controlName) {
+        if (index < 0 || index >= widgetApplets.length) {
+            browseWidgetsButton.forceActiveFocus();
+            return;
+        }
+
+        widgetManagementList.positionViewAtIndex(index, ListView.Contain);
+        Qt.callLater(() => {
+            const control = root.widgetControlAt(index, controlName);
+            if (control) {
+                control.forceActiveFocus();
+            }
+        });
+    }
+
+    function removeWidget(applet, index) {
+        const removeAction = applet.internalAction("remove");
+        if (!removeAction || !removeAction.enabled) {
+            Plasmoid.showOSD(i18n("This widget cannot be removed while the home screen is locked."), "dialog-warning");
+            return;
+        }
+
+        pendingWidgetFocusIndex = Math.max(0, Math.min(index, widgetApplets.length - 2));
+        removeAction.trigger();
+        widgetRemovalFocusTimer.start();
+        Bigscreen.NavigationRumble.playConfirmRumble();
+    }
+
+    function moveWidget(applet, index) {
+        pendingWidgetFocusIndex = index;
+        root.widgetMoveRequested(applet.id);
+        root.hideOverlay();
+        Bigscreen.NavigationRumble.playConfirmRumble();
+    }
 
     function showOverlay() {
+        refreshWidgetList();
+        widgetBrowserVisible = false;
         favsContainerAddSection.positionViewAtBeginning();
         favsContainerRemoveSection.positionViewAtBeginning();
         root.showFullScreen();
     }
 
     function hideOverlay() {
+        widgetBrowserVisible = false;
         root.close();
     }
 
     onActiveChanged: {
         if (!active) {
             hideOverlay();
+        }
+    }
+
+    Connections {
+        target: Plasmoid.containment
+        ignoreUnknownSignals: true
+        function onAppletsChanged() {
+            root.refreshWidgetList();
+            if (widgetRemovalFocusTimer.running) {
+                widgetRemovalFocusTimer.restart();
+            }
+        }
+    }
+
+    Timer {
+        id: widgetRemovalFocusTimer
+        interval: 150
+        onTriggered: {
+            root.refreshWidgetList();
+            if (root.widgetApplets.length > 0) {
+                root.focusWidgetControl(Math.min(root.pendingWidgetFocusIndex, root.widgetApplets.length - 1), "moveButton");
+            } else {
+                browseWidgetsButton.forceActiveFocus();
+            }
         }
     }
 
@@ -140,9 +219,9 @@ Window {
                         spacing: Kirigami.Units.largeSpacing
                         keyNavigationEnabled: true
 
-                        KeyNavigation.right: [favsContainerAddSection, showWeatherToggle, hiddenAppsList][root.currentPageIndex]
+                        KeyNavigation.right: [favsContainerAddSection, showWeatherToggle, hiddenAppsList, browseWidgetsButton][root.currentPageIndex]
 
-                        model: [i18n("Favorites"), i18n("Launcher Sections"), i18n("Hidden Apps")]
+                        model: [i18n("Favorites"), i18n("Launcher Sections"), i18n("Hidden Apps"), i18n("Widgets")]
 
                         onCurrentItemChanged: {
                             if (currentItem) {
@@ -823,7 +902,158 @@ Window {
                             }
                         }
                     }
+
+                    ColumnLayout {
+                        Layout.fillHeight: true
+                        Layout.fillWidth: true
+                        spacing: Kirigami.Units.largeSpacing
+
+                        Controls.Label {
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            Layout.topMargin: Kirigami.Units.gridUnit
+                            text: i18n("Widgets")
+                            font.pixelSize: Bigscreen.Units.headingFontPixelSize
+                        }
+
+                        Controls.Label {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            text: i18n("Browse Plasma widgets and add them beside the clock, date, weather, and application information on your home screen.")
+                            wrapMode: Text.WordWrap
+                            color: Kirigami.Theme.disabledTextColor
+                        }
+
+                        Bigscreen.ButtonDelegate {
+                            id: browseWidgetsButton
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            Layout.topMargin: Kirigami.Units.gridUnit
+                            Layout.fillWidth: true
+
+                            text: i18n("Browse Widgets")
+                            description: i18n("Select a widget to preview and place it on your home screen")
+                            icon.name: "plasma"
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.down: widgetManagementList.count > 0 ? (root.widgetControlAt(0, "moveButton") || browseWidgetsButton) : browseWidgetsButton
+                            onClicked: {
+                                root.widgetBrowserVisible = true;
+                            }
+                        }
+
+                        Controls.Label {
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            Layout.topMargin: Kirigami.Units.gridUnit
+                            text: i18n("Widgets on your home screen")
+                            font.pixelSize: Bigscreen.Units.headingFontPixelSize
+                        }
+
+                        Controls.Label {
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            text: i18n("Use Move to reposition a widget on the home screen, or Remove to uninstall it.")
+                            wrapMode: Text.WordWrap
+                            color: Kirigami.Theme.disabledTextColor
+                        }
+
+                        Controls.Label {
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            text: i18n("No widgets added")
+                            visible: root.widgetApplets.length === 0
+                            color: Kirigami.Theme.disabledTextColor
+                        }
+
+                        ListView {
+                            id: widgetManagementList
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            clip: true
+                            spacing: Kirigami.Units.smallSpacing
+                            model: root.widgetApplets
+                            keyNavigationEnabled: false
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: browseWidgetsButton
+
+                            delegate: ColumnLayout {
+                                id: widgetManagementRow
+                                required property var modelData
+                                required property int index
+                                property alias moveButton: moveWidgetButton
+                                property alias removeButton: removeWidgetButton
+                                width: widgetManagementList.width
+                                spacing: Kirigami.Units.smallSpacing
+
+                                Controls.Label {
+                                    Layout.fillWidth: true
+                                    Layout.topMargin: Kirigami.Units.smallSpacing
+                                    text: widgetManagementRow.modelData.title || widgetManagementRow.modelData.pluginName
+                                    font.weight: Font.DemiBold
+                                    elide: Text.ElideRight
+                                }
+
+                                Bigscreen.ButtonDelegate {
+                                    id: moveWidgetButton
+                                    Layout.fillWidth: true
+                                    text: i18n("Move")
+                                    icon.name: "transform-move"
+                                    Accessible.name: i18n("Move %1 on the home screen", widgetManagementRow.modelData.title || widgetManagementRow.modelData.pluginName)
+                                    onClicked: root.moveWidget(widgetManagementRow.modelData, widgetManagementRow.index)
+                                    Keys.onUpPressed: event => {
+                                        if (widgetManagementRow.index === 0) {
+                                            browseWidgetsButton.forceActiveFocus();
+                                        } else {
+                                            root.focusWidgetControl(widgetManagementRow.index - 1, "removeButton");
+                                        }
+                                        event.accepted = true;
+                                    }
+                                    Keys.onDownPressed: event => {
+                                        removeWidgetButton.forceActiveFocus();
+                                        event.accepted = true;
+                                    }
+                                }
+
+                                Bigscreen.ButtonDelegate {
+                                    id: removeWidgetButton
+                                    Layout.fillWidth: true
+                                    text: i18n("Remove")
+                                    icon.name: "list-remove-symbolic"
+                                    Accessible.name: i18n("Remove %1", widgetManagementRow.modelData.title || widgetManagementRow.modelData.pluginName)
+                                    onClicked: root.removeWidget(widgetManagementRow.modelData, widgetManagementRow.index)
+                                    Keys.onUpPressed: event => {
+                                        moveWidgetButton.forceActiveFocus();
+                                        event.accepted = true;
+                                    }
+                                    Keys.onDownPressed: event => {
+                                        root.focusWidgetControl(widgetManagementRow.index + 1, "moveButton");
+                                        event.accepted = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
+            }
+        }
+
+        WidgetBrowser {
+            id: widgetBrowser
+            anchors.fill: parent
+            z: 1
+            visible: root.widgetBrowserVisible
+            containment: Plasmoid.containment
+
+            onBackRequested: {
+                root.widgetBrowserVisible = false;
+                browseWidgetsButton.forceActiveFocus();
+            }
+            onWidgetSelected: pluginName => {
+                root.widgetBrowserVisible = false;
+                root.widgetPlacementRequested(pluginName);
             }
         }
     }

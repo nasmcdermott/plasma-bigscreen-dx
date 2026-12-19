@@ -40,6 +40,8 @@ FocusScope {
 
     // Whether the view has scrolled down at least one row
     readonly property bool scrolledDown: launcherHomeColumn.currentSection && launcherHomeColumn.currentSection !== favAppsView.currentViewDownwards
+    // Expose the first visible row's top edge so widget placement can stop above it.
+    readonly property real firstRowTop: launcherHomeColumn.firstRowTop
 
     // Data for the hero band: the focused row's current item. Media rows
     // expose card roles through the delegate's modelData; app rows expose
@@ -196,6 +198,7 @@ FocusScope {
         }
         property Item currentSection
         readonly property Item firstSection: favAppsView.currentViewDownwards
+        readonly property real firstRowTop: firstSection ? firstSection.mapToItem(root, 0, 0).y : root.height
 
         y: parent.y + parent.height;
         function intendedY() {

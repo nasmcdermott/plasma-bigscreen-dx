@@ -27,6 +27,39 @@ Controls.Control {
     readonly property real shrunkHeight: Kirigami.Units.gridUnit * 7
 
     property int currentLauncherView
+    property var applets: []
+    property var widgetPositions: ({})
+    property int placementAppletId: -1
+    property real placementX: 0.5
+    property real placementY: 0.5
+    function boundsForPlacement(item) {
+        const topLeft = item.mapToItem(root, 0, 0);
+        return { x: topLeft.x, y: topLeft.y, width: item.width, height: item.height };
+    }
+
+    readonly property var placementControlBounds: [
+        boundsForPlacement(clock),
+        boundsForPlacement(indicatorsRow)
+    ]
+
+    function positionForApplet(appletId, index) {
+        const saved = root.widgetPositions[String(appletId)];
+        if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
+            return { x: Math.max(0, Math.min(1, saved.x)), y: Math.max(0, Math.min(1, saved.y)) };
+        }
+        const count = root.applets.length;
+        return { x: count > 1 ? index / (count - 1) : 0.5, y: 0.5 };
+    }
+
+    function beginPlacement(appletId) {
+        placementAppletId = appletId;
+        const instance = root.applets.find(candidate => candidate.applet.id === appletId);
+        if (instance) {
+            const position = positionForApplet(appletId, root.applets.indexOf(instance));
+            placementX = position.x;
+            placementY = position.y;
+        }
+    }
 
     state: "large"
     states: [
@@ -75,11 +108,15 @@ Controls.Control {
 
         Indicators.Clock {
             id: clock
-            Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop | Qt.AlignLeft
         }
 
+        Item {
+            Layout.fillWidth: true
+        }
+
         RowLayout {
+            id: indicatorsRow
             Layout.alignment: Qt.AlignTop | Qt.AlignRight
             spacing: Kirigami.Units.gridUnit
 

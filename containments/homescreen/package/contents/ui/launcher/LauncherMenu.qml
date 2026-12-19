@@ -25,6 +25,8 @@ FocusScope {
 
     // Space at the top covered by the header
     property real topReservedHeight
+    readonly property real firstRowTop: currentView === LauncherMenu.CurrentView.Grid
+        ? launcherGridView.firstRowTop : launcherHome.firstRowTop
 
     readonly property int reservedSpaceForLabel: metrics.height
 

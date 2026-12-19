@@ -25,6 +25,16 @@ Item {
     property bool showHero: Plasmoid.configuration.showHero
 
     readonly property bool enabled_: showHero && heroData !== null && height > 0
+    readonly property real infoContentWidth: Math.min(infoColumn.width, Math.max(
+        heroLogoImage.visible ? heroLogoImage.width : 0,
+        titleHeading.visible ? titleHeading.contentWidth : 0,
+        subtitleHeading.visible ? subtitleHeading.contentWidth : 0,
+        synopsisHeading.visible ? synopsisHeading.contentWidth : 0
+    ))
+    readonly property var infoBounds: {
+        const topLeft = infoColumn.mapToItem(root, 0, 0);
+        return { x: topLeft.x, y: topLeft.y, width: infoContentWidth, height: infoColumn.height };
+    }
 
     // SteamGridDB (https://www.steamgriddb.com) — key set in the home settings
     readonly property string sgdbApiKey: Plasmoid.configuration.steamGridDbApiKey
@@ -427,6 +437,7 @@ Item {
     property real titleTopMargin: 0
 
     ColumnLayout {
+        id: infoColumn
         anchors {
             left: parent.left
             top: parent.top
@@ -464,6 +475,7 @@ Item {
         }
 
         Kirigami.Heading {
+            id: titleHeading
             level: 1
             font.pixelSize: 40
             font.weight: Font.DemiBold
@@ -475,6 +487,7 @@ Item {
         }
 
         Kirigami.Heading {
+            id: subtitleHeading
             level: 4
             color: Qt.rgba(1, 1, 1, 0.8)
             elide: Text.ElideRight
@@ -487,6 +500,7 @@ Item {
         // under the genre/episode subtitle. Media cards only — app cards carry
         // no synopsis, and absent stays absent (§4).
         Kirigami.Heading {
+            id: synopsisHeading
             level: 5
             color: Qt.rgba(1, 1, 1, 0.72)
             wrapMode: Text.WordWrap
