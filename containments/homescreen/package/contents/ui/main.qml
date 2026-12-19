@@ -11,7 +11,6 @@ import Qt5Compat.GraphicalEffects
 import org.kde.taskmanager as TaskManager
 
 import org.kde.plasma.plasmoid
-import org.kde.plasma.core as PlasmaCore
 import org.kde.kquickcontrolsaddons
 import org.kde.private.biglauncher
 import org.kde.bigscreen.controllerhandler as ControllerHandler
@@ -96,6 +95,21 @@ ContainmentItem {
         }
         function onShowGamesChanged(showGames) {
             Plasmoid.configuration.showGames = showGames;
+        }
+        function onClockScaleChanged(clockScale) {
+            Plasmoid.configuration.clockScale = clockScale;
+        }
+        function onClockWeightChanged(clockWeight) {
+            Plasmoid.configuration.clockWeight = clockWeight;
+        }
+        function onClockLetterSpacingChanged(clockLetterSpacing) {
+            Plasmoid.configuration.clockLetterSpacing = clockLetterSpacing;
+        }
+        function onClockShowSecondsChanged(clockShowSeconds) {
+            Plasmoid.configuration.clockShowSeconds = clockShowSeconds;
+        }
+        function onClockShowDateChanged(clockShowDate) {
+            Plasmoid.configuration.clockShowDate = clockShowDate;
         }
     }
 

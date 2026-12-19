@@ -27,6 +27,36 @@ Item {
     // Narrow screens don't have room for the date next to the header's indicators
     readonly property bool showDateWhenShrunk: Window.width >= Kirigami.Units.gridUnit * 55
 
+    // Clock appearance options, shared with the settings KCM through
+    // Plasmoid.configuration (see config/main.xml). Defaults reproduce the
+    // stock clock: 100 %, light weight, no seconds, date shown.
+    // The 70-130 % range matches the clamp in setClockScale() and keeps the
+    // column clock below HomeHeader.largeHeight.
+    readonly property real clockScale: {
+        const raw = Number(Plasmoid.configuration.clockScale);
+        return Math.max(70, Math.min(130, Math.round(raw > 0 ? raw : 100))) / 100;
+    }
+    // Qt 6 font weights are numeric: 300 Light, 400 Normal, 500 Medium,
+    // 600 DemiBold, 700 Bold, 800 ExtraBold.
+    readonly property int clockWeight: {
+        const configuredWeight = Number(Plasmoid.configuration.clockWeight);
+        // Migrate the earlier boolean option without changing the existing look.
+        const raw = configuredWeight > 0
+            ? configuredWeight
+            : (Plasmoid.configuration.clockBold === true ? 600 : 300);
+        return Math.max(300, Math.min(800, Math.round(raw)));
+    }
+    // Pixels between characters, scaled with the clock size (-4 tight..8 wide).
+    readonly property real clockLetterSpacing: {
+        const raw = Number(Plasmoid.configuration.clockLetterSpacing);
+        return Math.max(-4, Math.min(8, raw)) * root.clockScale;
+    }
+    // Keep the letter spacing proportional to the smaller collapsed time text.
+    readonly property real rowClockLetterSpacing: root.clockLetterSpacing * (30 / 72)
+    readonly property bool clockShowSeconds: Plasmoid.configuration.clockShowSeconds === true
+    readonly property bool clockShowDate: Plasmoid.configuration.clockShowDate !== false
+    readonly property real clockDetailSpacing: Math.round(Kirigami.Units.smallSpacing * root.clockScale)
+
     // TODO whether to show am/pm from locale?
     property var locale: Qt.locale()
 
@@ -35,7 +65,25 @@ Item {
 
     Clock {
         id: clock
-        trackSeconds: false
+        trackSeconds: root.clockShowSeconds
+    }
+
+    // Locale short time format, with a seconds field added when requested.
+    // Reuses the locale's separator and 12/24h layout, e.g.
+    // "HH:mm" -> "HH:mm:ss", "h:mm Ap" -> "h:mm:ss Ap", "H.mm" -> "H.mm.ss".
+    function timeFormat() {
+        const format = locale.timeFormat(Locale.ShortFormat);
+        if (!root.clockShowSeconds || format.indexOf("ss") !== -1) {
+            return format;
+        }
+        const minutes = format.match(/m{2,}/);
+        if (!minutes) {
+            return format;
+        }
+        const end = minutes.index + minutes[0].length;
+        const separatorMatch = format.slice(0, minutes.index).match(/[^HhmsA-Za-z]$/);
+        const separator = separatorMatch ? separatorMatch[0] : ":";
+        return format.slice(0, end) + separator + "ss" + format.slice(end);
     }
 
     function updateClock ()
@@ -43,15 +91,16 @@ Item {
         // Time only, locale-aware (24h vs am/pm, separators, etc.)
         timeString = locale.toString(
             clock.dateTime,
-            locale.timeFormat(Locale.ShortFormat)
+            timeFormat()
         )
-
         // Date only, long form, fully translated
         dateString = locale.toString(
             clock.dateTime,
             locale.dateFormat(Locale.LongFormat)
         )
     }
+
+    onClockShowSecondsChanged: root.updateClock()
 
     Component.onCompleted: {
         updateClock(); // update right at startup
@@ -107,7 +156,7 @@ Item {
 
     RowLayout {
         id: clockRow
-        spacing: Kirigami.Units.gridUnit
+        spacing: root.clockDetailSpacing
         visible: opacity > 0
 
         anchors.top: parent.top
@@ -117,17 +166,21 @@ Item {
         PC3.Label {
             id: rowTimeLabel
             color: "white"
-            font.weight: Font.Light
-            font.pixelSize: 30
+            font.weight: root.clockWeight
+            font.letterSpacing: root.rowClockLetterSpacing
+            font.pixelSize: Math.round(30 * root.clockScale)
+            // Keep digits stable as the clock ticks, including with seconds enabled.
+            font.features: ({ "tnum": 1 })
+            Layout.alignment: Qt.AlignVCenter
 
             text: root.timeString
         }
 
         PC3.Label {
             id: rowDateLabel
-            visible: root.showDateWhenShrunk
+            visible: root.clockShowDate && root.showDateWhenShrunk
             color: Qt.rgba(1, 1, 1, 0.7)
-            font.pixelSize: 22
+            font.pixelSize: Math.round(22 * root.clockScale)
 
             text: root.dateString
         }
@@ -137,6 +190,7 @@ Item {
             id: rowWeather
             visible: available
             labelColor: Qt.rgba(1, 1, 1, 0.7)
+            textScale: root.clockScale
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -147,7 +201,7 @@ Item {
 
     ColumnLayout {
         id: clockColumn
-        spacing: 0
+        spacing: root.clockDetailSpacing
         visible: opacity > 0
 
         anchors.top: parent.top
@@ -157,8 +211,11 @@ Item {
         PC3.Label {
             id: columnTimeLabel
             color: "white"
-            font.weight: Font.Light
-            font.pixelSize: 72
+            font.weight: root.clockWeight
+            font.letterSpacing: root.clockLetterSpacing
+            font.pixelSize: Math.round(72 * root.clockScale)
+            // Tabular figures keep the clock from shifting as digits change.
+            font.features: ({ "tnum": 1 })
             horizontalAlignment: Text.AlignLeft
 
             text: root.timeString
@@ -166,8 +223,9 @@ Item {
 
         PC3.Label {
             id: columnDateLabel
+            visible: root.clockShowDate
             color: "white"
-            font.pixelSize: 22
+            font.pixelSize: Math.round(22 * root.clockScale)
             horizontalAlignment: Text.AlignLeft
 
             // HACK: columnTimeLabel is of a large font size, so the internal font padding with thin
@@ -179,10 +237,11 @@ Item {
         }
 
         // Weather line right under the clock (column state), aligned with
-        // the date label's left edge (same HACK margin as columnDateLabel)
+        // the date label's left edge (same margin as columnDateLabel)
         Indicators.Weather {
             id: columnWeather
             visible: available
+            textScale: root.clockScale
             Layout.alignment: Qt.AlignLeft
             Layout.leftMargin: columnTimeLabel.text.startsWith('1') ? Kirigami.Units.largeSpacing : 0
         }

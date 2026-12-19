@@ -8,6 +8,17 @@ cmake_minimum_required(VERSION 3.24)
 project(plasma-bigscreen)
 set(PROJECT_VERSION "6.8.80")
 
+include(CTest)
+if(BUILD_TESTING)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(
+            NAME homescreen-cursor-navigation-quick-setting
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cursor_navigation_quick_setting.py
+        )
+    endif()
+endif()
+
 set(QT_MIN_VERSION "6.11.0")
 set(KF_MIN_VERSION "6.14.0")
 set(QCORO_MIN_VERSION "0.7.0")

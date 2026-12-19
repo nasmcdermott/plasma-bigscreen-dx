@@ -10,7 +10,6 @@ import QtQuick.Window
 import Qt5Compat.GraphicalEffects
 
 import org.kde.plasma.plasmoid
-import org.kde.plasma.core as PlasmaCore
 import org.kde.kquickcontrolsaddons
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
@@ -78,7 +77,10 @@ Controls.Control {
             PropertyChanges { target: root; height: root.shrunkHeight }
             PropertyChanges {
                 target: root
-                topPadding: Kirigami.Units.gridUnit * 3
+                // Same top padding as "large" (floored at 3 gridUnits), so the
+                // shrunk time sits exactly where the big time sits and only
+                // the font size/date change when scrolling.
+                topPadding: Math.max(Kirigami.Units.gridUnit * 3, Math.min(largeHeight - clock.clockBigHeight - Kirigami.Units.gridUnit * 2, Kirigami.Units.gridUnit * 6))
             }
         }
     ]

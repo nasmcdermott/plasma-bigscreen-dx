@@ -70,6 +70,21 @@ public Q_SLOTS: // METHODS
     Q_SCRIPTABLE void setShowGames(const bool &showGames);
     Q_SCRIPTABLE bool showGamesActive();
 
+    Q_SCRIPTABLE void setClockScale(const int &clockScale);
+    Q_SCRIPTABLE int clockScaleActive();
+
+    Q_SCRIPTABLE void setClockWeight(const int &clockWeight);
+    Q_SCRIPTABLE int clockWeightActive();
+
+    Q_SCRIPTABLE void setClockLetterSpacing(const int &clockLetterSpacing);
+    Q_SCRIPTABLE int clockLetterSpacingActive();
+
+    Q_SCRIPTABLE void setClockShowSeconds(const bool &clockShowSeconds);
+    Q_SCRIPTABLE bool clockShowSecondsActive();
+
+    Q_SCRIPTABLE void setClockShowDate(const bool &clockShowDate);
+    Q_SCRIPTABLE bool clockShowDateActive();
+
     Q_SCRIPTABLE void activateWallpaperSelector();
     Q_SCRIPTABLE QString activateSettingsShortcut();
     Q_SCRIPTABLE QString activateTasksShortcut();
@@ -103,6 +118,11 @@ Q_SIGNALS: // SIGNALS
     Q_SCRIPTABLE void showRecentChanged(const bool &msgShowRecent);
     Q_SCRIPTABLE void showApplicationsChanged(const bool &msgShowApplications);
     Q_SCRIPTABLE void showGamesChanged(const bool &msgShowGames);
+    Q_SCRIPTABLE void clockScaleChanged(const int &msgClockScale);
+    Q_SCRIPTABLE void clockWeightChanged(const int &msgClockWeight);
+    Q_SCRIPTABLE void clockLetterSpacingChanged(const int &msgClockLetterSpacing);
+    Q_SCRIPTABLE void clockShowSecondsChanged(const bool &msgClockShowSeconds);
+    Q_SCRIPTABLE void clockShowDateChanged(const bool &msgClockShowDate);
     void activateWallpaperSelectorRequested();
 
 private:

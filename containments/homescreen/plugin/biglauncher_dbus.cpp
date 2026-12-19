@@ -40,6 +40,11 @@ void BigLauncherDbusAdapterInterface::init(const KConfigGroup &config)
 {
     if (!m_initialized) {
         m_config = config;
+        if (!m_config.hasKey(QStringLiteral("clockWeight"))) {
+            // Migrate the previous on/off bold option to the closest thickness.
+            m_config.writeEntry("clockWeight", m_config.readEntry("clockBold", false) ? 600 : 300);
+            m_config.sync();
+        }
 
         new BiglauncherAdaptor{this};
 
@@ -205,6 +210,71 @@ void BigLauncherDbusAdapterInterface::setShowGames(const bool &showGames)
 bool BigLauncherDbusAdapterInterface::showGamesActive()
 {
     return m_config.readEntry("showGames", true);
+}
+
+void BigLauncherDbusAdapterInterface::setClockScale(const int &clockScale)
+{
+    // Keep the header layout intact: clock column height must stay below the
+    // header's large height (see HomeHeader.qml / Clock.qml).
+    const int clamped = qBound(70, clockScale, 130);
+    m_config.writeEntry("clockScale", clamped);
+    m_config.sync();
+    Q_EMIT clockScaleChanged(clamped);
+}
+
+int BigLauncherDbusAdapterInterface::clockScaleActive()
+{
+    return qBound(70, m_config.readEntry("clockScale", 100), 130);
+}
+
+void BigLauncherDbusAdapterInterface::setClockWeight(const int &clockWeight)
+{
+    const int clamped = qBound(300, clockWeight, 800);
+    m_config.writeEntry("clockWeight", clamped);
+    m_config.sync();
+    Q_EMIT clockWeightChanged(clamped);
+}
+
+int BigLauncherDbusAdapterInterface::clockWeightActive()
+{
+    return qBound(300, m_config.readEntry("clockWeight", 300), 800);
+}
+
+void BigLauncherDbusAdapterInterface::setClockLetterSpacing(const int &clockLetterSpacing)
+{
+    const int clamped = qBound(-4, clockLetterSpacing, 8);
+    m_config.writeEntry("clockLetterSpacing", clamped);
+    m_config.sync();
+    Q_EMIT clockLetterSpacingChanged(clamped);
+}
+
+int BigLauncherDbusAdapterInterface::clockLetterSpacingActive()
+{
+    return qBound(-4, m_config.readEntry("clockLetterSpacing", 0), 8);
+}
+
+void BigLauncherDbusAdapterInterface::setClockShowSeconds(const bool &clockShowSeconds)
+{
+    m_config.writeEntry("clockShowSeconds", clockShowSeconds);
+    m_config.sync();
+    Q_EMIT clockShowSecondsChanged(clockShowSeconds);
+}
+
+bool BigLauncherDbusAdapterInterface::clockShowSecondsActive()
+{
+    return m_config.readEntry("clockShowSeconds", false);
+}
+
+void BigLauncherDbusAdapterInterface::setClockShowDate(const bool &clockShowDate)
+{
+    m_config.writeEntry("clockShowDate", clockShowDate);
+    m_config.sync();
+    Q_EMIT clockShowDateChanged(clockShowDate);
+}
+
+bool BigLauncherDbusAdapterInterface::clockShowDateActive()
+{
+    return m_config.readEntry("clockShowDate", true);
 }
 
 void BigLauncherDbusAdapterInterface::activateWallpaperSelector()

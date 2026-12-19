@@ -234,14 +234,18 @@ ColumnLayout {
                 KeyNavigation.up: controllerButton.upItem
                 KeyNavigation.down: keyboardButton.downItem
 
-                visible: ControllerHandler.ControllerHandlerStatus.serviceAvailable
-                    && (ControllerHandler.ControllerHandlerStatus.sdlControllerConnected
-                        || ControllerHandler.ControllerHandlerStatus.cecControllerConnected)
-                    && ControllerHandler.ControllerHandlerStatus.enabled
+                // This controls keyboard-driven pointer navigation too, so it
+                // must remain available without an attached gamepad/CEC remote.
+                visible: true
                 icon.name: "input-mouse-symbolic"
                 text: i18n("Cursor Navigation")
-                description: checked ? i18n("Arrows, D-pad, sticks and OK/Enter move the pointer") : i18n("Arrows, D-pad and sticks navigate the interface")
+                description: !ControllerHandler.ControllerHandlerStatus.serviceAvailable
+                    ? i18n("Input service unavailable")
+                    : checked
+                        ? i18n("Arrows, D-pad, sticks and OK/Enter move the pointer")
+                        : i18n("Arrows navigate the interface; D-pad and sticks navigate normally")
 
+                enabled: ControllerHandler.ControllerHandlerStatus.serviceAvailable
                 checked: ControllerHandler.ControllerHandlerStatus.pointerNavigationEnabled
                 onToggled: {
                     ControllerHandler.ControllerHandlerStatus.setPointerNavigationEnabled(checked);

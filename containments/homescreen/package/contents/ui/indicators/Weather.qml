@@ -214,6 +214,9 @@ Item {
     // the clock/date styling of the header it sits in.
     property color labelColor: "white"
 
+    // Scales the label sizes along with the clock size setting (see Clock.qml).
+    property real textScale: 1
+
     Row {
         id: row
         spacing: Kirigami.Units.smallSpacing
@@ -221,7 +224,7 @@ Item {
         Kirigami.Heading {
             anchors.verticalCenter: parent.verticalCenter
             level: 3
-            font.pixelSize: 22
+            font.pixelSize: Math.round(22 * root.textScale)
             color: root.labelColor
             visible: root.displayLocation !== ""
             text: root.displayLocation
@@ -230,7 +233,7 @@ Item {
         Kirigami.Heading {
             anchors.verticalCenter: parent.verticalCenter
             level: 3
-            font.pixelSize: 22
+            font.pixelSize: Math.round(22 * root.textScale)
             color: root.labelColor
             text: root.temperatureText
         }

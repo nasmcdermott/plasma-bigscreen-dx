@@ -80,7 +80,7 @@ Bigscreen.ScrollablePage {
             id: colorSchemeButton
             raisedBackground: true
 
-            KeyNavigation.down: windowDecorationsDelegate
+            KeyNavigation.down: clockSizeDelegate
 
             text: i18n("Color scheme")
             description: i18n("Set the system colors")
@@ -89,6 +89,130 @@ Bigscreen.ScrollablePage {
                 colorSchemeSidebar.open();
                 openOnFocusChanged = colorSchemeButton;
             }
+        }
+
+        QQC2.Label {
+            text: i18n("Clock")
+            font.pixelSize: Bigscreen.Units.headingFontPixelSize
+
+            Layout.topMargin: Kirigami.Units.gridUnit
+            Layout.bottomMargin: Kirigami.Units.gridUnit
+        }
+
+        Bigscreen.ComboBoxDelegate {
+            id: clockSizeDelegate
+
+            // Percent values matching the homescreen's clockScale option;
+            // 100 % is the stock size.
+            readonly property var scaleValues: [85, 100, 115, 130]
+
+            text: i18n("Clock size")
+            model: [
+                i18n("Compact"),
+                i18n("Normal"),
+                i18n("Large"),
+                i18n("Extra large")
+            ]
+
+            KeyNavigation.down: clockWeightDelegate
+
+            function updateIndex() {
+                const index = scaleValues.indexOf(kcm.clockScale());
+                currentIndex = index >= 0 ? index : 1;
+            }
+
+            Component.onCompleted: updateIndex()
+
+            onActivated: {
+                kcm.setClockScale(scaleValues[currentIndex]);
+            }
+
+            onDialogOpened: {
+                openOnFocusChanged = clockSizeDelegate;
+            }
+        }
+
+        Bigscreen.ComboBoxDelegate {
+            id: clockWeightDelegate
+
+            readonly property var weightValues: [300, 400, 500, 600, 700, 800]
+
+            text: i18n("Clock thickness")
+            model: [
+                i18n("Light"),
+                i18n("Regular"),
+                i18n("Medium"),
+                i18n("Demi-bold"),
+                i18n("Bold"),
+                i18n("Extra bold")
+            ]
+
+            KeyNavigation.down: clockSpacingDelegate
+
+            function updateIndex() {
+                const index = weightValues.indexOf(kcm.clockWeight());
+                currentIndex = index >= 0 ? index : 0;
+            }
+
+            Component.onCompleted: updateIndex()
+
+            onActivated: kcm.setClockWeight(weightValues[currentIndex])
+            onDialogOpened: openOnFocusChanged = clockWeightDelegate
+        }
+
+        Bigscreen.ComboBoxDelegate {
+            id: clockSpacingDelegate
+
+            readonly property var spacingValues: [-4, -3, -2, -1, 0, 2, 4, 6, 8]
+
+            text: i18n("Clock letter spacing")
+            model: [
+                i18n("Extra tight"),
+                i18n("Very tight"),
+                i18n("Tight"),
+                i18n("Tighter"),
+                i18n("Normal"),
+                i18n("Slightly wider"),
+                i18n("Wider"),
+                i18n("Wide"),
+                i18n("Extra wide")
+            ]
+
+            KeyNavigation.down: clockSecondsDelegate
+
+            function updateIndex() {
+                const index = spacingValues.indexOf(kcm.clockLetterSpacing());
+                currentIndex = index >= 0 ? index : 4;
+            }
+
+            Component.onCompleted: updateIndex()
+
+            onActivated: kcm.setClockLetterSpacing(spacingValues[currentIndex])
+            onDialogOpened: openOnFocusChanged = clockSpacingDelegate
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: clockSecondsDelegate
+
+            text: i18n("Show seconds")
+            description: i18n("Include seconds in the homescreen clock")
+            checked: kcm.clockShowSeconds()
+
+            KeyNavigation.down: clockDateDelegate
+
+            onCheckedChanged: kcm.setClockShowSeconds(checked)
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: clockDateDelegate
+
+            text: i18n("Show date")
+            description: i18n("Show the date under the homescreen clock")
+            checked: kcm.clockShowDate()
+
+            KeyNavigation.down: windowDecorationsDelegate
+
+            onCheckedChanged: kcm.setClockShowDate(checked)
         }
 
         QQC2.Label {

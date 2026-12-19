@@ -47,6 +47,21 @@ public Q_SLOTS:
     bool useWallpaperBlur();
     void setUseWallpaperBlur(bool useWallpaperBlur);
 
+    int clockScale();
+    void setClockScale(int clockScale);
+
+    int clockWeight();
+    void setClockWeight(int clockWeight);
+
+    int clockLetterSpacing();
+    void setClockLetterSpacing(int clockLetterSpacing);
+
+    bool clockShowSeconds();
+    void setClockShowSeconds(bool clockShowSeconds);
+
+    bool clockShowDate();
+    void setClockShowDate(bool clockShowDate);
+
     void saveTimeZone(const QString &newtimezone);
 
     bool useNtp();

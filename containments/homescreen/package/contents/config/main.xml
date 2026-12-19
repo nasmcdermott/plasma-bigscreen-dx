@@ -71,6 +71,21 @@
     <entry name="lockedApps" type="StringList">
         <default></default>
     </entry>
+    <entry name="clockScale" type="Int">
+        <default>100</default>
+    </entry>
+    <entry name="clockWeight" type="Int">
+        <default>300</default>
+    </entry>
+    <entry name="clockLetterSpacing" type="Int">
+        <default>0</default>
+    </entry>
+    <entry name="clockShowSeconds" type="Bool">
+        <default>false</default>
+    </entry>
+    <entry name="clockShowDate" type="Bool">
+        <default>true</default>
+    </entry>
     <entry name="widgetPositions" type="String">
         <default>{}</default>
     </entry>

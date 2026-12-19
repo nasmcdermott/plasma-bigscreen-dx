@@ -93,6 +93,69 @@ void BigscreenSettings::setUseWallpaperBlur(bool useWallpaperBlur)
     QDBusConnection::sessionBus().send(msg);
 }
 
+namespace {
+QVariant callBigLauncher(const QString &method, const QVariantList &arguments = {})
+{
+    QDBusMessage msg = QDBusMessage::createMethodCall(QStringLiteral("org.kde.biglauncher"), QStringLiteral("/BigLauncher"), QString(), method);
+    msg.setArguments(arguments);
+    const QDBusMessage response = QDBusConnection::sessionBus().call(msg);
+    const QList<QVariant> responseArgs = response.arguments();
+    return responseArgs.isEmpty() ? QVariant() : responseArgs.at(0);
+}
+}
+
+int BigscreenSettings::clockScale()
+{
+    const int scale = callBigLauncher(QStringLiteral("clockScaleActive")).toInt();
+    return scale > 0 ? scale : 100;
+}
+
+void BigscreenSettings::setClockScale(int clockScale)
+{
+    callBigLauncher(QStringLiteral("setClockScale"), {QVariant(clockScale)});
+}
+
+int BigscreenSettings::clockWeight()
+{
+    const int weight = callBigLauncher(QStringLiteral("clockWeightActive")).toInt();
+    return weight > 0 ? weight : 300;
+}
+
+void BigscreenSettings::setClockWeight(int clockWeight)
+{
+    callBigLauncher(QStringLiteral("setClockWeight"), {QVariant(clockWeight)});
+}
+
+int BigscreenSettings::clockLetterSpacing()
+{
+    return callBigLauncher(QStringLiteral("clockLetterSpacingActive")).toInt();
+}
+
+void BigscreenSettings::setClockLetterSpacing(int clockLetterSpacing)
+{
+    callBigLauncher(QStringLiteral("setClockLetterSpacing"), {QVariant(clockLetterSpacing)});
+}
+
+bool BigscreenSettings::clockShowSeconds()
+{
+    return callBigLauncher(QStringLiteral("clockShowSecondsActive")).toBool();
+}
+
+void BigscreenSettings::setClockShowSeconds(bool clockShowSeconds)
+{
+    callBigLauncher(QStringLiteral("setClockShowSeconds"), {QVariant(clockShowSeconds)});
+}
+
+bool BigscreenSettings::clockShowDate()
+{
+    return callBigLauncher(QStringLiteral("clockShowDateActive")).toBool();
+}
+
+void BigscreenSettings::setClockShowDate(bool clockShowDate)
+{
+    callBigLauncher(QStringLiteral("setClockShowDate"), {QVariant(clockShowDate)});
+}
+
 void BigscreenSettings::saveTimeZone(const QString &newtimezone)
 {
     OrgFreedesktopTimedate1Interface timedateIface(QStringLiteral("org.freedesktop.timedate1"),

@@ -50,8 +50,47 @@ Kirigami.ScrollablePage {
         if (__isChildOfRoot(item)) {
             // ensureVisible requires offset since it assumes flickable's coordinate system
             const itemPosition = root.flickable.contentItem.mapFromItem(item, 0, 0);
-            root.ensureVisible(item, itemPosition.x - item.x, itemPosition.y - item.y);
+            if (__isInsideNestedFlickable(item)) {
+                // The nested view (e.g. a horizontal card rail) owns scrolling
+                // along its own axis; while it animates, a child's mapped x can
+                // transiently point outside the viewport, and following it
+                // would drag THIS page horizontally. Keep such items in view
+                // vertically only.
+                __ensureVisibleVertical(item, itemPosition.y - item.y);
+            } else {
+                root.ensureVisible(item, itemPosition.x - item.x, itemPosition.y - item.y);
+            }
         }
+    }
+
+    // Vertical-only variant of ensureVisible, for items inside nested views.
+    function __ensureVisibleVertical(item, yOffset) {
+        const actualItemY = item.y + yOffset
+        const viewYPosition = (item.height <= root.flickable.height)
+            ? Math.round(actualItemY + item.height / 2 - root.flickable.height / 2)
+            : actualItemY
+        if (actualItemY < root.flickable.contentY) {
+            root.flickable.contentY = Math.max(0, viewYPosition)
+        } else if ((actualItemY + item.height) > (root.flickable.contentY + root.flickable.height)) {
+            root.flickable.contentY = Math.min(root.flickable.contentHeight - root.flickable.height, viewYPosition)
+        }
+        root.flickable.returnToBounds()
+    }
+
+    // Whether the item sits inside a view nested below this page's own
+    // flickable (ListView and GridView are Flickables too)
+    function __isInsideNestedFlickable(item) {
+        var cur = item.parent;
+        while (cur !== null && cur !== undefined) {
+            if (cur === root.flickable) {
+                return false;
+            }
+            if (cur instanceof Flickable) {
+                return true;
+            }
+            cur = cur.parent;
+        }
+        return false;
     }
 
     // Whether the item is a child of root
