@@ -17,6 +17,27 @@ Plasma Bigscreen is a user-friendly, open-source, Wayland desktop environment de
 
 <img src="lookandfeel/contents/splash/images/logo-big.svg" width=100px/>
 
+## Install & updates
+
+The DX session ships as an RPM in the signed `nasmcdermott` Fedora
+repository. Adding the repository is a one-time step that only registers
+where `dnf` looks for this package; after that, ordinary `dnf upgrade`
+delivers session updates. It conflicts with (and replaces) the stock
+`plasma-bigscreen` session package — installing DX switches your TV's
+desktop session to this fork.
+
+```bash
+# Fedora / RHEL (RPM) — once; `dnf upgrade` then delivers session updates
+sudo dnf5 config-manager addrepo --from-repofile=https://nasmcdermott.github.io/packages/rpm/nasmcdermott.repo
+sudo dnf install plasma-bigscreen-dx
+```
+
+Debian packaging and Flatpak are not planned — DX is a Plasma session, not a
+sandboxable app. Status: the packaging spec lives in
+[nasmcdermott/packages](https://github.com/nasmcdermott/packages) but CI
+builds are not enabled yet, so no `plasma-bigscreen-dx` RPM is published
+from this repo today.
+
 ### Locations
 
 * [components](components) - Shell components & controls libraries
