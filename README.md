@@ -19,24 +19,23 @@ Plasma Bigscreen is a user-friendly, open-source, Wayland desktop environment de
 
 ## Install & updates
 
-The DX session ships as an RPM in the signed `nasmcdermott` Fedora
-repository. Adding the repository is a one-time step that only registers
-where `dnf` looks for this package; after that, ordinary `dnf upgrade`
-delivers session updates. It conflicts with (and replaces) the stock
-`plasma-bigscreen` session package — installing DX switches your TV's
-desktop session to this fork.
+The DX session ships as an RPM on Fedora Copr. Enabling the Copr repo is a
+one-time step that only registers where `dnf` looks for this package; after
+that, ordinary `dnf upgrade` delivers session updates. It conflicts with
+(and replaces) the stock `plasma-bigscreen` session package — installing DX
+switches your TV's desktop session to this fork.
 
 ```bash
-# Fedora / RHEL (RPM) — once; `dnf upgrade` then delivers session updates
-sudo dnf5 config-manager addrepo --from-repofile=https://nasmcdermott.github.io/packages/rpm/nasmcdermott.repo
+# Fedora (RPM)
+sudo dnf copr enable nasmcdermott/plasma-bigscreen-dx
 sudo dnf install plasma-bigscreen-dx
 ```
 
-Debian packaging and Flatpak are not planned — DX is a Plasma session, not a
-sandboxable app. Status: the packaging spec lives in
-[nasmcdermott/packages](https://github.com/nasmcdermott/packages) but CI
-builds are not enabled yet, so no `plasma-bigscreen-dx` RPM is published
-from this repo today.
+RPMs are built automatically from tagged releases by
+[Fedora Copr](https://copr.fedorainfracloud.org/coprs/nasmcdermott/).
+Debian packaging and Flatpak are not planned — DX is a Plasma session, not
+a sandboxable app. Status: the Copr project is not publishing builds yet,
+so no `plasma-bigscreen-dx` RPM exists today.
 
 ### Locations
 
