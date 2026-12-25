@@ -29,13 +29,26 @@ switches your TV's desktop session to this fork.
 # Fedora (RPM)
 sudo dnf copr enable nasmcdermott/plasma-bigscreen-dx
 sudo dnf install plasma-bigscreen-dx
+
+# Debian / Ubuntu (APT, amd64) — built from Debian sid dependencies
+sudo curl -fsSL https://nasmcdermott.github.io/packages/apt/KEY.gpg \
+  -o /usr/share/keyrings/nasmcdermott.gpg
+echo "deb [signed-by=/usr/share/keyrings/nasmcdermott.gpg] https://nasmcdermott.github.io/packages/apt stable main" \
+  | sudo tee /etc/apt/sources.list.d/nasmcdermott.list >/dev/null
+sudo apt update
+sudo apt install plasma-bigscreen-dx
 ```
 
 RPMs are built automatically from tagged releases by
 [Fedora Copr](https://copr.fedorainfracloud.org/coprs/nasmcdermott/).
-Debian packaging and Flatpak are not planned — DX is a Plasma session, not
-a sandboxable app. Status: the Copr project is not publishing builds yet,
-so no `plasma-bigscreen-dx` RPM exists today.
+Debian/Ubuntu packages are built from tagged releases in a Debian sid
+container (DX needs Qt ≥ 6.11 / Plasma ≥ 6.7) and published to the
+[nasmcdermott packages repository](https://github.com/nasmcdermott/packages).
+Installing the package switches your TV's desktop session to this fork —
+it conflicts with (and replaces) the stock `plasma-bigscreen` session
+package. Flatpak is not applicable: DX *is* the desktop session, not a
+sandboxable app. Status: the Copr project is not publishing RPM builds yet,
+so the Debian/Ubuntu route is the one that works today.
 
 ### Locations
 
