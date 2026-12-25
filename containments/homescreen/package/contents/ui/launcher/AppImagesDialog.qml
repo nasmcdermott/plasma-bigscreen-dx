@@ -12,6 +12,7 @@ import QtQuick.Controls as Controls
 
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
+import org.kde.bigscreen.ui as BigscreenUI
 import org.kde.plasma.workspace.keyboardlayout as Keyboards
 import org.kde.plasma.plasmoid
 
@@ -57,8 +58,8 @@ Item {
     }
 
     // Back returns to the actions list; only while this panel is showing
-    Bigscreen.BackHandler.enabled: root.visible
-    Bigscreen.BackHandler.onActivated: root.backRequested()
+    BigscreenUI.BackHandler.enabled: root.visible
+    BigscreenUI.BackHandler.onActivated: root.backRequested()
 
     ColumnLayout {
         anchors.fill: parent

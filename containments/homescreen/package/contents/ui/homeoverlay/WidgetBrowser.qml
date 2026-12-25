@@ -8,6 +8,7 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.shell
 import org.kde.bigscreen as Bigscreen
+import org.kde.bigscreen.ui as BigscreenUI
 
 Item {
     id: root
@@ -37,8 +38,8 @@ Item {
         }
     }
 
-    Bigscreen.BackHandler.enabled: root.visible
-    Bigscreen.BackHandler.onActivated: root.backRequested()
+    BigscreenUI.BackHandler.enabled: root.visible
+    BigscreenUI.BackHandler.onActivated: root.backRequested()
 
     WidgetExplorer {
         id: widgetExplorer

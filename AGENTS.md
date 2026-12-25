@@ -86,7 +86,7 @@ order:
   in the pad — directions are digits. Number keys 0-9 still work when the
   device has them; the small row (page toggle/backspace/submit) is
   pointer-only.
-- The pad owns Back via `Bigscreen.BackHandler.enabled: false` and handles
+- The pad owns Back via `BigscreenUI.BackHandler.enabled: false` and handles
   Escape in the tile Keys handler; do not re-enable the sidebar handler.
 - The PIN hash (PBKDF2-HMAC-SHA512, 120k iterations) lives at
   `/etc/plasma-bigscreen-dx/parental-pin.conf` (root:root 644). Installing

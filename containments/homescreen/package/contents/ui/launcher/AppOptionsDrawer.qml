@@ -7,6 +7,7 @@ import QtQuick.Controls as QQC2
 
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
+import org.kde.bigscreen.ui as BigscreenUI
 import org.kde.plasma.plasmoid
 import org.kde.private.biglauncher
 
@@ -233,7 +234,7 @@ Bigscreen.SidebarOverlay {
     // Back closes the drawer only from the actions list; in customize
     // mode this handler is disabled and the panel's own Back handler
     // returns to the actions list instead.
-    Bigscreen.BackHandler.enabled: root.visible && root.mode === "actions"
+    BigscreenUI.BackHandler.enabled: root.visible && root.mode === "actions"
 
     openFocusItem: actionList
 
@@ -253,11 +254,11 @@ Bigscreen.SidebarOverlay {
             clip: true
             model: root.actions
 
-        Keys.onReleased: (event) => {
-            if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !event.isAutoRepeat) {
-                root.armed = true;
+            Keys.onReleased: (event) => {
+                if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !event.isAutoRepeat) {
+                    root.armed = true;
+                }
             }
-        }
 
             delegate: Bigscreen.ButtonDelegate {
                 required property var modelData

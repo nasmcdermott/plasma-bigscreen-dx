@@ -10,6 +10,7 @@ import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
+import org.kde.bigscreen.ui as BigscreenUI
 import org.kde.private.biglauncher
 
 /**
@@ -94,7 +95,7 @@ Bigscreen.SidebarOverlay {
     // The pad owns Back entirely: delete → return-to-typing → close. The
     // sidebar's BackHandler stays off while the pad is up so it can't
     // double-handle Escape.
-    Bigscreen.BackHandler.enabled: false
+    BigscreenUI.BackHandler.enabled: false
 
     // Confirm phase of create: Back pops back to typing rather than closing.
     readonly property bool backReturnsToTyping: root.mode === PinPadOverlay.Mode.Create

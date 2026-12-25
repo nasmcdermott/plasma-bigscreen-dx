@@ -11,6 +11,7 @@ import QtQuick.Controls as Controls
 
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
+import org.kde.bigscreen.ui as BigscreenUI
 import org.kde.plasma.workspace.keyboardlayout as Keyboards
 import org.kde.private.biglauncher
 import org.kde.layershell as LayerShell
@@ -161,7 +162,7 @@ Window {
             }
         }
 
-        Bigscreen.BackHandler.onActivated: {
+        BigscreenUI.BackHandler.onActivated: {
             Bigscreen.NavigationRumble.playNavigationRumble();
             root.hideOverlay()
         }
@@ -250,14 +251,7 @@ Window {
                                 Bigscreen.NavigationRumble.playConfirmRumble();
                             }
 
-                            Keys.onReturnPressed: {
-                                root.currentPageIndex = index;
-                                Bigscreen.NavigationRumble.playConfirmRumble();
-                            }
-                            Keys.onEnterPressed: {
-                                root.currentPageIndex = index;
-                                Bigscreen.NavigationRumble.playConfirmRumble();
-                            }
+                            BigscreenUI.EnterKeyHandler.enabled: true
 
                             background: Bigscreen.DelegateBackground {
                                 control: pageDelegate
