@@ -43,11 +43,13 @@ Item {
 
     function save() {
         if (heroApi) {
+            // Empty fields mean "no override" so app-provided manifest art
+            // (or SGDB) still resolves; omit them instead of persisting "".
             heroApi.setAppOverride(root.storageId, root.title, {
-                hero: heroUrlField.text.trim(),
-                logo: logoUrlField.text.trim(),
-                tile: tileUrlField.text.trim(),
-                tilePortrait: portraitUrlField.text.trim()
+                hero: heroUrlField.text.trim() || undefined,
+                logo: logoUrlField.text.trim() || undefined,
+                tile: tileUrlField.text.trim() || undefined,
+                tilePortrait: portraitUrlField.text.trim() || undefined
             });
             Plasmoid.showOSD(i18n("Updated images for %1", root.title), "edit-image");
         }

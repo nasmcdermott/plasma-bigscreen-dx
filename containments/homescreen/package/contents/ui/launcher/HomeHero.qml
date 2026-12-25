@@ -172,8 +172,10 @@ Item {
     }
 
     // What a particular tile should show. Order: explicit user URL >
-    // app-provided art > per-app SGDB off > resolved SGDB cache. Explicit
-    // custom and app-provided art are not hidden by the SGDB toggle.
+    // app-provided art > per-app SGDB off > resolved SGDB cache. Empty
+    // override strings mean "no custom URL" so they fall through to the
+    // app-provided manifest instead of blanking the card. Explicit custom
+    // and app-provided art are not hidden by the SGDB toggle.
     readonly property var tileArtBinding: {
         cacheVersion; // dependency
         appArtworkRevision;
@@ -185,7 +187,7 @@ Item {
         const o = storageId ? appOverride(storageId) : null;
         if (o) {
             const custom = portrait ? o.tilePortrait : o.tile;
-            if (custom !== undefined) return custom;
+            if (custom) return custom;
         }
         const a = appArtworkFor(storageId);
         if (a) {
