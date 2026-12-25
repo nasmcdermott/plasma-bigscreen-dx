@@ -31,6 +31,7 @@ Item {
         heroUrlField.text = (o && o.hero) || "";
         logoUrlField.text = (o && o.logo) || "";
         tileUrlField.text = (o && o.tile) || "";
+        portraitUrlField.text = (o && o.tilePortrait) || "";
         // Focus the Save button, NOT a text field: a focused text field
         // raises the OSK, whose input-method layer eats Escape and the
         // arrow keys — leaving keyboard/remote users with no way out.
@@ -45,7 +46,8 @@ Item {
             heroApi.setAppOverride(root.storageId, root.title, {
                 hero: heroUrlField.text.trim(),
                 logo: logoUrlField.text.trim(),
-                tile: tileUrlField.text.trim()
+                tile: tileUrlField.text.trim(),
+                tilePortrait: portraitUrlField.text.trim()
             });
             Plasmoid.showOSD(i18n("Updated images for %1", root.title), "edit-image");
         }
@@ -66,7 +68,7 @@ Item {
         Controls.TextField {
             id: heroUrlField
             Layout.fillWidth: true
-            placeholderText: i18n("https://…  (leave empty to disable)")
+            placeholderText: i18n("https://… or file:///… (leave empty to disable)")
             onActiveFocusChanged: {
                 if (!Keyboards.KWinVirtualKeyboard.available) {
                     return;
@@ -88,7 +90,7 @@ Item {
         Controls.TextField {
             id: logoUrlField
             Layout.fillWidth: true
-            placeholderText: i18n("https://…")
+            placeholderText: i18n("https://… or file:///…")
             onActiveFocusChanged: {
                 if (!Keyboards.KWinVirtualKeyboard.available) {
                     return;
@@ -113,7 +115,7 @@ Item {
         Controls.TextField {
             id: tileUrlField
             Layout.fillWidth: true
-            placeholderText: i18n("https://… (wide art; leave empty for SteamGridDB)")
+            placeholderText: i18n("https://… or file:///… (wide art; leave empty for SGDB)")
             onActiveFocusChanged: {
                 if (!Keyboards.KWinVirtualKeyboard.available) {
                     return;
@@ -125,8 +127,32 @@ Item {
             Keys.onEscapePressed: (event) => { root.backRequested(); event.accepted = true; }
             Keys.onBackPressed: (event) => { root.backRequested(); event.accepted = true; }
             Keys.onUpPressed: (event) => { logoUrlField.forceActiveFocus(); event.accepted = true; }
-            Keys.onDownPressed: (event) => { saveButton.forceActiveFocus(); event.accepted = true; }
+            Keys.onDownPressed: (event) => { portraitUrlField.forceActiveFocus(); event.accepted = true; }
             KeyNavigation.up: logoUrlField
+            KeyNavigation.down: portraitUrlField
+        }
+
+        Controls.Label {
+            text: i18n("App Tile Artwork URL (Portrait)")
+            color: "white"
+        }
+        Controls.TextField {
+            id: portraitUrlField
+            Layout.fillWidth: true
+            placeholderText: i18n("https://… or file:///… (tall art; optional)")
+            onActiveFocusChanged: {
+                if (!Keyboards.KWinVirtualKeyboard.available) {
+                    return;
+                }
+                Keyboards.KWinVirtualKeyboard.mode = activeFocus
+                    ? Keyboards.KWinVirtualKeyboard.AnyInput
+                    : Keyboards.KWinVirtualKeyboard.Never;
+            }
+            Keys.onEscapePressed: (event) => { root.backRequested(); event.accepted = true; }
+            Keys.onBackPressed: (event) => { root.backRequested(); event.accepted = true; }
+            Keys.onUpPressed: (event) => { tileUrlField.forceActiveFocus(); event.accepted = true; }
+            Keys.onDownPressed: (event) => { saveButton.forceActiveFocus(); event.accepted = true; }
+            KeyNavigation.up: tileUrlField
             KeyNavigation.down: saveButton
         }
 
@@ -138,9 +164,9 @@ Item {
             width: parent.width
             text: i18n("Save Images")
             icon.name: "dialog-ok-apply"
-            Keys.onUpPressed: (event) => { tileUrlField.forceActiveFocus(); event.accepted = true; }
+            Keys.onUpPressed: (event) => { portraitUrlField.forceActiveFocus(); event.accepted = true; }
             Keys.onDownPressed: (event) => { resetButton.forceActiveFocus(); event.accepted = true; }
-            KeyNavigation.up: tileUrlField
+            KeyNavigation.up: portraitUrlField
             KeyNavigation.down: resetButton
             Keys.onEscapePressed: (event) => { root.backRequested(); event.accepted = true; }
             Keys.onBackPressed: (event) => { root.backRequested(); event.accepted = true; }
@@ -160,7 +186,13 @@ Item {
             Keys.onBackPressed: (event) => { root.backRequested(); event.accepted = true; }
             onClicked: {
                 if (heroApi) {
-                    heroApi.setAppOverride(root.storageId, root.title, { hero: "", logo: "", tile: "" });
+                    heroApi.setAppOverride(root.storageId, root.title, {
+                        sgdb: undefined,
+                        hero: undefined,
+                        logo: undefined,
+                        tile: undefined,
+                        tilePortrait: undefined
+                    });
                 }
                 backRequested();
             }

@@ -16,6 +16,7 @@ import Qt5Compat.GraphicalEffects
 
 import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
+import org.kde.private.biglauncher
 
 Item {
     id: root
@@ -56,6 +57,7 @@ Item {
     // --- Artwork ---------------------------------------------------------
     readonly property string mediaArt: {
         cacheVersion; // dependency: re-evaluate when the cache updates
+        appArtworkRevision;
         if (!heroData) return "";
         if (heroData.type === "media") {
             return heroData.art || "";
@@ -66,8 +68,10 @@ Item {
         // side effects out of this binding.
         if (heroData.type === "app") {
             const o = activeOverride;
-            if (o && o.sgdb === false) return o.hero || "";      // disabled
-            if (o && o.hero) return o.hero;                      // custom
+            if (o && o.hero) return o.hero;                      // user custom
+            const a = appArtworkFor(heroData.storageId);
+            if (a && a.background) return a.background;            // app-provided
+            if (o && o.sgdb === false) return "";                // SGDB disabled
             return appHeroCache[heroData.title]?.h ?? ""; // "" = known miss
         }
         return "";
@@ -76,14 +80,17 @@ Item {
     // Logo (SGDB for apps; the spec's `logo` field for media when present)
     readonly property string heroLogo: {
         cacheVersion; // dependency: re-evaluate when the cache updates
+        appArtworkRevision;
         if (!heroData) return "";
         if (heroData.type === "media") {
             return heroData.logo || "";
         }
         if (heroData.type === "app") {
             const o = activeOverride;
-            if (o && o.sgdb === false) return o.logo || "";
             if (o && o.logo) return o.logo;
+            const a = appArtworkFor(heroData.storageId);
+            if (a && a.logo) return a.logo;
+            if (o && o.sgdb === false) return "";
             return appHeroCache[heroData.title]?.l ?? "";
         }
         return "";
@@ -92,9 +99,19 @@ Item {
     // Bumped on every cache mutation so hero bindings re-evaluate
     property int cacheVersion: 0
 
+    // App-provided artwork comes from manifests and the runtime update API.
+    // Reading revision here keeps every artwork binding reactive.
+    readonly property int appArtworkRevision: AppArtwork.revision
+
+    function appArtworkFor(storageId) {
+        appArtworkRevision;
+        if (!storageId) return null;
+        return AppArtwork.artworkFor(storageId);
+    }
+
 
     // Per-app image overrides, keyed by storageId:
-    // { "<storageId>": { sgdb: bool, hero: url, logo: url } }
+    // { "<storageId>": { sgdb: bool, hero: url, logo: url, tile: url, tilePortrait: url } }
     signal overridesChanged()
 
     function overridesMap() {
@@ -154,17 +171,28 @@ Item {
         cacheVersion++;
     }
 
-    // What a particular tile should show. Order: explicit custom URL >
-    // per-app SGDB off > resolved cache. Bumps with cacheVersion so override
-    // edits refresh immediately.
+    // What a particular tile should show. Order: explicit user URL >
+    // app-provided art > per-app SGDB off > resolved SGDB cache. Explicit
+    // custom and app-provided art are not hidden by the SGDB toggle.
     readonly property var tileArtBinding: {
         cacheVersion; // dependency
+        appArtworkRevision;
         return null;
     }
-    function tileArtFor(storageId, title) {
-        if (!Plasmoid.configuration.showTileArt) return "";
+    function tileArtFor(storageId, title, orientation) {
+        appArtworkRevision; // dependency for direct delegate bindings
+        const portrait = orientation === "portrait";
         const o = storageId ? appOverride(storageId) : null;
-        if (o && o.tile !== undefined) return o.tile;
+        if (o) {
+            const custom = portrait ? o.tilePortrait : o.tile;
+            if (custom !== undefined) return custom;
+        }
+        const a = appArtworkFor(storageId);
+        if (a) {
+            const provided = portrait ? a.tilePortrait : a.tileLandscape;
+            if (provided) return provided;
+        }
+        if (!Plasmoid.configuration.showTileArt) return "";
         if (o && o.sgdb === false) return "";
         return appTileCache[title]?.t ?? "";
     }
@@ -318,7 +346,9 @@ Item {
             const map = list.itemMap(nextIndex) || {};
             nextIndex++;
             const title = map.name || "";
-            if (title !== "" && appTileCache[title] === undefined) {
+            const appArt = appArtworkFor(map.storageId);
+            if (title !== "" && appTileCache[title] === undefined
+                    && !(appArt && (appArt.tileLandscape || appArt.tilePortrait))) {
                 resolveAppTile(title, map.comment || "");
             }
         }
@@ -335,6 +365,11 @@ Item {
     onHeroDataChanged: {
         if (!heroData || heroData.type !== "app" || heroData.title === ""
                 || sgdbApiKey === "" || appHeroCache[heroData.title] !== undefined) {
+            return;
+        }
+        // App-provided art replaces the SGDB lookup for this app.
+        const appArt = appArtworkFor(heroData.storageId);
+        if (appArt && (appArt.background || appArt.logo)) {
             return;
         }
         // Don't resolve from focus before the prefetch has had a chance to
@@ -369,8 +404,12 @@ Item {
         let settled = true;
         if (heroData) {
             if (heroData.type === "app" && heroData.title !== ""
-                && appHeroCache[heroData.title] === undefined) {
-                settled = false;
+                    && sgdbApiKey !== ""
+                    && appHeroCache[heroData.title] === undefined) {
+                const appArt = appArtworkFor(heroData.storageId);
+                if (!(appArt && (appArt.background || appArt.logo))) {
+                    settled = false;
+                }
             }
         }
         if (settled) {
@@ -751,7 +790,8 @@ Item {
             const map = list.itemMap(nextIndex) || {};
             const title = map.name || "";
             nextIndex++;
-            if (title !== "") {
+            const appArt = appArtworkFor(map.storageId);
+            if (title !== "" && !(appArt && (appArt.background || appArt.logo))) {
                 pendingSubtitles[title] = map.comment || "";
                 if (appHeroCache[title] === undefined) {
                     resolveAppHero(title, map.comment || "");

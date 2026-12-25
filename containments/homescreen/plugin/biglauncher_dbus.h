@@ -11,6 +11,7 @@
 #include <QDBusConnection>
 #include <QObject>
 #include <QStringList>
+#include <QVariantMap>
 
 /*
  * Adaptor class for interface org.kde.biglauncher
@@ -84,6 +85,10 @@ public Q_SLOTS: // METHODS
 
     Q_SCRIPTABLE void setClockShowDate(const bool &clockShowDate);
     Q_SCRIPTABLE bool clockShowDateActive();
+
+    Q_SCRIPTABLE void setAppArtwork(const QString &appId, const QVariantMap &artwork);
+    Q_SCRIPTABLE void clearAppArtwork(const QString &appId);
+    Q_SCRIPTABLE QVariantMap appArtwork(const QString &appId);
 
     Q_SCRIPTABLE void activateWallpaperSelector();
     Q_SCRIPTABLE QString activateSettingsShortcut();

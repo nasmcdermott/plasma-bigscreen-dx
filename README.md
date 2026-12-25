@@ -13,7 +13,7 @@ Original
 * Wiki: [userbase.kde.org/Plasma_Bigscreen](https://userbase.kde.org/Plasma_Bigscreen)
 * Development channel: [matrix.to/#/#plasma-bigscreen:kde.org](https://matrix.to/#/#plasma-bigscreen:kde.org)
 
-Plasma Bigscreen is a user-friendly, open-source, Wayland desktop environment designed for devices like HTPCs and SBCs connected to TVs and projectors. It provides an intuitive experience that allows for easy navigation from a distance using remote controls. Discover an engaging environment that adapts to your preferences, offering the safety and privacy protection that come with free and open source software! DX adds a watch-next feed consumer, Fire-TV-style parental PIN controls, a weather widget, mouse control through arrows/gamepad and custom hero, logo and thumbnail art using SteamGridDB API and custom images.
+Plasma Bigscreen is a user-friendly, open-source, Wayland desktop environment designed for devices like HTPCs and SBCs connected to TVs and projectors. It provides an intuitive experience that allows for easy navigation from a distance using remote controls. Discover an engaging environment that adapts to your preferences, offering the safety and privacy protection that come with free and open source software! DX adds a watch-next feed consumer, Fire-TV-style parental PIN controls, a weather widget, mouse control through arrows/gamepad and custom hero, logo and thumbnail art using SteamGridDB API and custom images. Applications can also declare their own artwork through the [Bigscreen App Artwork](docs/app-artwork.md) manifest or runtime D-Bus API.
 
 <img src="lookandfeel/contents/splash/images/logo-big.svg" width=100px/>
 

@@ -9,6 +9,7 @@ add_definitions(-DTRANSLATION_DOMAIN=\"biglauncherhomescreen\")
 set(homescreen_SRCS
     biglauncherhomescreen.cpp biglauncherhomescreen.h
     biglauncher_dbus.cpp biglauncher_dbus.h
+    appartworkprovider.cpp appartworkprovider.h
     applicationlistmodel.cpp applicationlistmodel.h
     favslistmodel.cpp favslistmodel.h
     shortcuts.cpp shortcuts.h
@@ -55,3 +56,19 @@ target_link_libraries(org.kde.bigscreen.homescreen
     PW::KWorkspace
     Plasma::ActivitiesStats
 )
+
+if(BUILD_TESTING)
+    find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Test)
+    add_executable(test_appartworkprovider
+        ${CMAKE_SOURCE_DIR}/tests/test_appartworkprovider.cpp
+        appartworkprovider.cpp appartworkprovider.h
+    )
+    target_include_directories(test_appartworkprovider PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(test_appartworkprovider
+        Qt::Core
+        Qt::Network
+        Qt::Test
+        KF6::Service
+    )
+    add_test(NAME app-artwork-provider COMMAND test_appartworkprovider)
+endif()

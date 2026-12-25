@@ -4,6 +4,7 @@
 */
 
 #include "biglauncher_dbus.h"
+#include "appartworkprovider.h"
 #include "biglauncheradaptor.h"
 #include <QByteArray>
 #include <QDBusMessage>
@@ -275,6 +276,21 @@ void BigLauncherDbusAdapterInterface::setClockShowDate(const bool &clockShowDate
 bool BigLauncherDbusAdapterInterface::clockShowDateActive()
 {
     return m_config.readEntry("clockShowDate", true);
+}
+
+void BigLauncherDbusAdapterInterface::setAppArtwork(const QString &appId, const QVariantMap &artwork)
+{
+    AppArtworkProvider::instance()->setRuntimeArtwork(appId, artwork);
+}
+
+void BigLauncherDbusAdapterInterface::clearAppArtwork(const QString &appId)
+{
+    AppArtworkProvider::instance()->clearRuntimeArtwork(appId);
+}
+
+QVariantMap BigLauncherDbusAdapterInterface::appArtwork(const QString &appId)
+{
+    return AppArtworkProvider::instance()->artworkFor(appId);
 }
 
 void BigLauncherDbusAdapterInterface::activateWallpaperSelector()

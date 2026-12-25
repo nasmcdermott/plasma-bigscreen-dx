@@ -6,6 +6,7 @@
 */
 
 #include "biglauncherhomescreen.h"
+#include "appartworkprovider.h"
 #include "applicationlistmodel.h"
 #include "favslistmodel.h"
 #include "parentalcontrol.h"
@@ -58,6 +59,14 @@ static QObject *dbusSingletonProvider(QQmlEngine *engine, QJSEngine *scriptEngin
     return BigLauncherDbusAdapterInterface::instance();
 }
 
+static QObject *appArtworkSingletonProvider(QQmlEngine *engine, QJSEngine *scriptEngine)
+{
+    Q_UNUSED(scriptEngine);
+
+    engine->setObjectOwnership(AppArtworkProvider::instance(), QQmlEngine::CppOwnership);
+    return AppArtworkProvider::instance();
+}
+
 HomeScreen::HomeScreen(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
     : Plasma::Containment(parent, data, args)
     , m_applicationListModel(new ApplicationListSearchModel(this, new ApplicationListModel(this)))
@@ -102,6 +111,7 @@ HomeScreen::HomeScreen(QObject *parent, const KPluginMetaData &data, const QVari
     qmlRegisterSingletonType<ParentalControl>(uri, 1, 0, "ParentalControl", parentalControlSingletonProvider);
     qmlRegisterSingletonType<FavsManager>(uri, 1, 0, "FavsManager", favsManagerSingletonProvider);
     qmlRegisterSingletonType<BigLauncherDbusAdapterInterface>(uri, 1, 0, "BigLauncherDbusAdapterInterface", dbusSingletonProvider);
+    qmlRegisterSingletonType<AppArtworkProvider>(uri, 1, 0, "AppArtwork", appArtworkSingletonProvider);
     qmlRegisterUncreatableType<ApplicationListModel>(uri, 1, 0, "ApplicationListModel", QStringLiteral("Cannot create an item of type ApplicationListModel"));
     qmlRegisterUncreatableType<ApplicationListSearchModel>(uri,
                                                            1,
