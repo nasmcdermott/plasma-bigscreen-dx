@@ -44,6 +44,10 @@ RPMs are built automatically from tagged releases by
 Debian/Ubuntu packages are built from tagged releases in a Debian sid
 container (DX needs Qt ≥ 6.11 / Plasma ≥ 6.7) and published to the
 [nasmcdermott packages repository](https://github.com/nasmcdermott/packages).
+The `.deb` is built locally from the tag with `packages/scripts/build-dx-deb.sh`
+and committed under `packages/deb/` (the sid build is too heavy for CI
+runners); CI signs and publishes the committed debs, so a new release ships
+once its deb is committed there.
 Installing the package switches your TV's desktop session to this fork —
 it conflicts with (and replaces) the stock `plasma-bigscreen` session
 package. Flatpak is not applicable: DX *is* the desktop session, not a
