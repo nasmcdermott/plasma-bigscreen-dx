@@ -32,6 +32,9 @@ Item {
     property string temperatureText: ""
     property string conditionIcon: ""
     property string conditionText: ""
+    readonly property string conditionIconSource: conditionIcon === ""
+        ? ""
+        : Qt.resolvedUrl("../../icons/weather/" + conditionIcon + ".svg")
     readonly property bool hasData: temperatureText !== ""
     readonly property string displayLocation: showLocation && resolvedLocation !== "" ? resolvedLocation : ""
 
@@ -178,9 +181,11 @@ Item {
         return abbrev[name] || name;
     }
 
-    // WMO weather interpretation codes (0-99) → Breeze weather icons.
-    // Breeze names the plain clear/cloud variants as day icons and appends
-    // "-day"/"-night" to precipitation and storm variants.
+    // WMO weather interpretation codes (0-99) → bundled Breeze weather
+    // icons. Bundling the SVGs keeps them independent of the active system
+    // icon theme (third-party themes may alias weather-* to a single generic
+    // app icon). Breeze names the plain clear/cloud variants as day icons and
+    // appends "-day"/"-night" to precipitation and storm variants.
     function wmoIcon(code, isDay) {
         const nightSuffix = isDay ? "" : "-night";
         const dayNightSuffix = isDay ? "-day" : "-night";
@@ -216,7 +221,7 @@ Item {
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
 
-    // Line: "City, State  49°F" followed by the Breeze weather-condition
+    // Line: "City, State  49°F" followed by the bundled weather-condition
     // icon. The label color matches the clock/date styling of the header.
     property color labelColor: "white"
 
@@ -244,12 +249,16 @@ Item {
             text: root.temperatureText
         }
 
-        Kirigami.Icon {
+        Image {
             anchors.verticalCenter: parent.verticalCenter
-            source: root.conditionIcon
+            source: root.conditionIconSource
             visible: root.conditionIcon !== ""
-            implicitWidth: Math.round(24 * root.textScale)
-            implicitHeight: implicitWidth
+            width: Math.round(24 * root.textScale)
+            height: width
+            fillMode: Image.PreserveAspectFit
+            sourceSize.width: Math.round(72 * root.textScale)
+            sourceSize.height: Math.round(72 * root.textScale)
+            smooth: true
             Accessible.name: root.conditionText
         }
     }
