@@ -2,13 +2,14 @@
 # This file is distributed under the same license as the plasma-bigscreen package.
 #
 # SPDX-FileCopyrightText: 2025 Toms Trasuns <toms.trasuns@posteo.net>
+# SPDX-FileCopyrightText: 2026 Rihards Priedītis <rprieditis@gmail.com>
 msgid ""
 msgstr ""
 "Project-Id-Version: plasma-bigscreen\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-12-24 01:08+0000\n"
-"PO-Revision-Date: 2025-06-30 17:58+0300\n"
-"Last-Translator: Toms Trasuns <toms.trasuns@posteo.net>\n"
+"POT-Creation-Date: 2026-12-28 01:07+0000\n"
+"PO-Revision-Date: 2026-12-29 13:04+0200\n"
+"Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
 "MIME-Version: 1.0\n"
@@ -18,24 +19,32 @@ msgstr ""
 "2);\n"
 "X-Generator: Lokalize 25.04.2\n"
 
-#: CameraHomePage.qml:15
+#, kde-format
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Toms Trasūns, Rihards Priedītis"
+
+#, kde-format
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "toms.trasuns@posteo.net, rprieditis@gmail.com"
+
+#: CameraHomePage.qml:18
 #, kde-format
 msgctxt "@title"
 msgid "Select Media Device"
 msgstr "Atlasīt multivides ierīci"
 
-#: CameraHomePage.qml:55
+#: CameraHomePage.qml:49
 #, kde-format
 msgid "No video devices found"
 msgstr "Neviena video ierīce nav atrasta"
 
-#: CameraHomePage.qml:60
-#, kde-format
-msgid "Plasma Bigscreen UVC Viewer"
-msgstr "„Plasma Bigscreen“ UVC skatītājs"
-
-#: Main.qml:17
+#: main.cpp:26 Main.qml:17
 #, kde-format
 msgctxt "@title:window"
 msgid "Bigscreen UVC Viewer"
 msgstr "„Bigscreen“ UVC skatītājs"
+
+#~ msgid "Plasma Bigscreen UVC Viewer"
+#~ msgstr "„Plasma Bigscreen“ UVC skatītājs"

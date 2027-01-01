@@ -67,6 +67,7 @@ find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
     DBusAddons
     IconThemes
     DNSSD
+    Package
 )
 
 find_package(KF6Screen CONFIG REQUIRED)
@@ -128,6 +129,7 @@ add_subdirectory(settingsapp)
 add_subdirectory(webapp-viewer)
 add_subdirectory(inputhandler)
 add_subdirectory(kded)
+add_subdirectory(kwin)
 add_subdirectory(linkredirector)
 
 plasma_install_package(shell org.kde.plasma.bigscreen shells)
