@@ -8,6 +8,7 @@ import QtQuick.Effects
 
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen.ui as BigscreenUI
+import org.kde.bigscreen.shell as BigscreenShell
 
 ItemDelegate {
     id: root
@@ -146,6 +147,9 @@ ItemDelegate {
             implicitHeight: visible ? root.leading.implicitHeight : 0
             implicitWidth: visible ? root.leading.implicitWidth : 0
             contentItem: root.leading
+            transformOrigin: Item.Left
+            scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.08 : 1.0
+            Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
         }
 
         Kirigami.Icon {
@@ -157,6 +161,8 @@ ItemDelegate {
             implicitWidth: (root.icon.name !== "") ? root.icon.width : 0
             source: root.icon.name
             visible: root.icon.name != ''
+            scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.18 : 1.0
+            Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
         }
 
         ColumnLayout {
@@ -172,6 +178,9 @@ ItemDelegate {
                 elide: Text.ElideRight
                 visible: root.text
                 Accessible.ignored: true // base class sets this text on root already
+                transformOrigin: Item.Left
+                scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.06 : 1.0
+                Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
             }
             QQC2.Label {
                 id: internalDescriptionItem
@@ -181,6 +190,9 @@ ItemDelegate {
                 color: Kirigami.Theme.disabledTextColor
                 elide: Text.ElideRight
                 wrapMode: Text.Wrap
+                transformOrigin: Item.Left
+                scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.06 : 1.0
+                Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
             }
         }
 
@@ -190,6 +202,9 @@ ItemDelegate {
             implicitHeight: visible ? root.trailing.implicitHeight : 0
             implicitWidth: visible ? root.trailing.implicitWidth : 0
             contentItem: root.trailing
+            transformOrigin: Item.Right
+            scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.08 : 1.0
+            Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
         }
 
         // Internal combobox

@@ -90,6 +90,7 @@
         "Name[zh_TW]": "Wi-Fi"
     },
     "X-DocPath": "kcontrol/wifi/index.html",
+    "X-KDE-Keywords": "wifi, wi-fi, wireless, network, internet, hotspot, connect, password",
     "X-KDE-System-Settings-Parent-Category": "networksettings",
     "X-KDE-Weight": 40
 }

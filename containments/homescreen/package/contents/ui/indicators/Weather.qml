@@ -178,17 +178,23 @@ Item {
         return abbrev[name] || name;
     }
 
-    // WMO weather interpretation codes (0-99) → Plasma weather icons.
+    // WMO weather interpretation codes (0-99) → Breeze weather icons.
+    // Breeze names the plain clear/cloud variants as day icons and appends
+    // "-day"/"-night" to precipitation and storm variants.
     function wmoIcon(code, isDay) {
         const nightSuffix = isDay ? "" : "-night";
+        const dayNightSuffix = isDay ? "-day" : "-night";
         if (code === 0) return "weather-clear" + nightSuffix;
         if (code === 1 || code === 2) return "weather-few-clouds" + nightSuffix;
         if (code === 3) return "weather-clouds" + nightSuffix;
         if (code === 45 || code === 48) return "weather-fog";
-        if ((code >= 51 && code <= 57) || (code >= 80 && code <= 82)) return "weather-showers" + nightSuffix;
-        if ((code >= 61 && code <= 67) || code === 85 || code === 86) return "weather-snow" + (code <= 67 ? "-raster" : "");
-        if (code >= 71 && code <= 77) return "weather-snow";
-        if ((code >= 95 && code <= 99)) return "weather-storm";
+        if (code >= 51 && code <= 57) return "weather-showers-scattered" + dayNightSuffix;
+        if (code >= 61 && code <= 65) return "weather-showers" + dayNightSuffix;
+        if (code === 66 || code === 67) return "weather-freezing-rain" + dayNightSuffix;
+        if (code >= 71 && code <= 77) return "weather-snow" + dayNightSuffix;
+        if (code >= 80 && code <= 82) return "weather-showers" + dayNightSuffix;
+        if (code === 85 || code === 86) return "weather-snow" + dayNightSuffix;
+        if (code >= 95 && code <= 99) return "weather-storm" + dayNightSuffix;
         return "weather-clouds" + nightSuffix;
     }
 
@@ -210,8 +216,8 @@ Item {
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
 
-    // Text-only line: "City, State  49°F". No icon; the label color matches
-    // the clock/date styling of the header it sits in.
+    // Line: "City, State  49°F" followed by the Breeze weather-condition
+    // icon. The label color matches the clock/date styling of the header.
     property color labelColor: "white"
 
     // Scales the label sizes along with the clock size setting (see Clock.qml).
@@ -236,6 +242,15 @@ Item {
             font.pixelSize: Math.round(22 * root.textScale)
             color: root.labelColor
             text: root.temperatureText
+        }
+
+        Kirigami.Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            source: root.conditionIcon
+            visible: root.conditionIcon !== ""
+            implicitWidth: Math.round(24 * root.textScale)
+            implicitHeight: implicitWidth
+            Accessible.name: root.conditionText
         }
     }
 }

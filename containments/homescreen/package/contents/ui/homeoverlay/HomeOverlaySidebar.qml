@@ -7,6 +7,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Templates as T
 
 import org.kde.kirigami as Kirigami
+import org.kde.bigscreen.shell as BigscreenShell
 import org.kde.bigscreen as Bigscreen
 
 T.Popup {
@@ -40,7 +41,7 @@ T.Popup {
         SequentialAnimation {
             NumberAnimation {
                 property: "x"
-                duration: 400
+                duration: BigscreenShell.Settings.reduceMotion ? 0 : 400
                 easing.type: Easing.OutCubic
                 from: -root.sidebarWidth - root.leftPadding - root.rightPadding; to: 0
             }
@@ -52,7 +53,7 @@ T.Popup {
     exit: Transition {
         NumberAnimation {
             property: "x"
-            duration: 400
+            duration: BigscreenShell.Settings.reduceMotion ? 0 : 400
             easing.type: Easing.OutCubic
             to: -root.sidebarWidth - root.leftPadding - root.rightPadding; from: 0
         }

@@ -126,12 +126,12 @@ Bigscreen.SidebarOverlay {
             break;
         case "toggleSgdb":
             if (root.heroApi) {
-                const disabled = root.currentOverride && root.currentOverride.sgdb === false;
-                root.heroApi.setAppOverride(root.storageId, root.name, { sgdb: disabled });
-                Plasmoid.showOSD(disabled
-                    ? i18n("SteamGridDB images enabled for %1", root.name)
-                    : i18n("SteamGridDB images disabled for %1", root.name),
-                    disabled ? "view-visible" : "view-hidden");
+                const enabledNow = root.heroApi.sgdbEnabledForApp(root.storageId);
+                root.heroApi.setAppOverride(root.storageId, root.name, { sgdb: !enabledNow });
+                Plasmoid.showOSD(enabledNow
+                    ? i18n("SteamGridDB images disabled for %1", root.name)
+                    : i18n("SteamGridDB images enabled for %1", root.name),
+                    enabledNow ? "view-hidden" : "view-visible");
             }
             break;
         case "changePin": {
@@ -217,10 +217,10 @@ Bigscreen.SidebarOverlay {
         list.push(root.parentallyLocked
             ? { action: "toggleLock", text: i18n("Remove PIN Lock"), icon: "password-show-on" }
             : { action: "toggleLock", text: i18n("Require PIN to Open"), icon: "object-password" });
-        const sgdbDisabled = root.currentOverride && root.currentOverride.sgdb === false;
-        list.push(sgdbDisabled
-            ? { action: "toggleSgdb", text: i18n("Enable SGDB Images"), icon: "view-visible" }
-            : { action: "toggleSgdb", text: i18n("Disable SGDB Images"), icon: "image-missing" });
+        const sgdbEnabled = root.heroApi ? root.heroApi.sgdbEnabledForApp(root.storageId) : true;
+        list.push(sgdbEnabled
+            ? { action: "toggleSgdb", text: i18n("Disable SGDB Images"), icon: "image-missing" }
+            : { action: "toggleSgdb", text: i18n("Enable SGDB Images"), icon: "view-visible" });
         list.push({ action: "customizeImages", text: i18n("Customize Images..."), icon: "edit-image" });
         return list;
     }

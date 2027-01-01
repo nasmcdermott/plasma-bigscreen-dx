@@ -168,13 +168,14 @@ void Global::handleScreenshotMetaDataReceived(const QVariantMap &metadata, int f
 
 void Global::swapSession()
 {
-    QProcess process;
+    if (!QProcess::startDetached(QStringLiteral("plasma-bigscreen-swap-session"), {})) {
+        qWarning() << "Could not start plasma-bigscreen-swap-session";
+    }
+}
 
-    const QString path = u"PATH="_s + qgetenv("PATH");
-    const QString home = u"HOME="_s + qgetenv("HOME");
-    const QString plasmaBigscreenLaunchReason = u"PLASMA_BIGSCREEN_LAUNCH_REASON="_s + launchReason();
-    const QString xdgCurrentDesktop = u"XDG_CURRENT_DESKTOP=KDE"_s;
-
-    process.startDetached(u"env"_s,
-                          QStringList() << u"-i"_s << path << home << plasmaBigscreenLaunchReason << xdgCurrentDesktop << u"plasma-bigscreen-swap-session"_s);
+void Global::switchToDesktop()
+{
+    if (!QProcess::startDetached(QStringLiteral("plasma-bigscreen-swap-session"), {QStringLiteral("desktop")})) {
+        qWarning() << "Could not start plasma-bigscreen-swap-session";
+    }
 }

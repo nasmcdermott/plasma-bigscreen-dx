@@ -86,10 +86,25 @@ public:
     // Force suppression on (true) or hand control back to automatic (false).
     void setSuppressInput(bool suppress);
 
+    // Focus-layer suppression set by the KWin focus script. Unlike the manual
+    // layer this is authoritative both ways: false suppresses the automatic
+    // device-open layer too, so the launcher stays navigable while Steam holds
+    // the controller open in the background.
+    void setFocusSuppressed(bool suppress);
+    void clearFocusSuppressed();
+    bool isFocusSuppressed() const
+    {
+        return m_hasFocusSuppressionOverride && m_focusSuppressInput;
+    }
+    bool isFocusOverrideActive() const
+    {
+        return m_hasFocusSuppressionOverride;
+    }
+
     // Scoped request from transient UI (e.g. the home overlay) to ignore
-    // suppression and take input. Sits above the manual and automatic layers;
-    // ending it restores whatever they resolve to, so callers never save and
-    // reapply a borrowed value.
+    // suppression and take input. Sits above the manual, focus and automatic
+    // layers; ending it restores whatever they resolve to, so callers never
+    // save and reapply a borrowed value.
     void beginIgnoreSuppression();
     void endIgnoreSuppression();
 
@@ -123,15 +138,17 @@ private:
     void removeDevice(SDL_JoystickID instanceId);
     void releasePressedInput();
     void updateAutomaticSuppression();
-    // Resolve the layers - ignore-suppression, manual, automatic - and apply the result.
-    void applySuppressionState(bool automatic);
+    // Resolve the layers - ignore-suppression, manual, focus, automatic - and apply the result.
+    void applySuppressionState(bool automatic, const char *reason = nullptr);
 
     QMap<SDL_JoystickID, SdlDevice *> m_devices;
     QTimer *m_pollTimer = nullptr;
     bool m_suppressInput = false;
     bool m_autoSuppressInput = true;
     bool m_manualSuppressInput = false; // Manually set via D-Bus
-    bool m_ignoreSuppression = false; // Scoped request to ignore suppression, outranks manual and automatic
+    bool m_focusSuppressInput = false; // Set by the KWin focus script
+    bool m_hasFocusSuppressionOverride = false; // Focus script has reported an active window
+    bool m_ignoreSuppression = false; // Scoped request to ignore suppression, outranks manual, focus and automatic
     SDL_JoystickID m_lastActiveInstanceId = -1;
     DeviceWatcher *m_deviceWatcher = nullptr;
 

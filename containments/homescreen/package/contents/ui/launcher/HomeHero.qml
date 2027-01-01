@@ -16,6 +16,7 @@ import Qt5Compat.GraphicalEffects
 
 import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
+import org.kde.bigscreen.shell as BigscreenShell
 import org.kde.private.biglauncher
 
 Item {
@@ -24,6 +25,7 @@ Item {
     // From LauncherHome: what is currently focused.
     property var heroData: null
     property bool showHero: Plasmoid.configuration.showHero
+    readonly property bool heroGradientsEnabled: Plasmoid.configuration.heroGradients !== false
 
     readonly property bool enabled_: showHero && heroData !== null && height > 0
     readonly property real infoContentWidth: Math.min(infoColumn.width, Math.max(
@@ -71,8 +73,9 @@ Item {
             if (o && o.hero) return o.hero;                      // user custom
             const a = appArtworkFor(heroData.storageId);
             if (a && a.background) return a.background;            // app-provided
-            if (o && o.sgdb === false) return "";                // SGDB disabled
-            return appHeroCache[heroData.title]?.h ?? ""; // "" = known miss
+            if (!appSgdbEnabled(heroData.storageId)) return "";    // SGDB disabled
+            const cached = appHeroCache[heroData.title];
+            return (cached && cached.h) || ""; // "" = known miss
         }
         return "";
     }
@@ -90,8 +93,9 @@ Item {
             if (o && o.logo) return o.logo;
             const a = appArtworkFor(heroData.storageId);
             if (a && a.logo) return a.logo;
-            if (o && o.sgdb === false) return "";
-            return appHeroCache[heroData.title]?.l ?? "";
+            if (!appSgdbEnabled(heroData.storageId)) return "";
+            const cached = appHeroCache[heroData.title];
+            return (cached && cached.l) || "";
         }
         return "";
     }
@@ -142,6 +146,14 @@ Item {
         saveHeroMap();
         cacheVersion++;
         overridesChanged();
+        if (patch.sgdb === true && title && appSgdbEnabled(storageId)) {
+            if (appHeroCache[title] === undefined) {
+                resolveAppHero(title, pendingSubtitles[title] || "", storageId);
+            }
+            if (appTileCache[title] === undefined && Plasmoid.configuration.showTileArt) {
+                resolveAppTile(title, pendingSubtitles[title] || "", storageId);
+            }
+        }
     }
 
     // --- Tile art (SteamGridDB horizontal grids) --------------------------
@@ -155,7 +167,7 @@ Item {
     function loadTileMap() {
         try {
             const saved = JSON.parse(Plasmoid.configuration.sgdbTileMap || "{}");
-            const stale = saved["_v"] !== 1;
+            const stale = saved["_v"] !== 2;
             for (const title in saved) {
                 if (title === "_v") continue;
                 if (stale) continue;
@@ -166,7 +178,7 @@ Item {
     }
 
     function saveTileMap() {
-        appTileCache["_v"] = 1; // map format version
+        appTileCache["_v"] = 2; // map format version
         Plasmoid.configuration.sgdbTileMap = JSON.stringify(appTileCache);
         cacheVersion++;
     }
@@ -195,14 +207,16 @@ Item {
             if (provided) return provided;
         }
         if (!Plasmoid.configuration.showTileArt) return "";
-        if (o && o.sgdb === false) return "";
-        return appTileCache[title]?.t ?? "";
+        if (!appSgdbEnabled(storageId)) return "";
+        const cached = appTileCache[title];
+        return (cached && cached.t) || "";
     }
 
-    function resolveAppTile(title, subtitle) {
+    function resolveAppTile(title, subtitle, storageId) {
         if (sgdbApiKey === "" || !Plasmoid.configuration.showTileArt
                 || !title || tileResolvingFor === title
-                || appTileCache[title] !== undefined) {
+                || appTileCache[title] !== undefined
+                || !appSgdbEnabled(storageId)) {
             return;
         }
         pendingSubtitles[title] = subtitle || pendingSubtitles[title] || "";
@@ -228,20 +242,7 @@ Item {
             try {
                 const resp = JSON.parse(xhr.responseText);
                 if (resp.success && resp.data && resp.data.length > 0) {
-                    const target = normalizedEntryName(title);
-                    const subtitleWords = (pendingSubtitles[title] || "")
-                        .toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 4);
-                    const candidates = resp.data.slice(0, 10).map(c => {
-                        const raw = c.name.toLowerCase();
-                        const base = raw.indexOf(target) === -1 ? 9
-                            : raw === target ? 0
-                            : normalizedEntryName(c.name) === target ? 2
-                            : normalizedEntryName(c.name).indexOf(target) === 0 ? 3 : 4;
-                        const relevant = subtitleWords.some(w => raw.includes(w.slice(0, 4)));
-                        return { id: c.id, rank: base * 2 - (relevant ? 3 : 0) };
-                    });
-                    candidates.sort((a, b) => a.rank - b.rank);
-                    ranked = candidates.map(c => c.id);
+                    ranked = rankAutocompleteCandidates(resp.data, title);
                 }
             } catch (e) { /* fall through */ }
             if (ranked.length > 0) {
@@ -350,8 +351,9 @@ Item {
             const title = map.name || "";
             const appArt = appArtworkFor(map.storageId);
             if (title !== "" && appTileCache[title] === undefined
-                    && !(appArt && (appArt.tileLandscape || appArt.tilePortrait))) {
-                resolveAppTile(title, map.comment || "");
+                    && !(appArt && (appArt.tileLandscape || appArt.tilePortrait))
+                    && appSgdbEnabled(map.storageId)) {
+                resolveAppTile(title, map.comment || "", map.storageId || "");
             }
         }
     }
@@ -365,8 +367,10 @@ Item {
     }
 
     onHeroDataChanged: {
-        if (!heroData || heroData.type !== "app" || heroData.title === ""
-                || sgdbApiKey === "" || appHeroCache[heroData.title] !== undefined) {
+        if (!heroData || heroData.type !== "app" || heroData.title === "") {
+            return;
+        }
+        if (sgdbApiKey === "" || appHeroCache[heroData.title] !== undefined) {
             return;
         }
         // App-provided art replaces the SGDB lookup for this app.
@@ -380,11 +384,12 @@ Item {
         if (!prefetchDone && pendingSubtitles[heroData.title] === undefined) {
             return;
         }
-        // SGDB disabled for this app: keep its hero empty
-        if (activeOverride && activeOverride.sgdb === false) {
+        // SGDB disabled for this app (system apps by default; explicit
+        // per-app overrides can turn it back on).
+        if (!appSgdbEnabled(heroData.storageId)) {
             return;
         }
-        resolveAppHero(heroData.title, heroData.subtitle || "");
+        resolveAppHero(heroData.title, heroData.subtitle || "", heroData.storageId || "");
     }
 
     // Seam prevention: the displayed art (currentArtUrl) only changes when a
@@ -449,7 +454,8 @@ Item {
         }
     }
 
-    // Scrim: darken the top (clock/title legibility) and the bottom (rows)
+    // Base scrim: darken the top (clock/title legibility) and the bottom (rows).
+    // Always on; the Appearance toggle only controls the extra edge scrims.
     LinearGradient {
         anchors.fill: parent
         start: Qt.point(0, 0)
@@ -474,19 +480,79 @@ Item {
         }
     }
 
+    // Left-edge scrim: keeps hero descriptions and the left side of the rows
+    // readable over bright artwork, fading smoothly into the art.
+    LinearGradient {
+        anchors.fill: parent
+        visible: root.heroGradientsEnabled
+        start: Qt.point(0, 0)
+        end: Qt.point(root.width * 0.5, 0)
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 1.0) }
+            GradientStop { position: 0.55; color: Qt.rgba(0, 0, 0, 0.64) }
+            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0) }
+        }
+    }
+
+    // Bottom-edge scrim: anchors the rows and lower UI against bright hero art.
+    LinearGradient {
+        anchors.fill: parent
+        visible: root.heroGradientsEnabled
+        start: Qt.point(0, root.height * 0.5)
+        end: Qt.point(0, root.height)
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0) }
+            GradientStop { position: 0.55; color: Qt.rgba(0, 0, 0, 0.35) }
+            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.88) }
+        }
+    }
+
     // --- Title / subtitle: upper-left, under the clock --------------------
     property real titleTopMargin: 0
+    // Bounds of the gap between the clock and the focused row.
+    property real topBoundMargin: 0
+    property real rowTopMargin: 0
+    readonly property bool textOnlyHero: heroLogo === ""
+    readonly property real sideMargin: Kirigami.Units.gridUnit * 4
+    // Descriptions/synopses wrap within the left third of the screen.
+    readonly property real textColumnWidth: Math.max(Kirigami.Units.gridUnit * 16,
+        Math.round(root.width / 3 - root.sideMargin))
+    // Keep the logo/icon/title above its description, with the description
+    // bottom-anchored just above the focused row (like the top row).
+    property real effectiveTopMargin: {
+        if (rowTopMargin <= 0) {
+            return titleTopMargin;
+        }
+        const logoHeight = heroLogoImage.visible
+            ? heroLogoImage.Layout.preferredHeight + heroLogoImage.Layout.bottomMargin : 0;
+        // Kirigami Heading's implicitHeight stays at one line for wrapped
+        // text, so use the laid-out height once it is available.
+        const contentHeight = logoHeight
+            + (titleHeading.visible
+                ? Math.max(titleHeading.implicitHeight, titleHeading.height) : 0)
+            + (subtitleHeading.visible
+                ? Math.max(subtitleHeading.implicitHeight, subtitleHeading.height) : 0)
+            + (synopsisHeading.visible
+                ? Math.max(synopsisHeading.implicitHeight, synopsisHeading.height)
+                    + synopsisHeading.Layout.topMargin : 0);
+        if (contentHeight <= 0) {
+            return titleTopMargin;
+        }
+        return Math.max(topBoundMargin,
+            rowTopMargin - contentHeight - Kirigami.Units.gridUnit);
+    }
+    Behavior on effectiveTopMargin { NumberAnimation { duration: BigscreenShell.Settings.reduceMotion ? 0 : 40; easing.type: Easing.OutCubic } }
 
     ColumnLayout {
         id: infoColumn
         anchors {
             left: parent.left
             top: parent.top
-            leftMargin: Kirigami.Units.gridUnit * 4
-            topMargin: root.titleTopMargin
-            rightMargin: Kirigami.Units.gridUnit * 4
+            leftMargin: root.sideMargin
+            topMargin: root.effectiveTopMargin
+            rightMargin: root.sideMargin
         }
-        width: parent.width - Kirigami.Units.gridUnit * 8
+        width: parent.width - root.sideMargin * 2
         spacing: 0
 
         // Title logo (SGDB logo art for apps; spec `logo` for media when
@@ -530,9 +596,18 @@ Item {
         Kirigami.Heading {
             id: subtitleHeading
             level: 4
+            // App descriptions are 1.5× the level-4 default (1.10 × base);
+            // media season/year metadata is doubled and one weight step heavier.
+            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.10
+                * (heroData && heroData.type === "app" ? 1.5 : 2.0)
+            font.weight: heroData && heroData.type === "media" ? Font.Medium : Font.Normal
             color: Qt.rgba(1, 1, 1, 0.8)
+            wrapMode: Text.WordWrap
             elide: Text.ElideRight
-            Layout.fillWidth: true
+            maximumLineCount: 4
+            Layout.fillWidth: false
+            Layout.preferredWidth: root.textColumnWidth
+            Layout.maximumWidth: root.textColumnWidth
             visible: text !== ""
             text: heroData ? (heroData.subtitle || "") : ""
         }
@@ -543,11 +618,15 @@ Item {
         Kirigami.Heading {
             id: synopsisHeading
             level: 5
+            // 50% larger than the level-5 default (1.0 × base).
+            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.5
             color: Qt.rgba(1, 1, 1, 0.72)
             wrapMode: Text.WordWrap
             elide: Text.ElideRight
-            maximumLineCount: 3
-            Layout.fillWidth: true
+            maximumLineCount: 6
+            Layout.fillWidth: false
+            Layout.preferredWidth: root.textColumnWidth
+            Layout.maximumWidth: root.textColumnWidth
             Layout.topMargin: visible ? Kirigami.Units.smallSpacing : 0
             visible: text !== ""
             text: heroData ? (heroData.synopsis || "") : ""
@@ -557,6 +636,89 @@ Item {
     // --- SteamGridDB resolution ------------------------------------------
     // Cache maps app title → hero url, or "" for a known miss. Persisted in
     // the applet config so lookups learned once are instant from then on.
+    property var pendingSubtitles: ({})
+    property var appSystemCache: ({})
+
+    function hasGameCategory(categories) {
+        if (!categories) {
+            return false;
+        }
+        if (typeof categories === "string") {
+            return /(^|[;,\s])game([;,\s]|$)/i.test(categories);
+        }
+        if (typeof categories.length === "number") {
+            for (let i = 0; i < categories.length; ++i) {
+                if (/^game$/i.test(String(categories[i]).trim())) {
+                    return true;
+                }
+            }
+        }
+        return /(^|[;,\s])game([;,\s]|$)/i.test(String(categories));
+    }
+
+    function appMetadataForStorageId(storageId) {
+        const list = Plasmoid.applicationListModel;
+        if (!list || !storageId) {
+            return null;
+        }
+        try {
+            return list.itemMapForStorageId ? list.itemMapForStorageId(storageId) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function appIsSystem(storageId) {
+        if (!storageId) {
+            return false;
+        }
+        if (appSystemCache[storageId] !== undefined) {
+            return appSystemCache[storageId];
+        }
+        const meta = appMetadataForStorageId(storageId);
+        if (!meta) {
+            return false;
+        }
+        const isSystem = !hasGameCategory(meta.categories);
+        appSystemCache[storageId] = isSystem;
+        return isSystem;
+    }
+
+    // System/desktop applications do not get automatic SGDB artwork; games
+    // still do. An explicit per-app "sgdb" override turns it on or off again.
+    function appSgdbEnabled(storageId) {
+        const o = storageId ? appOverride(storageId) : null;
+        if (o && o.sgdb === true) {
+            return true;
+        }
+        if (o && o.sgdb === false) {
+            return false;
+        }
+        return !appIsSystem(storageId);
+    }
+
+    function sgdbEnabledForApp(storageId) {
+        return appSgdbEnabled(storageId);
+    }
+
+    function rankAutocompleteCandidates(data, title) {
+        const target = normalizedEntryName(title);
+        const subtitleWords = (pendingSubtitles[title] || "")
+            .toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 4);
+        const candidates = (data || []).slice(0, 10).map((candidate, index) => {
+            const raw = String(candidate.name || "").toLowerCase();
+            const normalized = normalizedEntryName(candidate.name || "");
+            const base = raw.indexOf(target) === -1 ? 9
+                : raw === target ? 0
+                : normalized === target ? 2
+                : normalized.indexOf(target) === 0 ? 3 : 4;
+            const relevant = subtitleWords.some(w => raw.includes(w.slice(0, 4)));
+            return { id: candidate.id, rank: base * 2 - (relevant ? 3 : 0), index: index };
+        });
+        candidates.sort((a, b) => a.rank - b.rank || a.index - b.index);
+        return candidates.map(c => c.id);
+    }
+
     Component.onCompleted: {
         currentArtUrl = mediaArt;
         loadHeroMap();
@@ -568,7 +730,7 @@ Item {
             const saved = JSON.parse(Plasmoid.configuration.sgdbHeroMap || "{}");
             // Version bump: drop cached results from older matching logic so
             // they retry with the phrase-first ranked search.
-            const stale = saved["_v"] !== 8;
+            const stale = saved["_v"] !== 9;
             for (const title in saved) {
                 if (title === "_v") continue;
                 if (stale) continue;
@@ -580,7 +742,7 @@ Item {
     }
 
     function saveHeroMap() {
-        appHeroCache["_v"] = 8;
+        appHeroCache["_v"] = 9;
         Plasmoid.configuration.sgdbHeroMap = JSON.stringify(appHeroCache);
         cacheVersion++;
     }
@@ -600,9 +762,10 @@ Item {
         return name.replace(/[\(\[].*?[\)\]]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
     }
 
-    function resolveAppHero(title, subtitle) {
+    function resolveAppHero(title, subtitle, storageId) {
         if (sgdbApiKey === "" || title === "" || resolvingFor === title
-                || appHeroCache[title] !== undefined) {
+                || appHeroCache[title] !== undefined
+                || !appSgdbEnabled(storageId)) {
             return;
         }
         pendingSubtitles[title] = subtitle || pendingSubtitles[title] || "";
@@ -633,24 +796,7 @@ Item {
             try {
                 const resp = JSON.parse(xhr.responseText);
                 if (resp.success && resp.data && resp.data.length > 0) {
-                    // Rank by name similarity, with the app's own description
-                    // outweighing parenthetical qualifiers: for "Dolphin" the
-                    // file-manager entry (name mentions "file") must beat the
-                    // emulator entry ("(Emulator)" strips to an exact match).
-                    const target = normalizedEntryName(title);
-                    const subtitleWords = (pendingSubtitles[title] || "")
-                        .toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 4);
-                    const candidates = resp.data.slice(0, 10).map(c => {
-                        const raw = c.name.toLowerCase();
-                        const base = raw.indexOf(target) === -1 ? 9
-                            : raw === target ? 0
-                            : normalizedEntryName(c.name) === target ? 2
-                            : normalizedEntryName(c.name).indexOf(target) === 0 ? 3 : 4;
-                        const relevant = subtitleWords.some(w => raw.includes(w.slice(0, 4)));
-                        return { id: c.id, rank: base * 2 - (relevant ? 3 : 0) };
-                    });
-                    candidates.sort((a, b) => a.rank - b.rank);
-                    ranked = candidates.map(c => c.id);
+                    ranked = rankAutocompleteCandidates(resp.data, title);
                 }
             } catch (e) { /* fall through */ }
             if (ranked.length > 0) {
@@ -671,8 +817,6 @@ Item {
             saveHeroMap();
         }
     }
-
-    property var pendingSubtitles: ({})
 
     function fetchHeroForGame(title, candidateIds, candidateIndex, phases, phaseIndex) {
         if (candidateIndex >= candidateIds.length) {
@@ -716,7 +860,8 @@ Item {
                 }
             } catch (e) { /* fall through */ }
             if (found !== null) {
-                appHeroCache[title] = { h: found, l: appHeroCache[title]?.l || "" };
+                const previous = appHeroCache[title];
+                appHeroCache[title] = { h: found, l: (previous && previous.l) || "" };
                 saveHeroMap();
                 fetchLogoForGame(title, candidateIds[candidateIndex]);
                 resolvingFor = "";
@@ -793,10 +938,11 @@ Item {
             const title = map.name || "";
             nextIndex++;
             const appArt = appArtworkFor(map.storageId);
-            if (title !== "" && !(appArt && (appArt.background || appArt.logo))) {
-                pendingSubtitles[title] = map.comment || "";
+            if (title !== "" && !(appArt && (appArt.background || appArt.logo))
+                    && appSgdbEnabled(map.storageId)) {
+                pendingSubtitles[title] = map.comment || pendingSubtitles[title] || "";
                 if (appHeroCache[title] === undefined) {
-                    resolveAppHero(title, map.comment || "");
+                    resolveAppHero(title, map.comment || "", map.storageId || "");
                 }
             }
         }

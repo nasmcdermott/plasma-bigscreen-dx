@@ -71,16 +71,37 @@ Bigscreen.ScrollablePage {
             text: i18n("Wallpaper blur")
             description: i18n("Apply a blur effect to the wallpaper on the homescreen")
 
-            KeyNavigation.down: colorSchemeButton
+            KeyNavigation.down: heroGradientsDelegate
 
             onCheckedChanged: kcm.setUseWallpaperBlur(checked);
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: heroGradientsDelegate
+
+            raisedBackground: true
+            checked: kcm.useHeroGradients() ? 1 : 0
+            text: i18n("Hero gradients")
+            description: i18n("Show extra dark gradients along the left and bottom of hero artwork")
+
+            KeyNavigation.down: colorSchemeButton
+
+            onCheckedChanged: kcm.setUseHeroGradients(checked);
+        }
+
+        QQC2.Label {
+            text: i18n("Customization")
+            font.pixelSize: Bigscreen.Units.headingFontPixelSize
+
+            Layout.topMargin: Kirigami.Units.gridUnit
+            Layout.bottomMargin: Kirigami.Units.gridUnit
         }
 
         Bigscreen.ButtonDelegate {
             id: colorSchemeButton
             raisedBackground: true
 
-            KeyNavigation.down: clockSizeDelegate
+            KeyNavigation.down: accentColorButton
 
             text: i18n("Color scheme")
             description: i18n("Set the system colors")
@@ -88,6 +109,62 @@ Bigscreen.ScrollablePage {
             onClicked: {
                 colorSchemeSidebar.open();
                 openOnFocusChanged = colorSchemeButton;
+            }
+        }
+
+        Bigscreen.ButtonDelegate {
+            id: accentColorButton
+            raisedBackground: true
+            KeyNavigation.down: iconThemeButton
+
+            text: i18n("Accent color")
+            description: i18n("Choose the highlight color used across the interface")
+
+            onClicked: {
+                accentColorSidebar.open();
+                openOnFocusChanged = accentColorButton;
+            }
+        }
+
+        Bigscreen.ButtonDelegate {
+            id: iconThemeButton
+            raisedBackground: true
+            KeyNavigation.down: plasmaStyleButton
+
+            text: i18n("Icon theme")
+            description: i18n("Choose the icon set used by applications and the shell")
+
+            onClicked: {
+                iconThemeSidebar.open();
+                openOnFocusChanged = iconThemeButton;
+            }
+        }
+
+        Bigscreen.ButtonDelegate {
+            id: plasmaStyleButton
+            raisedBackground: true
+            KeyNavigation.down: cursorThemeButton
+
+            text: i18n("Plasma style")
+            description: i18n("Choose the Plasma widget and panel style")
+
+            onClicked: {
+                plasmaStyleSidebar.open();
+                openOnFocusChanged = plasmaStyleButton;
+            }
+        }
+
+        Bigscreen.ButtonDelegate {
+            id: cursorThemeButton
+            raisedBackground: true
+            KeyNavigation.down: clockSizeDelegate
+
+            text: i18n("Cursor theme")
+            description: i18n("Choose the mouse pointer style")
+
+            onClicked: {
+                cursorThemeSidebar.open();
+                openOnFocusChanged = cursorThemeButton;
             }
         }
 
@@ -178,7 +255,7 @@ Bigscreen.ScrollablePage {
                 i18n("Extra wide")
             ]
 
-            KeyNavigation.down: clockSecondsDelegate
+            KeyNavigation.down: clockShowClockDelegate
 
             function updateIndex() {
                 const index = spacingValues.indexOf(kcm.clockLetterSpacing());
@@ -189,6 +266,18 @@ Bigscreen.ScrollablePage {
 
             onActivated: kcm.setClockLetterSpacing(spacingValues[currentIndex])
             onDialogOpened: openOnFocusChanged = clockSpacingDelegate
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: clockShowClockDelegate
+
+            text: i18n("Show clock")
+            description: i18n("Show the time on the homescreen")
+            checked: kcm.clockShowClock()
+
+            KeyNavigation.down: clockSecondsDelegate
+
+            onCheckedChanged: kcm.setClockShowClock(checked)
         }
 
         Bigscreen.SwitchDelegate {
@@ -210,9 +299,41 @@ Bigscreen.ScrollablePage {
             description: i18n("Show the date under the homescreen clock")
             checked: kcm.clockShowDate()
 
-            KeyNavigation.down: windowDecorationsDelegate
+            KeyNavigation.down: settingsCategoriesDelegate
 
             onCheckedChanged: kcm.setClockShowDate(checked)
+        }
+
+        QQC2.Label {
+            text: i18n("Settings App")
+            font.pixelSize: Bigscreen.Units.headingFontPixelSize
+
+            Layout.topMargin: Kirigami.Units.gridUnit
+            Layout.bottomMargin: Kirigami.Units.gridUnit
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: settingsCategoriesDelegate
+
+            text: i18n("Show categories")
+            description: i18n("Group settings entries under categories in the settings sidebar. When off, entries are shown in their default alphabetical order")
+            checked: kcm.settingsShowCategories()
+
+            KeyNavigation.down: settingsDefaultOrderDelegate
+
+            onCheckedChanged: kcm.setSettingsShowCategories(checked)
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: settingsDefaultOrderDelegate
+
+            text: i18n("Default entry order")
+            description: i18n("Use the default alphabetical order for settings entries instead of the customized order")
+            checked: kcm.settingsDefaultOrder()
+
+            KeyNavigation.down: windowDecorationsDelegate
+
+            onCheckedChanged: kcm.setSettingsDefaultOrder(checked)
         }
 
         QQC2.Label {
@@ -317,7 +438,7 @@ Bigscreen.ScrollablePage {
 
         Bigscreen.ButtonDelegate {
             id: timeDateDelegate
-            KeyNavigation.down: homeOverlayShortcut
+            KeyNavigation.down: reduceMotionDelegate
 
             icon.name: "preferences-system-time"
             text: i18n("Adjust date and time")
@@ -326,6 +447,24 @@ Bigscreen.ScrollablePage {
                 deviceTimeSettings.open();
                 openOnFocusChanged = timeDateDelegate;
             }
+        }
+
+        QQC2.Label {
+            text: i18n("Accessibility")
+            font.pixelSize: Bigscreen.Units.headingFontPixelSize
+
+            Layout.topMargin: Kirigami.Units.gridUnit
+            Layout.bottomMargin: Kirigami.Units.gridUnit
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: reduceMotionDelegate
+            KeyNavigation.down: homeOverlayShortcut
+
+            text: i18n("Reduce motion")
+            description: i18n("Disable focus zoom and reduce interface movement and animations")
+            checked: BigscreenShell.Settings.reduceMotion ? true : false
+            onCheckedChanged: BigscreenShell.Settings.reduceMotion = checked
         }
 
         QQC2.Label {
@@ -445,6 +584,35 @@ Bigscreen.ScrollablePage {
 
         ColorSchemeSidebar {
             id: colorSchemeSidebar
+        }
+
+        AccentColorSidebar {
+            id: accentColorSidebar
+            currentColor: kcm.accentColor
+        }
+
+        ThemePickerSidebar {
+            id: iconThemeSidebar
+            title: i18n("Icon theme")
+            iconSource: "preferences-desktop-icons"
+            themeModel: kcm.iconThemeListModel
+            currentTheme: kcm.iconThemeListModel.currentTheme
+        }
+
+        ThemePickerSidebar {
+            id: plasmaStyleSidebar
+            title: i18n("Plasma style")
+            iconSource: "preferences-desktop-theme"
+            themeModel: kcm.plasmaStyleListModel
+            currentTheme: kcm.plasmaStyleListModel.currentTheme
+        }
+
+        ThemePickerSidebar {
+            id: cursorThemeSidebar
+            title: i18n("Cursor theme")
+            iconSource: "cursor-arrow"
+            themeModel: kcm.cursorThemeListModel
+            currentTheme: kcm.cursorThemeListModel.currentTheme
         }
     }
 }

@@ -21,8 +21,18 @@ Item {
     implicitHeight: clockColumn.visible ? clockColumn.implicitHeight : clockRow.implicitHeight
     implicitWidth: clockColumn.visible ? clockColumn.implicitWidth : clockRow.implicitWidth
 
-    // Expose value that doesn't animate
-    readonly property real clockBigHeight: clockColumn.implicitHeight
+    // Expose value used by the header for vertical centering. Keep this stable
+    // when the clock text is hidden so the date/weather block does not jump.
+    readonly property real clockBigHeight: {
+        let height = columnTimeLabel.implicitHeight;
+        if (root.clockShowDate) {
+            height += root.clockDetailSpacing + columnDateLabel.Layout.topMargin + columnDateLabel.implicitHeight;
+        }
+        if (columnWeather.available) {
+            height += root.clockDetailSpacing + columnWeather.implicitHeight;
+        }
+        return height;
+    }
 
     // Narrow screens don't have room for the date next to the header's indicators
     readonly property bool showDateWhenShrunk: Window.width >= Kirigami.Units.gridUnit * 55
@@ -51,9 +61,14 @@ Item {
         const raw = Number(Plasmoid.configuration.clockLetterSpacing);
         return Math.max(-4, Math.min(8, raw)) * root.clockScale;
     }
+    // The collapsed row clock is 1.15 × 1.15 (15% up from the previous
+    // 1.15 scale) larger than the historical 30 px size; the date/weather
+    // detail scales with it to keep the same vertical fit.
+    readonly property real rowClockScale: 1.3225
     // Keep the letter spacing proportional to the smaller collapsed time text.
-    readonly property real rowClockLetterSpacing: root.clockLetterSpacing * (30 / 72)
+    readonly property real rowClockLetterSpacing: root.clockLetterSpacing * (30 * root.rowClockScale / 72)
     readonly property bool clockShowSeconds: Plasmoid.configuration.clockShowSeconds === true
+    readonly property bool clockShowClock: Plasmoid.configuration.clockShowClock !== false
     readonly property bool clockShowDate: Plasmoid.configuration.clockShowDate !== false
     readonly property real clockDetailSpacing: Math.round(Kirigami.Units.smallSpacing * root.clockScale)
 
@@ -165,10 +180,11 @@ Item {
 
         PC3.Label {
             id: rowTimeLabel
+            visible: root.clockShowClock
             color: "white"
             font.weight: root.clockWeight
             font.letterSpacing: root.rowClockLetterSpacing
-            font.pixelSize: Math.round(30 * root.clockScale)
+            font.pixelSize: Math.round(30 * root.clockScale * root.rowClockScale)
             // Keep digits stable as the clock ticks, including with seconds enabled.
             font.features: ({ "tnum": 1 })
             Layout.alignment: Qt.AlignVCenter
@@ -176,22 +192,58 @@ Item {
             text: root.timeString
         }
 
-        PC3.Label {
-            id: rowDateLabel
-            visible: root.clockShowDate && root.showDateWhenShrunk
-            color: Qt.rgba(1, 1, 1, 0.7)
-            font.pixelSize: Math.round(22 * root.clockScale)
-
-            text: root.dateString
-        }
-
-        // Weather inline in the shrunk header state
-        Indicators.Weather {
-            id: rowWeather
-            visible: available
-            labelColor: Qt.rgba(1, 1, 1, 0.7)
-            textScale: root.clockScale
+        // Date above weather, next to the clock, both smaller and scaled
+        // together so the pair fits within the clock's own height.
+        Item {
+            id: rowDetailHolder
             Layout.alignment: Qt.AlignVCenter
+            Layout.preferredWidth: Math.ceil(rowDetailColumn.implicitWidth * rowDetailScale)
+            Layout.preferredHeight: Math.ceil(rowDetailColumn.implicitHeight * rowDetailScale)
+
+            readonly property real rowDetailScale: {
+                if (!root.clockShowClock) {
+                    return 1;
+                }
+                // Match the clock's visible glyph height (the "PM" caps), not
+                // its full label box: both the clock label and the two detail
+                // labels carry vertical font padding, so use 73% of the clock
+                // label box height to make the stacked detail rows span
+                // exactly from the top to the bottom of the clock text.
+                const available = Math.max(1, rowTimeLabel.implicitHeight * 0.73);
+                const natural = Math.max(1, rowDetailColumn.implicitHeight);
+                // Scale proportionally with the collapsed clock so the detail
+                // rows keep matching the clock caps at every collapsed size.
+                return available / natural;
+            }
+
+            ColumnLayout {
+                id: rowDetailColumn
+                width: implicitWidth
+                height: implicitHeight
+                spacing: 0
+
+                transform: Scale {
+                    origin.x: 0
+                    origin.y: 0
+                    xScale: rowDetailHolder.rowDetailScale
+                    yScale: rowDetailHolder.rowDetailScale
+                }
+
+                PC3.Label {
+                    id: rowDateLabel
+                    visible: root.clockShowDate && root.showDateWhenShrunk
+                    color: Qt.rgba(1, 1, 1, 0.7)
+                    font.pixelSize: Math.round(16 * root.clockScale)
+                    text: root.dateString
+                }
+
+                Indicators.Weather {
+                    id: rowWeather
+                    visible: available
+                    labelColor: Qt.rgba(1, 1, 1, 0.7)
+                    textScale: root.clockScale * (13 / 22)
+                }
+            }
         }
 
         Item {
@@ -210,6 +262,7 @@ Item {
 
         PC3.Label {
             id: columnTimeLabel
+            visible: root.clockShowClock
             color: "white"
             font.weight: root.clockWeight
             font.letterSpacing: root.clockLetterSpacing
@@ -232,6 +285,10 @@ Item {
             //       letters (ex. 1) can cause this label to look misaligned (since they are both
             //       left-aligned). Adjust our left margin to account for this.
             Layout.leftMargin: columnTimeLabel.text.startsWith('1') ? Kirigami.Units.largeSpacing : 0
+            // Pull the date/weather rows up snug under the expanded clock.
+            Layout.topMargin: root.clockShowClock
+                ? -Math.round(Kirigami.Units.gridUnit * root.clockScale)
+                : 0
 
             text: root.dateString
         }

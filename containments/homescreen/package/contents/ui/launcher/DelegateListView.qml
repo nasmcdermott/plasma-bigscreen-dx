@@ -10,6 +10,7 @@ import QtQuick.Layouts
 import QtQuick.Window
 import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
+import org.kde.bigscreen.shell as BigscreenShell
 import org.kde.bigscreen as Bigscreen
 import org.kde.plasma.plasmoid
 
@@ -124,7 +125,7 @@ FocusScope {
         orientation: ListView.Horizontal
 
         highlightMoveVelocity: -1
-        highlightMoveDuration: Kirigami.Units.longDuration
+        highlightMoveDuration: BigscreenShell.Settings.reduceMotion ? 0 : Kirigami.Units.longDuration
 
         preferredHighlightBegin: 0
         preferredHighlightEnd: cellWidth
@@ -133,7 +134,8 @@ FocusScope {
 
         function contentXAnimation(){
             const maxContentX = Math.max(0, contentWidth - width);
-            const firstItemX = itemAtIndex(0)?.x ?? originX;
+            const firstItem = itemAtIndex(0);
+            const firstItemX = firstItem ? firstItem.x : originX;
             xAnim.to = Math.max(0, Math.min((currentIndex - 1) * cellWidth, maxContentX)) + firstItemX;
             if (xAnim.to != contentX) xAnim.restart();
         }
@@ -143,7 +145,7 @@ FocusScope {
         NumberAnimation on contentX {
             id: xAnim
             easing.type: Easing.OutCubic
-            duration: Kirigami.Units.longDuration
+            duration: BigscreenShell.Settings.reduceMotion ? 0 : Kirigami.Units.longDuration
             // When the x property of the item at index 0 changes during the animation, the animation must be re-run
             onFinished: view.contentXAnimation()
         }

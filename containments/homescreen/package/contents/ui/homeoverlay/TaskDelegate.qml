@@ -8,6 +8,7 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
 import org.kde.bigscreen.ui as BigscreenUI
+import org.kde.bigscreen.shell as BigscreenShell
 
 Bigscreen.ItemDelegate {
     id: root
@@ -46,6 +47,9 @@ Bigscreen.ItemDelegate {
         }
     }
     opacity: 1 - closeFactor
+    scale: (activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.05 : 1.0
+    z: (activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1 : 0
+    Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
 
     onClicked: {
         if (pressWasHeld) {

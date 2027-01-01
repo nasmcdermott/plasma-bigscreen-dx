@@ -11,6 +11,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
 import org.kde.bigscreen.ui as BigscreenUI
+import org.kde.bigscreen.shell as BigscreenShell
 
 import org.kde.plasma.bigscreen.settings
 
@@ -60,6 +61,7 @@ Window {
 
     function showOverlay() {
         root.showFullScreen();
+        menu.clearSearch();
 
         timer.setTimeout(function () {
             // Force active focus on either the sidebar or content
@@ -247,7 +249,7 @@ Window {
 
             transitions: [
                 Transition {
-                    NumberAnimation { properties: 'x'; duration: Kirigami.Units.longDuration; easing.type: Easing.OutExpo }
+                    NumberAnimation { properties: 'x'; duration: BigscreenShell.Settings.reduceMotion ? 0 : Kirigami.Units.longDuration; easing.type: Easing.OutExpo }
                 }
             ]
 
@@ -260,7 +262,7 @@ Window {
                 pushEnter: Transition {
                     ParallelAnimation {
                         PropertyAnimation { property: "opacity"; from: 0; to: 1; duration: Kirigami.Units.longDuration; easing.type: Easing.Linear }
-                        PropertyAnimation { property: "x"; from: Kirigami.Units.gridUnit * 4; to: 0; duration: Kirigami.Units.veryLongDuration; easing.type: Easing.OutExpo }
+                        PropertyAnimation { property: "x"; from: Kirigami.Units.gridUnit * 4; to: 0; duration: BigscreenShell.Settings.reduceMotion ? 0 : Kirigami.Units.veryLongDuration; easing.type: Easing.OutExpo }
                     }
                 }
                 pushExit: Transition {
@@ -272,7 +274,7 @@ Window {
                 popExit: Transition {
                     ParallelAnimation {
                         PropertyAnimation { property: "opacity"; from: 1; to: 0; duration: Kirigami.Units.longDuration; easing.type: Easing.Linear }
-                        PropertyAnimation { property: "x"; from: 0; to: Kirigami.Units.gridUnit * 4; duration: Kirigami.Units.veryLongDuration; easing.type: Easing.OutExpo }
+                        PropertyAnimation { property: "x"; from: 0; to: Kirigami.Units.gridUnit * 4; duration: BigscreenShell.Settings.reduceMotion ? 0 : Kirigami.Units.veryLongDuration; easing.type: Easing.OutExpo }
                     }
                 }
                 replaceEnter: Transition {

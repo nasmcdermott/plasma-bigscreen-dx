@@ -39,12 +39,17 @@ void SettingsApp::setLaunchModule(QString launchModule)
 
 void SettingsApp::openDesktopSettings()
 {
-    QProcess *process = new QProcess{this};
-    connect(process, &QProcess::finished, process, &QProcess::deleteLater);
-
+    QProcess process;
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert("PLASMA_PLATFORM", "desktop");
-    process->setProcessEnvironment(env);
-    process->setProgram("systemsettings");
-    process->startDetached();
+    // systemsettings instantiates every KCM's metadata at startup (including
+    // kcm_cddb), which asks Solid for UDisks2 devices. If that D-Bus reply
+    // stalls, Solid blocks before the window is created. Disabling the
+    // UDisks2 Solid backend only in this process lets the window open
+    // reliably without affecting the rest of the session.
+    env.insert("SOLID_DISABLE_UDISKS2", "1");
+    env.remove("QT_FILE_SELECTORS");
+    process.setProcessEnvironment(env);
+    process.setProgram(QStringLiteral("systemsettings"));
+    process.startDetached();
 }

@@ -1,0 +1,2743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plasma Bigscreen — UI Direction</title>
+<style>
+/* ============================================================
+   Plasma Bigscreen UI mockup — "Ink & Ember"
+   Tokamak foundations: Pastel, Wells, Frost, Glaze, Veil.
+   Art direction: warm ink, ivory type, burnt coral accent,
+   editorial serif display + modern sans UI, real content art.
+   Stage is 1920×1080 and scales to the viewport.
+   ============================================================ */
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("mockups/assets/fonts/instrument-sans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("mockups/assets/fonts/instrument-sans-latin-italic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("mockups/assets/fonts/instrument-serif-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("mockups/assets/fonts/instrument-serif-latin-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --ink: #080706;
+  --pastel: #12110F;
+  --pastel-raised: #161412;
+  --well: #0A0908;
+  --text: #F4EEE2;
+  --text-dim: #B8B0A4;
+  --text-faint: #8E8579;
+  --focus: #FFF8EC;
+  --accent: #F06B43;
+  --accent-hot: #DF5B37;
+  --accent-soft: #F2A27F;
+  --gold: #DDB77C;
+  --success: #A6C398;
+  --danger: #E88A7B;
+  --line: rgba(244, 238, 226, 0.10);
+  --line-strong: rgba(244, 238, 226, 0.20);
+  --display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --sans: "Instrument Sans", "Noto Sans", system-ui, -apple-system, sans-serif;
+  --spring: cubic-bezier(.2, .85, .2, 1);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #050504;
+  color: var(--text);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+body {
+  background:
+    radial-gradient(1100px 700px at 50% -10%, rgba(240, 106, 67, 0.05), transparent 65%),
+    #050504;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+h1, h2, h3, h4, p { margin: 0; }
+
+.app { height: 100vh; display: flex; flex-direction: column; }
+.stage-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 16px 8px;
+}
+.stage-shell {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--ink);
+  box-shadow:
+    0 0 0 1px rgba(244, 238, 226, 0.10),
+    0 36px 110px rgba(0, 0, 0, 0.8);
+  flex: none;
+}
+.stage {
+  position: absolute;
+  left: 0; top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: top left;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--text);
+}
+
+/* ---------- Scenes ---------- */
+.base-scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .24s var(--ease);
+}
+.base-scene.active { opacity: 1; visibility: visible; }
+.overlay-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .24s var(--ease);
+  z-index: 20;
+}
+.overlay-layer.active { opacity: 1; visibility: visible; pointer-events: auto; }
+
+/* ---------- Icon system ---------- */
+.icon {
+  width: 22px;
+  height: 22px;
+  display: inline-block;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon.sm { width: 18px; height: 18px; }
+.icon.lg { width: 26px; height: 26px; }
+.icon.xs { width: 15px; height: 15px; }
+.icon.fill { fill: currentColor; stroke: none; }
+
+/* ---------- Tokamak materials ---------- */
+.pastel { background: var(--pastel); color: var(--text); }
+.well {
+  background: linear-gradient(180deg, #090807 0%, #0B0A09 100%);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 247, 232, 0.035),
+    inset 0 8px 18px rgba(0, 0, 0, 0.28),
+    0 1px 0 rgba(255, 247, 232, 0.025);
+  border-radius: 18px;
+}
+.frost {
+  position: relative;
+  background:
+    linear-gradient(155deg, rgba(37, 33, 29, 0.90), rgba(21, 19, 17, 0.92) 58%, rgba(17, 15, 14, 0.94));
+  -webkit-backdrop-filter: blur(34px) saturate(155%) brightness(1.08) contrast(1.05);
+  backdrop-filter: blur(34px) saturate(155%) brightness(1.08) contrast(1.05);
+  border: 1px solid rgba(244, 238, 226, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 235, 0.17),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02),
+    0 34px 90px rgba(0, 0, 0, 0.56);
+}
+.frost::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(110% 60% at 20% -10%, rgba(255, 246, 232, 0.10), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 26%);
+}
+.frost > * { position: relative; z-index: 1; }
+.veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(1100px 760px at 64% 42%, rgba(8, 7, 6, 0.10), rgba(8, 7, 6, 0.60)),
+    linear-gradient(180deg, rgba(8, 7, 6, 0.24), rgba(8, 7, 6, 0.50));
+  -webkit-backdrop-filter: blur(18px) saturate(76%) brightness(0.64);
+  backdrop-filter: blur(18px) saturate(76%) brightness(0.64);
+}
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+  z-index: 2;
+}
+
+/* ============================================================
+   HOME
+   ============================================================ */
+.home { background: var(--ink); }
+.home-bg { position: absolute; inset: 0; }
+.home-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+  display: block;
+  filter: saturate(0.96) contrast(1.02);
+}
+.home-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(8, 6, 5, 0.86) 0%, rgba(8, 6, 5, 0.58) 22%, rgba(8, 6, 5, 0.19) 44%, rgba(8, 6, 5, 0) 62%),
+    linear-gradient(180deg, rgba(8, 6, 5, 0.52) 0%, rgba(8, 6, 5, 0.06) 17%, rgba(8, 6, 5, 0) 44%, rgba(8, 6, 5, 0.64) 68%, #080706 95%);
+}
+
+.home-top {
+  position: absolute;
+  top: 38px;
+  left: 72px;
+  right: 72px;
+  height: 66px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  z-index: 6;
+}
+.home-clock {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+.clock-time {
+  font-size: 46px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.clock-details { display: flex; flex-direction: column; gap: 5px; padding-top: 3px; }
+.clock-date {
+  font-size: 15px;
+  line-height: 1.1;
+  font-weight: 500;
+  color: rgba(244, 238, 226, 0.82);
+  white-space: nowrap;
+}
+.clock-weather {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.1;
+  color: rgba(244, 238, 226, 0.64);
+  white-space: nowrap;
+}
+.clock-weather .icon { color: #F2BE86; }
+
+.home-nav { display: flex; align-items: center; gap: 32px; }
+.nav-tab {
+  position: relative;
+  padding: 12px 0;
+  font-size: 17.5px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  color: rgba(244, 238, 226, 0.62);
+  transition: color .18s var(--ease);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+}
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--text); }
+.nav-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  background: var(--accent);
+}
+
+.home-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+}
+.glass-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  background: rgba(24, 21, 19, 0.64);
+  border: 1px solid rgba(244, 238, 226, 0.15);
+  -webkit-backdrop-filter: blur(26px) saturate(150%) brightness(1.08);
+  backdrop-filter: blur(26px) saturate(150%) brightness(1.08);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 235, 0.14), 0 10px 24px rgba(0, 0, 0, 0.24);
+  transition: background .18s var(--ease), border-color .18s var(--ease);
+}
+.glass-btn:hover { background: rgba(38, 33, 29, 0.78); border-color: var(--line-strong); }
+.glass-status {
+  height: 50px;
+  border-radius: 25px;
+  padding: 0 17px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  transition: border-color .18s var(--ease), background .18s var(--ease);
+}
+.glass-status:hover { border-color: var(--line-strong); }
+.glass-status .icon { width: 20px; height: 20px; }
+.glass-status .status-sep { width: 1px; height: 17px; background: rgba(244, 238, 226, 0.16); }
+.glass-status .pct {
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(244, 238, 226, 0.82);
+}
+.glass-status .status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.hero-copy {
+  position: absolute;
+  left: 72px;
+  top: 254px;
+  width: 720px;
+  z-index: 4;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.30);
+}
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 238, 226, 0.84);
+}
+.hero-eyebrow .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.hero-eyebrow .sep {
+  width: 3px; height: 3px; border-radius: 50%;
+  background: rgba(244, 238, 226, 0.40);
+}
+.hero-title {
+  margin-top: 17px;
+  font-family: var(--display);
+  font-size: 138px;
+  line-height: 0.86;
+  font-weight: 400;
+  letter-spacing: -0.028em;
+  color: var(--text);
+  text-wrap: balance;
+  text-shadow: 0 6px 44px rgba(0, 0, 0, 0.38);
+}
+.hero-title em { font-style: italic; }
+.hero-meta {
+  margin-top: 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1;
+  font-weight: 500;
+  color: rgba(244, 238, 226, 0.78);
+  text-shadow: none;
+}
+.hero-meta .meta-dot {
+  width: 3px; height: 3px; border-radius: 50%;
+  background: rgba(244, 238, 226, 0.40);
+}
+.hero-desc {
+  margin-top: 17px;
+  width: 565px;
+  font-size: 20px;
+  line-height: 1.48;
+  font-weight: 430;
+  color: rgba(244, 238, 226, 0.82);
+  text-shadow: none;
+  text-wrap: pretty;
+}
+.hero-actions {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-shadow: none;
+}
+.btn {
+  height: 54px;
+  padding: 0 24px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 17.5px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.004em;
+  white-space: nowrap;
+  transition: background .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease);
+}
+.btn.primary {
+  background: var(--text);
+  color: #18120E;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+}
+.btn.primary:hover { background: #FFFAF0; }
+.btn.ghost {
+  background: rgba(20, 18, 16, 0.40);
+  color: var(--text);
+  border: 1px solid rgba(244, 238, 226, 0.26);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 235, 0.10);
+}
+.btn.ghost:hover { background: rgba(38, 33, 29, 0.62); border-color: var(--line-strong); }
+.btn.focused {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.home-shelf {
+  position: absolute;
+  left: 72px;
+  right: 0;
+  bottom: 28px;
+  z-index: 4;
+}
+.shelf-head {
+  height: 34px;
+  margin-bottom: 17px;
+  padding-right: 72px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.shelf-head h2 {
+  font-size: 25px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  color: var(--text);
+}
+.shelf-head .link {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-dim);
+  transition: color .18s var(--ease);
+}
+.shelf-head .link:hover { color: var(--text); }
+.shelf-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  overflow: visible;
+}
+.media-card {
+  width: 380px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  transition: transform .22s var(--spring);
+  transform-origin: center bottom;
+}
+.media-card:hover { transform: translateY(-3px); }
+.media-card.focused { transform: translateY(-4px) scale(1.026); z-index: 2; }
+.media-art {
+  position: relative;
+  width: 380px;
+  height: 214px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--well);
+  border: 1px solid rgba(244, 238, 226, 0.10);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.30);
+  transition: outline-color .18s var(--ease), box-shadow .18s var(--ease);
+}
+.media-card.focused .media-art {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 4px;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.45);
+}
+.media-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.media-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 62%, rgba(8, 7, 6, 0.46) 100%);
+}
+.progress {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(244, 238, 226, 0.30);
+  overflow: hidden;
+  z-index: 2;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.media-caption {
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.media-caption b {
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 580;
+  letter-spacing: -0.005em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.media-caption span {
+  font-size: 13.5px;
+  line-height: 1.25;
+  font-weight: 450;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============================================================
+   QUICK SETTINGS
+   ============================================================ */
+.qs-panel {
+  position: absolute;
+  right: 72px;
+  top: 84px;
+  bottom: 84px;
+  width: 616px;
+  border-radius: 30px;
+  padding: 32px 34px 26px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: top right;
+}
+.overlay-layer.active .qs-panel {
+  animation: panelIn .42s var(--spring) both;
+}
+@keyframes panelIn {
+  from { opacity: .2; transform: translate(24px, -14px) scale(.93); }
+  to { opacity: 1; transform: none; }
+}
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex: none;
+}
+.panel-head h2 {
+  font-family: var(--display);
+  font-size: 42px;
+  line-height: 0.95;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.panel-head p {
+  margin-top: 8px;
+  font-size: 14.5px;
+  color: var(--text-dim);
+}
+.panel-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  background: rgba(244, 238, 226, 0.055);
+  border: 1px solid var(--line);
+  transition: background .18s var(--ease), color .18s var(--ease);
+  flex: none;
+}
+.panel-close:hover { background: rgba(244, 238, 226, 0.10); color: var(--text); }
+
+.qs-audio { margin-top: 24px; flex: none; }
+.qs-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.section-label {
+  font-size: 11.5px;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.output-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14.5px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--text-dim);
+  transition: color .18s var(--ease);
+}
+.output-link:hover { color: var(--text); }
+.volume-line {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.mute-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  background: rgba(244, 238, 226, 0.06);
+  border: 1px solid var(--line);
+  transition: background .18s var(--ease);
+}
+.mute-btn:hover { background: rgba(244, 238, 226, 0.11); }
+.volume-value {
+  font-size: 48px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.vol-slider {
+  margin-top: 18px;
+  position: relative;
+  height: 30px;
+  display: flex;
+  align-items: center;
+}
+.vol-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #070605;
+  border: 1px solid rgba(244, 238, 226, 0.10);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.60), 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+.vol-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-hot), var(--accent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20);
+}
+.vol-thumb {
+  position: absolute;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--text);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.50),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.qs-grid {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  flex: none;
+}
+.qs-tile {
+  height: 104px;
+  border-radius: 20px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: var(--text);
+  background: rgba(244, 238, 226, 0.055);
+  border: 1px solid rgba(244, 238, 226, 0.085);
+  box-shadow: inset 0 1px 0 rgba(244, 238, 226, 0.06);
+  transition: background .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease);
+}
+.qs-tile:hover { background: rgba(244, 238, 226, 0.09); }
+.qs-tile .icon { color: var(--text); }
+.qs-tile .tile-copy { display: flex; flex-direction: column; min-width: 0; }
+.qs-tile b {
+  font-size: 18px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.qs-tile .tile-sub {
+  display: block;
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.1;
+  font-weight: 450;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qs-tile.on {
+  background: var(--text);
+  border-color: var(--text);
+  color: #18120E;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+}
+.qs-tile.on .icon { color: #18120E; }
+.qs-tile.on .tile-sub { color: rgba(24, 18, 14, 0.62); }
+.qs-tile.focused {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 4px;
+  background: rgba(244, 238, 226, 0.10);
+  z-index: 2;
+}
+
+.qs-links {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+.qs-link {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+  transition: background .18s var(--ease), padding-left .18s var(--ease);
+}
+.qs-link:last-child { border-bottom: 0; }
+.qs-link:hover { background: rgba(244, 238, 226, 0.045); padding-left: 6px; }
+.qs-link .icon { color: var(--text-dim); }
+.qs-link .chev { margin-left: auto; color: var(--text-faint); }
+
+.qs-power {
+  margin-top: auto;
+  height: 68px;
+  border-radius: 18px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: var(--text);
+  background: rgba(232, 138, 123, 0.075);
+  border: 1px solid rgba(232, 138, 123, 0.20);
+  transition: background .18s var(--ease), border-color .18s var(--ease);
+  flex: none;
+}
+.qs-power:hover { background: rgba(232, 138, 123, 0.12); border-color: rgba(232, 138, 123, 0.30); }
+.qs-power > .icon { color: var(--danger); }
+.qs-power .power-copy { display: flex; flex-direction: column; }
+.qs-power b { font-size: 17.5px; line-height: 1.1; font-weight: 600; }
+.qs-power small { margin-top: 4px; font-size: 13.5px; line-height: 1.1; color: var(--text-dim); }
+.qs-power .chev { margin-left: auto; color: var(--danger); opacity: .75; }
+
+/* ============================================================
+   POWER
+   ============================================================ */
+.power-panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 600px;
+  transform: translate(-50%, -50%);
+  border-radius: 30px;
+  padding: 36px 34px 32px;
+}
+.overlay-layer.active .power-panel {
+  animation: powerIn .42s var(--spring) both;
+}
+@keyframes powerIn {
+  from { opacity: .2; transform: translate(-50%, -47%) scale(.94); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.power-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.power-head h2 {
+  font-family: var(--display);
+  font-size: 46px;
+  line-height: 0.95;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.power-head p {
+  margin-top: 8px;
+  font-size: 14.5px;
+  color: var(--text-dim);
+}
+.avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #22140D;
+  background: #D9A17A;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.40);
+}
+.power-list {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.power-row {
+  width: 100%;
+  height: 62px;
+  border-radius: 16px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 520;
+  color: var(--text);
+  border: 1px solid transparent;
+  transition: background .18s var(--ease), color .18s var(--ease);
+}
+.power-row:hover { background: rgba(244, 238, 226, 0.06); }
+.power-row .icon { color: rgba(244, 238, 226, 0.76); }
+.power-row.danger { color: var(--danger); }
+.power-row.danger .icon { color: var(--danger); }
+.power-row.focused {
+  background: var(--text);
+  color: #18120E;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+}
+.power-row.focused .icon { color: #18120E; }
+.power-row.focused:hover { background: var(--text); }
+.power-exit { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.power-row.subtle { height: 56px; font-size: 18px; color: var(--text-dim); }
+.power-row.subtle .icon { color: var(--text-faint); }
+.power-row.subtle small {
+  margin-left: auto;
+  font-size: 13.5px;
+  font-weight: 450;
+  color: var(--text-faint);
+}
+.power-warning {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #DAB789;
+}
+.power-warning .icon { width: 18px; height: 18px; margin-top: 1px; color: var(--gold); }
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+.settings {
+  background:
+    radial-gradient(1100px 700px at 88% -8%, rgba(240, 106, 67, 0.055), transparent 60%),
+    radial-gradient(900px 600px at 2% 104%, rgba(217, 161, 122, 0.035), transparent 65%),
+    var(--pastel);
+}
+.settings-layout {
+  position: absolute;
+  inset: 0;
+  padding: 44px 56px 40px;
+  display: flex;
+  gap: 48px;
+  z-index: 3;
+}
+.settings-side {
+  width: 332px;
+  flex: none;
+  padding-right: 30px;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.settings-side h1 {
+  font-family: var(--display);
+  font-size: 48px;
+  line-height: 0.95;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.side-search {
+  margin-top: 18px;
+  height: 46px;
+  border-radius: 14px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--text-faint);
+  flex: none;
+}
+.side-search .icon { color: var(--text-faint); }
+.side-nav { margin-top: 24px; display: flex; flex-direction: column; overflow: hidden; }
+.side-label {
+  margin: 17px 12px 6px;
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.side-label:first-child { margin-top: 0; }
+.side-row {
+  height: 40px;
+  width: 100%;
+  border-radius: 11px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--text-dim);
+  transition: background .18s var(--ease), color .18s var(--ease);
+}
+.side-row .icon { color: var(--text-faint); }
+.side-row:hover { background: rgba(244, 238, 226, 0.045); color: var(--text); }
+.side-row.active {
+  color: var(--text);
+  background: rgba(244, 238, 226, 0.085);
+  box-shadow: inset 0 0 0 1px rgba(244, 238, 226, 0.055), inset 0 1px 0 rgba(244, 238, 226, 0.08);
+}
+.side-row.active .icon { color: var(--accent); }
+.side-row.active::after {
+  content: "";
+  margin-left: auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.settings-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.settings-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+  flex: none;
+}
+.settings-head h2 {
+  font-family: var(--display);
+  font-size: 56px;
+  line-height: 0.92;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.settings-head p {
+  margin-top: 9px;
+  font-size: 17px;
+  line-height: 1.25;
+  color: var(--text-dim);
+}
+.save-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 4px;
+  font-size: 14px;
+  font-weight: 450;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+.save-note .icon { color: var(--success); }
+
+.preview-well {
+  height: 340px;
+  flex: none;
+  border-radius: 24px;
+  padding: 22px 26px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  overflow: hidden;
+  position: relative;
+}
+.preview-well::after {
+  content: "";
+  position: absolute;
+  right: -120px;
+  top: -180px;
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(240, 106, 67, 0.10), transparent 68%);
+}
+.mini-tv {
+  width: 512px;
+  height: 288px;
+  flex: none;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  background: var(--ink);
+  border: 1px solid rgba(244, 238, 226, 0.16);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+  z-index: 1;
+}
+.mini-tv > img.m-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.m-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(8, 6, 5, 0.84) 0%, rgba(8, 6, 5, 0.45) 30%, rgba(8, 6, 5, 0.04) 62%),
+    linear-gradient(180deg, rgba(8, 6, 5, 0.5) 0%, rgba(8, 6, 5, 0) 22%, rgba(8, 6, 5, 0.66) 66%, #080706 96%);
+}
+.m-top {
+  position: absolute;
+  left: 18px; right: 18px; top: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 2;
+}
+.m-clock { font-size: 17px; line-height: 1; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.m-nav { display: flex; gap: 12px; font-size: 7px; line-height: 1; font-weight: 500; color: rgba(244, 238, 226, 0.58); }
+.m-nav span:first-child { color: var(--text); position: relative; }
+.m-nav span:first-child::after {
+  content: ""; position: absolute; left: 50%; bottom: -4px; width: 7px; height: 1px; transform: translateX(-50%); background: var(--accent);
+}
+.m-chrome { display: flex; gap: 4px; }
+.m-chrome i { width: 8px; height: 8px; border-radius: 50%; background: rgba(244, 238, 226, 0.24); display: block; }
+.m-copy { position: absolute; left: 22px; top: 74px; z-index: 2; width: 260px; }
+.m-eyebrow { font-size: 4.5px; line-height: 1; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: rgba(244, 238, 226, 0.8); }
+.m-eyebrow::before { content: ""; display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: var(--accent); margin-right: 4px; vertical-align: 1px; }
+.m-title { margin-top: 6px; font-family: var(--display); font-size: 38px; line-height: 0.86; letter-spacing: -0.02em; font-weight: 400; }
+.m-title em { font-style: italic; }
+.m-meta { margin-top: 8px; font-size: 5px; line-height: 1; font-weight: 500; color: rgba(244, 238, 226, 0.7); }
+.m-actions { margin-top: 10px; display: flex; gap: 5px; }
+.m-btn { height: 11px; padding: 0 7px; border-radius: 3px; display: flex; align-items: center; font-size: 4px; font-weight: 650; }
+.m-btn.solid { background: var(--text); color: #18120E; }
+.m-btn.line { border: 1px solid rgba(244, 238, 226, 0.3); color: var(--text); }
+.m-shelf { position: absolute; left: 22px; right: 0; bottom: 15px; z-index: 2; }
+.m-shelf-title { font-size: 6.5px; line-height: 1; font-weight: 600; margin-bottom: 6px; }
+.m-cards { display: flex; gap: 5px; }
+.m-card { width: 65px; flex: none; }
+.m-card-art { width: 65px; height: 36px; border-radius: 3px; overflow: hidden; position: relative; border: 1px solid rgba(244, 238, 226, 0.10); }
+.m-card-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.m-card:first-child .m-card-art { outline: 1px solid var(--focus); outline-offset: 1.5px; }
+.m-card-bar { margin-top: 5px; width: 62px; height: 2px; border-radius: 2px; background: rgba(244, 238, 226, 0.16); }
+.m-card-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.m-card-label { margin-top: 3px; width: 48px; height: 2.5px; border-radius: 2px; background: rgba(244, 238, 226, 0.50); }
+.preview-copy { flex: 1; min-width: 0; position: relative; z-index: 1; max-width: 680px; }
+.preview-copy .label {
+  font-size: 11.5px;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+}
+.preview-copy h3 {
+  margin-top: 11px;
+  font-family: var(--display);
+  font-size: 40px;
+  line-height: 0.98;
+  font-weight: 400;
+  letter-spacing: -0.018em;
+  color: var(--text);
+}
+.preview-copy p {
+  margin-top: 12px;
+  font-size: 16.5px;
+  line-height: 1.52;
+  color: var(--text-dim);
+  max-width: 610px;
+  text-wrap: pretty;
+}
+.preview-facts {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--text-faint);
+}
+.preview-facts b { color: var(--text-dim); font-weight: 500; }
+.preview-facts .fact-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-faint); }
+
+.settings-panel {
+  margin-top: 22px;
+  height: 430px;
+  flex: none;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: #0E0D0C;
+  box-shadow: inset 0 1px 0 rgba(255, 247, 232, 0.025);
+  padding: 14px 26px 16px;
+  display: flex;
+  overflow: hidden;
+}
+.settings-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.settings-col:first-child { padding-right: 28px; }
+.settings-col + .settings-col { padding-left: 28px; border-left: 1px solid var(--line); }
+.col-head {
+  height: 36px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  font-size: 11.5px;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.setting-row {
+  position: relative;
+  flex: 1;
+  min-height: 58px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.setting-row + .setting-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  background: var(--line);
+}
+.setting-row.focused {
+  background: rgba(244, 238, 226, 0.075);
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+.setting-row.focused::before,
+.setting-row.focused + .setting-row::before { opacity: 0; }
+.setting-copy { flex: 1; min-width: 0; }
+.setting-copy b {
+  display: block;
+  font-size: 17.5px;
+  line-height: 1.25;
+  font-weight: 560;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.setting-copy span {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+  line-height: 1.3;
+  font-weight: 450;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toggle {
+  width: 48px;
+  height: 28px;
+  border-radius: 15px;
+  flex: none;
+  position: relative;
+  background: #090807;
+  border: 1px solid rgba(244, 238, 226, 0.12);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.50);
+  transition: background .18s var(--ease), border-color .18s var(--ease);
+}
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #B9AFA1;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+  transition: left .18s var(--spring), background .18s var(--ease);
+}
+.toggle.on {
+  background: var(--accent);
+  border-color: rgba(255, 170, 138, 0.40);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.toggle.on::after { left: 23px; background: var(--focus); }
+
+.segmented {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #090807;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.42);
+}
+.segmented span {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.1;
+  font-weight: 550;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.segmented span.on {
+  background: var(--text);
+  color: #18120E;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  padding: 3px;
+  border-radius: 11px;
+  background: #090807;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.42);
+}
+.stepper button {
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--text-dim);
+  transition: background .18s var(--ease), color .18s var(--ease);
+}
+.stepper button:hover { background: rgba(244, 238, 226, 0.08); color: var(--text); }
+.stepper .step-value {
+  min-width: 56px;
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.value-label {
+  flex: none;
+  padding-right: 6px;
+  font-size: 14.5px;
+  line-height: 1;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+
+/* ============================================================
+   DISCOVER
+   ============================================================ */
+.discover {
+  background:
+    radial-gradient(1100px 700px at 92% -8%, rgba(240, 106, 67, 0.045), transparent 62%),
+    var(--pastel);
+  overflow: hidden;
+}
+.discover-rail {
+  position: absolute;
+  left: 40px;
+  top: 40px;
+  bottom: 40px;
+  width: 232px;
+  border-radius: 28px;
+  padding: 26px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  z-index: 5;
+  overflow: hidden;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 8px 22px;
+}
+.brand img { width: 40px; height: 40px; border-radius: 10px; display: block; }
+.brand-copy b {
+  display: block;
+  font-size: 10.5px;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.brand-copy span {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--display);
+  font-size: 27px;
+  line-height: 0.9;
+  font-weight: 400;
+  color: var(--text);
+}
+.rail-label {
+  margin: 16px 10px 6px;
+  font-size: 10.5px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.rail-label:first-of-type { margin-top: 8px; }
+.rail-item {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  border-radius: 12px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 16.5px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--text-dim);
+  transition: background .18s var(--ease), color .18s var(--ease);
+}
+.rail-item .icon { color: var(--text-faint); }
+.rail-item:hover { background: rgba(244, 238, 226, 0.055); color: var(--text); }
+.rail-item.active {
+  background: rgba(244, 238, 226, 0.085);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px rgba(244, 238, 226, 0.05), inset 0 1px 0 rgba(244, 238, 226, 0.06);
+}
+.rail-item.active .icon { color: var(--accent); }
+.rail-item .count {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--gold);
+}
+.rail-spacer { flex: 1; }
+.rail-foot {
+  margin: 0 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-faint);
+}
+.rail-foot b { display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--text-dim); }
+.rail-foot b::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--success); }
+
+.discover-main {
+  position: absolute;
+  left: 312px;
+  right: 56px;
+  top: 42px;
+  bottom: 0;
+  overflow: hidden;
+  z-index: 3;
+}
+.discover-head {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+.discover-head h1 {
+  font-family: var(--display);
+  font-size: 48px;
+  line-height: 0.95;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.search-well {
+  width: 360px;
+  height: 46px;
+  border-radius: 14px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--text-faint);
+  flex: none;
+}
+.search-well .icon { color: var(--text-faint); }
+
+.discover-hero {
+  position: relative;
+  height: 384px;
+  border-radius: 26px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 50px;
+  background: linear-gradient(140deg, #17343E 0%, #102630 58%, #0D1A20 100%);
+  border: 1px solid rgba(244, 238, 226, 0.09);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.30);
+  flex: none;
+}
+.discover-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(620px 440px at 86% 38%, rgba(242, 162, 127, 0.17), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 40%);
+}
+.d-hero-copy { max-width: 770px; position: relative; z-index: 3; }
+.d-hero-copy .label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+}
+.d-hero-copy .label::before {
+  content: "";
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent);
+}
+.d-hero-copy h2 {
+  margin-top: 16px;
+  font-family: var(--display);
+  font-size: 76px;
+  line-height: 0.92;
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  color: var(--text);
+  text-wrap: balance;
+}
+.d-hero-copy p {
+  margin-top: 16px;
+  max-width: 590px;
+  font-size: 18.5px;
+  line-height: 1.48;
+  font-weight: 430;
+  color: rgba(244, 238, 226, 0.78);
+  text-wrap: pretty;
+}
+.d-hero-copy .hero-actions { margin-top: 24px; }
+.discover-hero .btn { height: 50px; padding: 0 21px; font-size: 16.5px; border-radius: 15px; }
+.discover-hero .btn.ghost {
+  background: rgba(8, 16, 20, 0.24);
+  border-color: rgba(244, 238, 226, 0.26);
+}
+.hero-icons {
+  position: relative;
+  width: 450px;
+  height: 300px;
+  flex: none;
+  z-index: 2;
+}
+.hero-icons img {
+  position: absolute;
+  display: block;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.42));
+}
+.hi-kodi { left: 22px; top: 118px; width: 128px; height: 128px; transform: rotate(-3deg); z-index: 3; }
+.hi-jellyfin { left: 150px; top: 46px; width: 128px; height: 128px; transform: rotate(2deg); z-index: 2; }
+.hi-firefox { left: 282px; top: 86px; width: 112px; height: 112px; transform: rotate(3deg); z-index: 5; }
+.hi-spotify { left: 258px; top: 196px; width: 104px; height: 104px; transform: rotate(-2deg); z-index: 4; }
+
+.app-section { margin-top: 24px; }
+.section-head {
+  height: 30px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-head h2 {
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  color: var(--text);
+}
+.section-head .sub {
+  font-size: 14.5px;
+  line-height: 1;
+  color: var(--text-dim);
+}
+.section-head .link {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--text-dim);
+  transition: color .18s var(--ease);
+}
+.section-head .link:hover { color: var(--text); }
+.app-row { display: flex; gap: 18px; }
+.app-tile {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 252px;
+  border-radius: 22px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 1px solid transparent;
+  color: var(--text);
+  transition: background .18s var(--ease), box-shadow .18s var(--ease);
+}
+.app-tile:hover { background: rgba(244, 238, 226, 0.045); }
+.app-tile.focused {
+  background: rgba(244, 238, 226, 0.075);
+  box-shadow:
+    inset 0 0 0 2px var(--focus),
+    0 18px 40px rgba(0, 0, 0, 0.26);
+}
+.app-tile img {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  border-radius: 24px;
+  display: block;
+  margin-bottom: 15px;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.30));
+  flex: none;
+}
+.app-tile b {
+  font-size: 20px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.app-cat {
+  margin-top: 4px;
+  font-size: 14.5px;
+  line-height: 1.25;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.app-state {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  line-height: 1;
+  font-weight: 550;
+  color: var(--text-dim);
+}
+.app-state .icon { width: 14px; height: 14px; }
+.app-state.installed { color: var(--success); }
+.app-state.update { color: var(--gold); }
+.app-state.get { color: var(--text-dim); }
+.app-state.installed::before {
+  content: "";
+  width: 5px; height: 5px; border-radius: 50%;
+  background: currentColor;
+}
+
+/* ============================================================
+   LOCK SCREEN
+   ============================================================ */
+.lock { background: var(--ink); }
+.lock-bg { position: absolute; inset: 0; overflow: hidden; }
+.lock-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  display: block;
+  transform: scale(1.035);
+  filter: saturate(0.88) brightness(0.84) contrast(1.02);
+}
+.lock-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(8, 6, 5, 0.72) 0%, rgba(8, 6, 5, 0.40) 34%, rgba(8, 6, 5, 0.46) 62%, rgba(8, 6, 5, 0.82) 100%),
+    radial-gradient(900px 600px at 50% 44%, rgba(8, 6, 5, 0.12), rgba(8, 6, 5, 0.48));
+  -webkit-backdrop-filter: blur(6px) saturate(82%) brightness(0.82);
+  backdrop-filter: blur(6px) saturate(82%) brightness(0.82);
+}
+.lock-content {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 104px;
+  text-align: center;
+}
+.lock-time {
+  font-size: 174px;
+  line-height: 0.88;
+  font-weight: 480;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  text-shadow: 0 8px 40px rgba(0, 0, 0, 0.38);
+}
+.lock-date {
+  margin-top: 20px;
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  color: rgba(244, 238, 226, 0.90);
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.34);
+}
+.lock-weather {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1;
+  color: rgba(244, 238, 226, 0.66);
+}
+.lock-weather .icon { color: #F2BE86; }
+.lock-auth {
+  margin-top: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.lock-user {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 15px;
+  font-size: 17px;
+  line-height: 1;
+  font-weight: 500;
+  color: rgba(244, 238, 226, 0.86);
+}
+.lock-user .avatar { width: 38px; height: 38px; font-size: 15px; }
+.lock-field {
+  width: 540px;
+  height: 68px;
+  border-radius: 22px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  outline: 2.5px solid var(--focus);
+  outline-offset: 5px;
+}
+.lock-field > .icon { color: var(--text-dim); }
+.lock-field .dots { display: flex; gap: 9px; flex: none; margin-left: 2px; margin-right: 2px; }
+.lock-field .dots i {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: rgba(244, 238, 226, 0.86);
+  display: block;
+}
+.lock-field .show {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14.5px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+.lock-field .show .icon { width: 18px; height: 18px; }
+.lock-hint {
+  margin-top: 17px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  line-height: 1;
+  color: rgba(244, 238, 226, 0.68);
+}
+.lock-hint .sep { width: 3px; height: 3px; border-radius: 50%; background: rgba(244, 238, 226, 0.35); }
+.lock-hint button { color: rgba(244, 238, 226, 0.78); font-weight: 500; }
+.lock-hint button:hover { color: var(--text); }
+
+/* ============================================================
+   OSD
+   ============================================================ */
+.osd { background: var(--ink); }
+.osd-bg { position: absolute; inset: 0; overflow: hidden; }
+.osd-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.02);
+}
+.osd-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 6, 5, 0.26);
+  -webkit-backdrop-filter: blur(18px) saturate(76%) brightness(0.60);
+  backdrop-filter: blur(18px) saturate(76%) brightness(0.60);
+}
+.osd-volume {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  width: 560px;
+  height: 90px;
+  border-radius: 28px;
+  padding: 0 26px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  z-index: 3;
+}
+.osd-volume > .icon { color: var(--text); }
+.osd-slider { flex: 1; position: relative; height: 30px; display: flex; align-items: center; }
+.osd-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #070605;
+  border: 1px solid rgba(244, 238, 226, 0.10);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.60);
+}
+.osd-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-hot), var(--accent));
+}
+.osd-thumb {
+  position: absolute;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--text);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.osd-value {
+  width: 46px;
+  text-align: right;
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.osd-toast {
+  position: absolute;
+  bottom: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 388px;
+  height: 70px;
+  border-radius: 22px;
+  padding: 0 22px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  z-index: 3;
+}
+.toast-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  background: rgba(244, 238, 226, 0.07);
+  border: 1px solid rgba(244, 238, 226, 0.08);
+}
+.osd-toast b {
+  display: block;
+  font-size: 17.5px;
+  line-height: 1.15;
+  font-weight: 580;
+  letter-spacing: -0.005em;
+}
+.osd-toast span {
+  display: block;
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.15;
+  color: var(--text-dim);
+}
+
+/* ============================================================
+   MOCKUP TOOLBAR (not part of the TV UI)
+   ============================================================ */
+.scene-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 18px 14px;
+  flex-wrap: wrap;
+}
+.scene-btn {
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 550;
+  color: rgba(244, 238, 226, 0.62);
+  background: rgba(24, 21, 19, 0.78);
+  border: 1px solid rgba(244, 238, 226, 0.09);
+  transition: background .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease);
+}
+.scene-btn:hover { color: var(--text); border-color: rgba(244, 238, 226, 0.20); background: rgba(34, 30, 27, 0.9); }
+.scene-btn.active {
+  color: #18120E;
+  background: var(--text);
+  border-color: var(--text);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+}
+.scene-btn .icon { width: 17px; height: 17px; }
+.scene-note {
+  margin-left: 10px;
+  font-size: 12px;
+  letter-spacing: 0.015em;
+  color: rgba(244, 238, 226, 0.34);
+  white-space: nowrap;
+}
+@media (max-width: 1080px) { .scene-note { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+/* Clean export mode: ?clean=1&scene=quick */
+body.clean { overflow: hidden; background: var(--ink); }
+body.clean .app { height: auto; display: block; }
+body.clean .stage-wrap { padding: 0; display: block; }
+body.clean .stage-shell { border-radius: 0; box-shadow: none; width: 1920px; height: 1080px; }
+body.clean .scene-bar { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage-wrap" id="stageWrap">
+    <div class="stage-shell" id="stageShell">
+      <div class="stage" id="stage">
+
+        <!-- ================= HOME ================= -->
+        <section class="base-scene home active" data-base="home">
+          <div class="home-bg">
+            <img src="mockups/assets/images/hero-high-desert.jpg" alt="">
+          </div>
+          <div class="home-scrim"></div>
+          <div class="grain"></div>
+
+          <header class="home-top">
+            <div class="home-clock">
+              <div class="clock-time">20:41</div>
+              <div class="clock-details">
+                <div class="clock-date">Saturday, 30 December</div>
+                <div class="clock-weather">
+                  <svg class="icon xs" aria-hidden="true"><use href="#i-sun"/></svg>
+                  14° · Clear
+                </div>
+              </div>
+            </div>
+
+            <nav class="home-nav" aria-label="Primary">
+              <button class="nav-tab active">Home</button>
+              <button class="nav-tab">Apps</button>
+              <button class="nav-tab">Games</button>
+              <button class="nav-tab" data-goto="discover">Discover</button>
+            </nav>
+
+            <div class="home-chrome">
+              <button class="glass-btn" aria-label="Search">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+              </button>
+              <button class="glass-status frost" data-goto="quick" aria-label="Open quick settings">
+                <svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg>
+                <span class="status-sep"></span>
+                <svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg>
+                <span class="status-sep"></span>
+                <svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg>
+                <span class="pct">87%</span>
+                <span class="status-dot"></span>
+              </button>
+              <button class="glass-btn" data-goto="power" aria-label="Power menu">
+                <svg class="icon lg" aria-hidden="true"><use href="#i-power"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="hero-copy">
+            <div class="hero-eyebrow">
+              <span class="dot"></span>
+              New series
+              <span class="sep"></span>
+              Episode 1
+            </div>
+            <h1 class="hero-title">High <em>Desert</em></h1>
+            <div class="hero-meta">
+              <span>2026</span>
+              <span class="meta-dot"></span>
+              <span>1 season</span>
+              <span class="meta-dot"></span>
+              <span>4K</span>
+              <span class="meta-dot"></span>
+              <span>Dolby Vision</span>
+            </div>
+            <p class="hero-desc">A photographer leaves the interstate for a two-lane road through red rock country — and finds a town that isn’t on any map.</p>
+            <div class="hero-actions">
+              <button class="btn primary">
+                <svg class="icon fill sm" aria-hidden="true"><use href="#i-play"/></svg>
+                Play
+              </button>
+              <button class="btn ghost">
+                <svg class="icon sm" aria-hidden="true"><use href="#i-info"/></svg>
+                More info
+              </button>
+            </div>
+          </div>
+
+          <div class="home-shelf">
+            <div class="shelf-head">
+              <h2>Continue watching</h2>
+              <button class="link">All titles <svg class="icon xs" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+            </div>
+            <div class="shelf-row">
+              <button class="media-card focused">
+                <div class="media-art">
+                  <img src="mockups/assets/images/card-road.jpg" alt="">
+                  <div class="progress"><i style="width:34%"></i></div>
+                </div>
+                <div class="media-caption">
+                  <b>High Desert</b>
+                  <span>S1 E2 · 24 min left</span>
+                </div>
+              </button>
+              <button class="media-card">
+                <div class="media-art">
+                  <img src="mockups/assets/images/card-ridge.jpg" alt="">
+                  <div class="progress"><i style="width:68%"></i></div>
+                </div>
+                <div class="media-caption">
+                  <b>The Long Quiet</b>
+                  <span>Film · 1h 12m left</span>
+                </div>
+              </button>
+              <button class="media-card">
+                <div class="media-art">
+                  <img src="mockups/assets/images/card-wave.jpg" alt="">
+                  <div class="progress"><i style="width:21%"></i></div>
+                </div>
+                <div class="media-caption">
+                  <b>Blue Hour</b>
+                  <span>S1 E1 · 42 min left</span>
+                </div>
+              </button>
+              <button class="media-card">
+                <div class="media-art">
+                  <img src="mockups/assets/images/card-library.jpg" alt="">
+                  <div class="progress"><i style="width:12%"></i></div>
+                </div>
+                <div class="media-caption">
+                  <b>The Reading Room</b>
+                  <span>Film · 58 min left</span>
+                </div>
+              </button>
+              <button class="media-card">
+                <div class="media-art">
+                  <img src="mockups/assets/images/card-forest.jpg" alt="">
+                  <div class="progress"><i style="width:84%"></i></div>
+                </div>
+                <div class="media-caption">
+                  <b>North of Nowhere</b>
+                  <span>S2 E4 · 31 min left</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= QUICK SETTINGS OVERLAY ================= -->
+        <div class="overlay-layer" id="quickLayer">
+          <div class="veil" data-goto="home"></div>
+          <aside class="qs-panel frost" aria-label="Quick settings">
+            <header class="panel-head">
+              <div>
+                <h2>Quick settings</h2>
+                <p>Saturday, 30 December · 20:41</p>
+              </div>
+              <button class="panel-close" data-goto="home" aria-label="Close quick settings">
+                <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+              </button>
+            </header>
+
+            <section class="qs-audio" aria-label="Volume">
+              <div class="qs-section-head">
+                <span class="section-label">Sound</span>
+                <button class="output-link">Living Room TV <svg class="icon xs" aria-hidden="true" style="transform:rotate(90deg)"><use href="#i-chevron"/></svg></button>
+              </div>
+              <div class="volume-line">
+                <button class="mute-btn" aria-label="Mute">
+                  <svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg>
+                </button>
+                <div class="volume-value">42</div>
+              </div>
+              <div class="vol-slider">
+                <div class="vol-track"><div class="vol-fill" style="width:42%"></div></div>
+                <div class="vol-thumb" style="left:42%"></div>
+              </div>
+            </section>
+
+            <section class="qs-grid" aria-label="Controls">
+              <button class="qs-tile on">
+                <svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg>
+                <span class="tile-copy"><b>Wi-Fi</b><span class="tile-sub">Aurora-5G</span></span>
+              </button>
+              <button class="qs-tile focused">
+                <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+                <span class="tile-copy"><b>KDE Connect</b><span class="tile-sub">2 devices</span></span>
+              </button>
+              <button class="qs-tile">
+                <svg class="icon" aria-hidden="true"><use href="#i-gamepad"/></svg>
+                <span class="tile-copy"><b>Controller</b><span class="tile-sub">Xbox · connected</span></span>
+              </button>
+              <button class="qs-tile">
+                <svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg>
+                <span class="tile-copy"><b>Battery</b><span class="tile-sub">87% · charging</span></span>
+              </button>
+            </section>
+
+            <div class="qs-links">
+              <button class="qs-link" data-goto="settings">
+                <svg class="icon sm" aria-hidden="true"><use href="#i-sliders"/></svg>
+                All settings
+                <svg class="icon sm chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+              </button>
+              <button class="qs-link">
+                <svg class="icon sm" aria-hidden="true"><use href="#i-grid"/></svg>
+                Edit home screen
+                <svg class="icon sm chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+              </button>
+              <button class="qs-link">
+                <svg class="icon sm" aria-hidden="true"><use href="#i-search"/></svg>
+                Search
+                <svg class="icon sm chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+              </button>
+            </div>
+
+            <button class="qs-power" data-goto="power">
+              <svg class="icon" aria-hidden="true"><use href="#i-power"/></svg>
+              <span class="power-copy"><b>Power</b><small>Sleep, restart, or shut down</small></span>
+              <svg class="icon sm chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </button>
+          </aside>
+        </div>
+
+        <!-- ================= POWER OVERLAY ================= -->
+        <div class="overlay-layer" id="powerLayer">
+          <div class="veil" id="powerVeil"></div>
+          <section class="power-panel frost" aria-label="Power menu">
+            <header class="power-head">
+              <div>
+                <h2>Power</h2>
+                <p>Nostoid · Living Room</p>
+              </div>
+              <div class="avatar" aria-hidden="true">N</div>
+            </header>
+
+            <div class="power-list">
+              <button class="power-row"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Lock</button>
+              <button class="power-row"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Log out</button>
+              <button class="power-row"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>Sleep</button>
+              <button class="power-row focused"><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg>Restart</button>
+              <button class="power-row danger"><svg class="icon" aria-hidden="true"><use href="#i-power"/></svg>Shut down</button>
+            </div>
+
+            <div class="power-exit">
+              <button class="power-row subtle">
+                <svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>
+                Exit Bigscreen
+                <small>Switch to desktop</small>
+              </button>
+            </div>
+
+            <p class="power-warning">
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+              Another user is signed in. Restarting or shutting down may lose their unsaved work.
+            </p>
+          </section>
+        </div>
+
+        <!-- ================= SETTINGS ================= -->
+        <section class="base-scene settings pastel" data-base="settings">
+          <div class="grain"></div>
+          <div class="settings-layout">
+            <aside class="settings-side">
+              <h1>Settings</h1>
+              <div class="side-search well">
+                <svg class="icon sm" aria-hidden="true"><use href="#i-search"/></svg>
+                Search settings
+              </div>
+              <nav class="side-nav" aria-label="Settings sections">
+                <div class="side-label">Picture &amp; Sound</div>
+                <button class="side-row"><svg class="icon sm" aria-hidden="true"><use href="#i-monitor"/></svg>Display</button>
+                <button class="side-row"><svg class="icon sm" aria-hidden="true"><use href="#i-image"/></svg>Wallpaper</button>
+                <button class="side-row"><svg class="icon sm" aria-hidden="true"><use href="#i-volume"/></svg>Audio</button>
+                <button class="side-row active"><svg class="icon sm" aria-hidden="true"><use href="#i-home"/></svg>Appearance</button>
+
+                <div class="side-label">Network &amp; Devices</div>
+                <button class="side-row"><svg class="icon sm" aria-hidden="true"><use href="#i-wifi"/></svg>Wi-Fi</button>
+                <button class="side-row"><svg class="icon sm" aria-hidden="true"><use href="#i-phone"/></svg>KDE Connect</button>
+
+                <div class="side-label">Remotes &amp; Input</div>
+                <button class="side-row"><svg class="icon sm" aria-hidden="true"><use href="#i-gamepad"/></svg>Controllers</button>
+
+                <div class="side-label">Apps &amp; Family</div>
+                <button class="side-row"><svg class="icon sm" aria-hidden="true"><use href="#i-globe"/></svg>Web apps</button>
+                <button class="side-row"><svg class="icon sm" aria-hidden="true"><use href="#i-lock"/></svg>Security &amp; PIN</button>
+
+                <div class="side-label">System</div>
+                <button class="side-row"><svg class="icon sm" aria-hidden="true"><use href="#i-clock"/></svg>Time &amp; language</button>
+                <button class="side-row"><svg class="icon sm" aria-hidden="true"><use href="#i-settings"/></svg>Desktop settings</button>
+              </nav>
+            </aside>
+
+            <main class="settings-main">
+              <header class="settings-head">
+                <div>
+                  <h2>Appearance</h2>
+                  <p>How your home screen looks and behaves.</p>
+                </div>
+                <div class="save-note">
+                  <svg class="icon sm" aria-hidden="true"><use href="#i-check"/></svg>
+                  Changes save automatically
+                </div>
+              </header>
+
+              <section class="preview-well well" aria-label="Live preview">
+                <div class="mini-tv" aria-hidden="true">
+                  <img class="m-bg" src="mockups/assets/images/hero-high-desert.jpg" alt="">
+                  <div class="m-scrim"></div>
+                  <div class="m-top">
+                    <span class="m-clock">20:41</span>
+                    <span class="m-nav"><span>Home</span><span>Apps</span><span>Games</span><span>Discover</span></span>
+                    <span class="m-chrome"><i></i><i></i><i></i></span>
+                  </div>
+                  <div class="m-copy">
+                    <div class="m-eyebrow">New series · Episode 1</div>
+                    <div class="m-title">High <em>Desert</em></div>
+                    <div class="m-meta">2026 · 1 season · 4K · Dolby Vision</div>
+                    <div class="m-actions"><span class="m-btn solid">Play</span><span class="m-btn line">More info</span></div>
+                  </div>
+                  <div class="m-shelf">
+                    <div class="m-shelf-title">Continue watching</div>
+                    <div class="m-cards">
+                      <div class="m-card">
+                        <div class="m-card-art"><img src="mockups/assets/images/card-road.jpg" alt=""></div>
+                        <div class="m-card-bar"><i style="width:34%"></i></div>
+                        <div class="m-card-label"></div>
+                      </div>
+                      <div class="m-card">
+                        <div class="m-card-art"><img src="mockups/assets/images/card-ridge.jpg" alt=""></div>
+                        <div class="m-card-bar"><i style="width:68%"></i></div>
+                        <div class="m-card-label"></div>
+                      </div>
+                      <div class="m-card">
+                        <div class="m-card-art"><img src="mockups/assets/images/card-wave.jpg" alt=""></div>
+                        <div class="m-card-bar"><i style="width:21%"></i></div>
+                        <div class="m-card-label"></div>
+                      </div>
+                      <div class="m-card">
+                        <div class="m-card-art"><img src="mockups/assets/images/card-library.jpg" alt=""></div>
+                        <div class="m-card-bar"><i style="width:12%"></i></div>
+                        <div class="m-card-label"></div>
+                      </div>
+                      <div class="m-card">
+                        <div class="m-card-art"><img src="mockups/assets/images/card-forest.jpg" alt=""></div>
+                        <div class="m-card-bar"><i style="width:84%"></i></div>
+                        <div class="m-card-label"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="preview-copy">
+                  <div class="label">Live preview</div>
+                  <h3>Your home screen, at a glance.</h3>
+                  <p>Changes apply as you make them across Home, the lock screen, and the idle clock. Press Back to keep them.</p>
+                  <div class="preview-facts">
+                    <span><b>Aurora Blue</b></span>
+                    <span class="fact-dot"></span>
+                    <span><b>Glass</b> · High</span>
+                    <span class="fact-dot"></span>
+                    <span><b>16:9</b> · 1080p</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="settings-panel" aria-label="Appearance options">
+                <div class="settings-col">
+                  <div class="col-head">Home screen</div>
+                  <div class="setting-row">
+                    <div class="setting-copy"><b>Hero artwork</b><span>Use focused artwork as the backdrop</span></div>
+                    <button class="toggle on" aria-label="Hero artwork on" aria-pressed="true"></button>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-copy"><b>Artwork motion</b><span>Slow crossfade and depth shift</span></div>
+                    <button class="toggle on" aria-label="Artwork motion on" aria-pressed="true"></button>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-copy"><b>Glass quality</b><span>Blur and translucency strength</span></div>
+                    <div class="segmented" aria-label="Glass quality">
+                      <span class="on">High</span><span>Balanced</span><span>Off</span>
+                    </div>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-copy"><b>Reduce motion</b><span>Replace movement with simple fades</span></div>
+                    <button class="toggle" aria-label="Reduce motion off" aria-pressed="false"></button>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-copy"><b>Show weather</b><span>Conditions beneath the clock</span></div>
+                    <button class="toggle on" aria-label="Show weather on" aria-pressed="true"></button>
+                  </div>
+                </div>
+
+                <div class="settings-col">
+                  <div class="col-head">Clock</div>
+                  <div class="setting-row">
+                    <div class="setting-copy"><b>Show date</b><span>Saturday, 30 December</span></div>
+                    <button class="toggle on" aria-label="Show date on" aria-pressed="true"></button>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-copy"><b>Show seconds</b><span>Include seconds in the time</span></div>
+                    <button class="toggle" aria-label="Show seconds off" aria-pressed="false"></button>
+                  </div>
+                  <div class="setting-row focused">
+                    <div class="setting-copy"><b>Clock size</b><span>Scale the home and lock clock</span></div>
+                    <div class="stepper" aria-label="Clock size">
+                      <button aria-label="Decrease clock size">−</button>
+                      <span class="step-value">100%</span>
+                      <button aria-label="Increase clock size">+</button>
+                    </div>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-copy"><b>Clock weight</b><span>Typeface weight at a distance</span></div>
+                    <div class="segmented" aria-label="Clock weight">
+                      <span>Light</span><span class="on">Regular</span><span>Bold</span>
+                    </div>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-copy"><b>Letter spacing</b><span>Tracking between clock digits</span></div>
+                    <span class="value-label">Normal</span>
+                  </div>
+                </div>
+              </section>
+            </main>
+          </div>
+        </section>
+
+        <!-- ================= DISCOVER ================= -->
+        <section class="base-scene discover pastel" data-base="discover">
+          <div class="grain"></div>
+          <aside class="discover-rail frost" aria-label="Discover navigation">
+            <div class="brand">
+              <img src="mockups/assets/icons/discover.png" alt="">
+              <div class="brand-copy"><b>Bigscreen</b><span>Discover</span></div>
+            </div>
+
+            <div class="rail-label">Browse</div>
+            <button class="rail-item active"><svg class="icon sm" aria-hidden="true"><use href="#i-home"/></svg>Home</button>
+            <button class="rail-item"><svg class="icon sm" aria-hidden="true"><use href="#i-compass"/></svg>Discover</button>
+            <button class="rail-item"><svg class="icon sm" aria-hidden="true"><use href="#i-grid"/></svg>Categories</button>
+            <button class="rail-item"><svg class="icon sm" aria-hidden="true"><use href="#i-download"/></svg>Updates<span class="count">3</span></button>
+
+            <div class="rail-label">Library</div>
+            <button class="rail-item"><svg class="icon sm" aria-hidden="true"><use href="#i-box"/></svg>Installed</button>
+            <button class="rail-item"><svg class="icon sm" aria-hidden="true"><use href="#i-layers"/></svg>Sources</button>
+
+            <div class="rail-label">System</div>
+            <button class="rail-item"><svg class="icon sm" aria-hidden="true"><use href="#i-sparkle"/></svg>Community</button>
+            <button class="rail-item"><svg class="icon sm" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
+
+            <div class="rail-spacer"></div>
+            <div class="rail-foot">
+              <b><span>Catalog synced</span></b>
+              13 apps installed · 3 updates
+            </div>
+          </aside>
+
+          <main class="discover-main">
+            <header class="discover-head">
+              <h1>Discover</h1>
+              <div class="search-well well">
+                <svg class="icon sm" aria-hidden="true"><use href="#i-search"/></svg>
+                Search apps
+              </div>
+            </header>
+
+            <section class="discover-hero">
+              <div class="grain"></div>
+              <div class="d-hero-copy">
+                <div class="label">Featured collection</div>
+                <h2>The big-screen <em>essentials.</em></h2>
+                <p>Nine apps that make movie night, music, and game night feel like they were made for the living room.</p>
+                <div class="hero-actions">
+                  <button class="btn primary">Browse collection</button>
+                  <button class="btn ghost">See 3 updates</button>
+                </div>
+              </div>
+              <div class="hero-icons" aria-hidden="true">
+                <img class="hi-kodi" src="mockups/assets/icons/kodi.png" alt="">
+                <img class="hi-jellyfin" src="mockups/assets/icons/jellyfin.png" alt="">
+                <img class="hi-firefox" src="mockups/assets/icons/firefox.png" alt="">
+                <img class="hi-spotify" src="mockups/assets/icons/spotify.png" alt="">
+              </div>
+            </section>
+
+            <section class="app-section">
+              <div class="section-head">
+                <h2>Top picks</h2>
+                <span class="sub">Made for the couch</span>
+                <button class="link">View all <svg class="icon xs" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+              </div>
+              <div class="app-row">
+                <button class="app-tile focused">
+                  <img src="mockups/assets/icons/kodi.png" alt="">
+                  <b>Kodi</b>
+                  <span class="app-cat">Media center</span>
+                  <span class="app-state installed">Installed</span>
+                </button>
+                <button class="app-tile">
+                  <img src="mockups/assets/icons/jellyfin.png" alt="">
+                  <b>Jellyfin</b>
+                  <span class="app-cat">Your media server</span>
+                  <span class="app-state get">Get</span>
+                </button>
+                <button class="app-tile">
+                  <img src="mockups/assets/icons/firefox.png" alt="">
+                  <b>Firefox</b>
+                  <span class="app-cat">Web browser</span>
+                  <span class="app-state installed">Installed</span>
+                </button>
+                <button class="app-tile">
+                  <img src="mockups/assets/icons/spotify.png" alt="">
+                  <b>Spotify</b>
+                  <span class="app-cat">Music &amp; podcasts</span>
+                  <span class="app-state update">Update</span>
+                </button>
+                <button class="app-tile">
+                  <img src="mockups/assets/icons/steam.png" alt="">
+                  <b>Steam</b>
+                  <span class="app-cat">Games</span>
+                  <span class="app-state installed">Installed</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="app-section">
+              <div class="section-head">
+                <h2>New &amp; updated</h2>
+                <span class="sub">Fresh from your sources</span>
+                <button class="link">View all <svg class="icon xs" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+              </div>
+              <div class="app-row">
+                <button class="app-tile">
+                  <img src="mockups/assets/icons/vlc.png" alt="">
+                  <b>VLC</b>
+                  <span class="app-cat">Media player</span>
+                  <span class="app-state update">Update</span>
+                </button>
+                <button class="app-tile">
+                  <img src="mockups/assets/icons/kdeconnect.png" alt="">
+                  <b>KDE Connect</b>
+                  <span class="app-cat">Phone remote</span>
+                  <span class="app-state installed">Installed</span>
+                </button>
+                <button class="app-tile">
+                  <img src="mockups/assets/icons/discover.png" alt="">
+                  <b>Bigscreen Discover</b>
+                  <span class="app-cat">Software store</span>
+                  <span class="app-state installed">Installed</span>
+                </button>
+                <button class="app-tile">
+                  <img src="mockups/assets/icons/gimp.png" alt="">
+                  <b>GIMP</b>
+                  <span class="app-cat">Image editor</span>
+                  <span class="app-state get">Get</span>
+                </button>
+                <button class="app-tile">
+                  <img src="mockups/assets/icons/bottles.png" alt="">
+                  <b>Bottles</b>
+                  <span class="app-cat">Windows apps</span>
+                  <span class="app-state get">Get</span>
+                </button>
+              </div>
+            </section>
+          </main>
+        </section>
+
+        <!-- ================= LOCK SCREEN ================= -->
+        <section class="base-scene lock" data-base="lock">
+          <div class="lock-bg">
+            <img src="mockups/assets/images/hero-high-desert.jpg" alt="">
+          </div>
+          <div class="lock-veil"></div>
+          <div class="grain"></div>
+
+          <div class="lock-content">
+            <div class="lock-time">20:41</div>
+            <div class="lock-date">Saturday, 30 December</div>
+            <div class="lock-weather">
+              <svg class="icon sm" aria-hidden="true"><use href="#i-sun"/></svg>
+              14° · Clear
+            </div>
+
+            <div class="lock-auth">
+              <div class="lock-user">
+                <span class="avatar" aria-hidden="true">N</span>
+                Nostoid
+              </div>
+              <div class="lock-field frost">
+                <svg class="icon sm" aria-hidden="true"><use href="#i-lock"/></svg>
+                <span class="dots" aria-label="Password entered"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="show"><svg class="icon sm" aria-hidden="true"><use href="#i-eye"/></svg>Show</span>
+              </div>
+              <div class="lock-hint">
+                <span>Press Enter to unlock</span>
+                <span class="sep"></span>
+                <button>Switch user</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= OSD ================= -->
+        <section class="base-scene osd" data-base="osd">
+          <div class="osd-bg">
+            <img src="mockups/assets/images/hero-high-desert.jpg" alt="">
+          </div>
+          <div class="osd-veil"></div>
+          <div class="grain"></div>
+
+          <div class="osd-volume frost" role="group" aria-label="Volume">
+            <svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg>
+            <div class="osd-slider">
+              <div class="osd-track"><div class="osd-fill" style="width:42%"></div></div>
+              <div class="osd-thumb" style="left:42%"></div>
+            </div>
+            <div class="osd-value">42</div>
+          </div>
+
+          <div class="osd-toast frost" role="status">
+            <span class="toast-icon"><svg class="icon" aria-hidden="true"><use href="#i-gamepad"/></svg></span>
+            <div>
+              <b>Controller connected</b>
+              <span>Xbox Wireless Controller</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <nav class="scene-bar" id="sceneBar" aria-label="Mockup scenes">
+    <button class="scene-btn active" data-scene="home"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home</button>
+    <button class="scene-btn" data-scene="quick"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Quick settings</button>
+    <button class="scene-btn" data-scene="power"><svg class="icon" aria-hidden="true"><use href="#i-power"/></svg>Power</button>
+    <button class="scene-btn" data-scene="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
+    <button class="scene-btn" data-scene="discover"><svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg>Discover</button>
+    <button class="scene-btn" data-scene="lock"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Lock</button>
+    <button class="scene-btn" data-scene="osd"><svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg>OSD</button>
+    <span class="scene-note">1920 × 1080 · Pastel · Wells · Frost · Glaze · Veil</span>
+  </nav>
+</div>
+
+<!-- ================= ICON SPRITE ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.7 15.7 20 20"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.8 12 3.6l8.5 7.2"/><path d="M5.4 9.6v9.9a1 1 0 0 0 1 1h11.2a1 1 0 0 0 1-1V9.6"/><path d="M9.7 20.5v-5.4h4.6v5.4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol>
+    <symbol id="i-gamepad" viewBox="0 0 24 24"><path d="M7.5 8.2h9a4.3 4.3 0 0 1 4.2 3.4l.8 4a2.5 2.5 0 0 1-4.2 2.3l-1.6-1.5H8.3l-1.6 1.5a2.5 2.5 0 0 1-4.2-2.3l.8-4a4.3 4.3 0 0 1 4.2-3.4Z"/><path d="M8 11v3.2M6.4 12.6h3.2"/><circle cx="15.7" cy="11.6" r=".9" fill="currentColor" stroke="none"/><circle cx="17.7" cy="13.4" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="m15.2 8.8-1.9 4.5-4.5 1.9 1.9-4.5 4.5-1.9Z"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.6 9.5a13 13 0 0 1 16.8 0"/><path d="M6.6 12.8a8.5 8.5 0 0 1 10.8 0"/><path d="M9.7 16a4 4 0 0 1 4.6 0"/><circle cx="12" cy="19" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6"/><path d="M18.4 6.8a7.6 7.6 0 0 1 0 10.4"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2.5" y="7.2" width="16.5" height="9.6" rx="2.2"/><path d="M21.3 10.2v3.6"/><rect x="5" y="9.7" width="10.6" height="4.6" rx=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3.4v8.2"/><path d="M7.3 6.8a7.6 7.6 0 1 0 9.4 0"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.6" width="11" height="18.8" rx="2.6"/><path d="M10.4 18.3h3.2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.2 5.3v13.4a.8.8 0 0 0 1.2.7l10.4-6.7a.8.8 0 0 0 0-1.4L9.4 4.6a.8.8 0 0 0-1.2.7Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M12 10.8v5.3"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.8" y="4.2" width="18.4" height="12.4" rx="2"/><path d="M8.5 20.2h7M12 16.6v3.6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.2" y="4.2" width="17.6" height="15.6" rx="2.2"/><circle cx="8.2" cy="9.2" r="1.5"/><path d="m4.6 17.1 4.6-4.5 3.7 3.5 2.8-2.4 3.7 3.4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><ellipse cx="12" cy="12" rx="3.7" ry="8.6"/><path d="M3.6 12h16.8"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.2" width="14" height="10.2" rx="2.4"/><path d="M8.4 10.2V7.8a3.6 3.6 0 0 1 7.2 0v2.4"/><circle cx="12" cy="15.2" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12s3.3-6.2 9.2-6.2S21.2 12 21.2 12s-3.3 6.2-9.2 6.2S2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M12 7.2v5.2l3.3 2"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6.2a1.8 1.8 0 0 0-1.8 1.8v12.4A1.8 1.8 0 0 0 6.2 20H10"/><path d="M14.2 8.2 18 12l-3.8 3.8M9 12h9"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.1A8.4 8.4 0 0 1 8.9 4a8.6 8.6 0 1 0 11.1 11.1Z"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.6h-4.6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.8v11.6M7.6 11.4 12 15.8l4.4-4.4"/><path d="M4.3 16.8v2.4a1.7 1.7 0 0 0 1.7 1.7h12a1.7 1.7 0 0 0 1.7-1.7v-2.4"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 8.2 12 3.5l8.5 4.7v7.6L12 20.5l-8.5-4.7V8.2Z"/><path d="M3.8 8.3 12 13l8.2-4.7M12 13v7.5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.4 8.8 4.7L12 12.8 3.2 8.1 12 3.4Z"/><path d="m3.6 12 8.4 4.5 8.4-4.5"/><path d="m3.6 15.9 8.4 4.5 8.4-4.5"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M19.2 13.6a7.6 7.6 0 0 0 .1-3.2l1.6-1.2-1.8-3.1-1.9.8a7.6 7.6 0 0 0-2.7-1.6L14.1 3h-4.2l-.4 2.3a7.6 7.6 0 0 0-2.7 1.6l-1.9-.8L3.1 9.2l1.6 1.2a7.6 7.6 0 0 0 .1 3.2l-1.6 1.2 1.8 3.1 1.9-.8a7.6 7.6 0 0 0 2.7 1.6l.4 2.3h4.2l.4-2.3a7.6 7.6 0 0 0 2.7-1.6l1.9.8 1.8-3.1-1.7-1.2Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.4 4.4L19 6.8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.2 21 19.5H3L12 4.2Z"/><path d="M12 9.4v4.4"/><circle cx="12" cy="16.7" r=".9" fill="currentColor" stroke="none"/></symbol>
+  </defs>
+</svg>
+
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const shell = document.getElementById('stageShell');
+  const bar = document.getElementById('sceneBar');
+  const bases = Array.from(document.querySelectorAll('.base-scene'));
+  const overlays = {
+    quick: document.getElementById('quickLayer'),
+    power: document.getElementById('powerLayer')
+  };
+  const buttons = Array.from(document.querySelectorAll('.scene-btn'));
+  const order = ['home', 'quick', 'power', 'settings', 'discover', 'lock', 'osd'];
+  let current = 'home';
+  let powerReturn = 'home';
+  const cleanMode = new URLSearchParams(location.search).has('clean');
+  if (cleanMode) document.body.classList.add('clean');
+
+  function setScene(name, opts = {}) {
+    if (!order.includes(name)) name = 'home';
+    if (name === 'power') powerReturn = opts.returnTo || 'home';
+    current = name;
+    const base = (name === 'quick' || name === 'power') ? 'home' : name;
+    bases.forEach(el => el.classList.toggle('active', el.dataset.base === base));
+    overlays.quick.classList.toggle('active', name === 'quick');
+    overlays.power.classList.toggle('active', name === 'power');
+    buttons.forEach(b => b.classList.toggle('active', b.dataset.scene === name));
+    if (location.hash.slice(1) !== name) {
+      history.replaceState(null, '', '#' + name);
+    }
+  }
+
+  buttons.forEach(btn => btn.addEventListener('click', () => setScene(btn.dataset.scene)));
+
+  document.querySelectorAll('[data-goto]').forEach(el => {
+    el.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const target = el.dataset.goto;
+      if (target === 'power') {
+        setScene('power', { returnTo: current === 'quick' ? 'quick' : 'home' });
+      } else if (target === 'home' && current === 'power') {
+        setScene(powerReturn);
+      } else {
+        setScene(target);
+      }
+    });
+  });
+
+  document.getElementById('powerVeil').addEventListener('click', () => setScene(powerReturn));
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      const i = order.indexOf(current);
+      const next = event.key === 'ArrowRight'
+        ? (i + 1) % order.length
+        : (i - 1 + order.length) % order.length;
+      setScene(order[next]);
+    } else if (event.key >= '1' && event.key <= '7') {
+      setScene(order[Number(event.key) - 1]);
+    } else if (event.key === 'Escape') {
+      if (current === 'quick') setScene('home');
+      else if (current === 'power') setScene(powerReturn);
+    }
+  });
+
+  function fit() {
+    if (cleanMode) {
+      shell.style.width = '1920px';
+      shell.style.height = '1080px';
+      stage.style.transform = 'none';
+      return;
+    }
+    const pad = 24;
+    const availW = window.innerWidth - pad;
+    const availH = window.innerHeight - bar.offsetHeight - pad;
+    const scale = Math.min(availW / 1920, availH / 1080);
+    shell.style.width = Math.round(1920 * scale) + 'px';
+    shell.style.height = Math.round(1080 * scale) + 'px';
+    stage.style.transform = 'scale(' + scale + ')';
+  }
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => setScene(location.hash.slice(1) || 'home'));
+  fit();
+
+  const initial = location.hash.slice(1) || new URLSearchParams(location.search).get('scene') || 'home';
+  setScene(initial);
+})();
+</script>
+</body>
+</html>

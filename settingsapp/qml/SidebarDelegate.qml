@@ -10,6 +10,7 @@ import QtQuick.Controls as Controls
 
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
+import org.kde.bigscreen.shell as BigscreenShell
 
 Controls.Button {
     id: kcmButton
@@ -17,10 +18,20 @@ Controls.Button {
 
     property string name
     property string iconName
+    property string subtitle: ""
 
     property bool selected
 
     width: settingsKCMMenu.width - settingsKCMMenu.leftMargin - settingsKCMMenu.rightMargin
+
+    scale: (kcmButton.ListView.isCurrentItem && settingsKCMMenu.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.05 : 1.0
+    z: scale > 1 ? 1 : 0
+    Behavior on scale {
+        NumberAnimation {
+            duration: Kirigami.Units.shortDuration
+            easing.type: Easing.OutCubic
+        }
+    }
 
     leftPadding: Kirigami.Units.gridUnit * 2
     rightPadding: Kirigami.Units.gridUnit * 2
@@ -36,9 +47,7 @@ Controls.Button {
         highlighted: kcmButton.selected
         borderHighlighted: highlighted || (kcmButton.ListView.isCurrentItem && settingsKCMMenu.activeFocus)
 
-        // Only scale if this delegate is the shown KCM, and user focus is on it
-        scale: (kcmButton.selected && kcmButton.ListView.isCurrentItem && settingsKCMMenu.activeFocus) ? 1.05 : 1
-        Behavior on scale { NumberAnimation {} }
+        // Zoom is applied to the whole delegate (text + icon + background).
     }
 
     contentItem: RowLayout {
@@ -53,13 +62,30 @@ Controls.Button {
             Layout.preferredWidth: kcmButtonIcon.height
         }
 
-        Kirigami.Heading {
-            id: kcmButtonLabel
-            text: kcmButton.name
-            wrapMode: Text.Wrap
-            elide: Text.ElideRight
-            font.weight: Font.Medium
+        ColumnLayout {
             Layout.fillWidth: true
+            spacing: 0
+
+            Kirigami.Heading {
+                id: kcmButtonLabel
+                text: kcmButton.name
+                wrapMode: Text.Wrap
+                elide: Text.ElideRight
+                font.weight: Font.Medium
+                Layout.fillWidth: true
+            }
+
+            Controls.Label {
+                visible: kcmButton.subtitle !== ""
+                text: kcmButton.subtitle
+                color: Kirigami.Theme.textColor
+                opacity: 0.65
+                font.pixelSize: 13
+                wrapMode: Text.WordWrap
+                elide: Text.ElideRight
+                maximumLineCount: 2
+                Layout.fillWidth: true
+            }
         }
     }
 }

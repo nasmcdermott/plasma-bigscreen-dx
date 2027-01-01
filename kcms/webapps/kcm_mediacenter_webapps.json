@@ -87,6 +87,7 @@
         "Name[zh_CN]": "网页应用",
         "Name[zh_TW]": "網頁應用程式"
     },
+    "X-KDE-Keywords": "web apps, webapp, browser, website, create, manage, url, shortcut, appearance",
     "X-KDE-System-Settings-Parent-Category": "appearance",
     "X-KDE-Weight": 40
 }

@@ -104,6 +104,7 @@
         "Name[zh_TW]": "KDE Connect"
     },
     "X-DocPath": "kcontrol/kdeconnect/index.html",
+    "X-KDE-Keywords": "kde connect, phone, tablet, devices, sync, clipboard, notifications, pair, remote",
     "X-KDE-System-Settings-Parent-Category": "hardware",
     "X-KDE-Weight": 40
 }

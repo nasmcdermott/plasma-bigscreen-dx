@@ -26,6 +26,8 @@ class InputHandlerDBus : public QObject, protected QDBusContext
     Q_CLASSINFO("D-Bus Interface", "org.kde.plasma.bigscreen.inputhandler")
     Q_PROPERTY(bool inputSuppressed READ isInputSuppressed WRITE setInputSuppressed NOTIFY inputSuppressedChanged)
     Q_PROPERTY(bool inputManuallySuppressed READ isInputManuallySuppressed NOTIFY inputSuppressedChanged)
+    Q_PROPERTY(bool focusSuppressed READ isFocusSuppressed NOTIFY inputSuppressedChanged)
+    Q_PROPERTY(bool focusOverrideActive READ isFocusOverrideActive NOTIFY inputSuppressedChanged)
     Q_PROPERTY(bool autoSuppressInput READ autoSuppressInput WRITE setAutoSuppressInput NOTIFY autoSuppressInputChanged)
     Q_PROPERTY(bool enabled READ isEnabled WRITE setEnabled NOTIFY enabledChanged)
     Q_PROPERTY(bool gameControllerEnabled READ isGameControllerEnabled WRITE setGameControllerEnabled NOTIFY gameControllerEnabledChanged)
@@ -45,6 +47,8 @@ public:
 
     bool isInputSuppressed() const;
     bool isInputManuallySuppressed() const;
+    bool isFocusSuppressed() const;
+    bool isFocusOverrideActive() const;
     void setInputSuppressed(bool suppress);
     bool autoSuppressInput() const;
     void setAutoSuppressInput(bool enabled);
@@ -91,8 +95,14 @@ public Q_SLOTS:
     Q_SCRIPTABLE bool isSdlControllerConnected() const;
     Q_SCRIPTABLE bool isCecControllerConnected() const;
     Q_SCRIPTABLE QVariantList connectedControllers() const;
+    // Focus-layer suppression from the KWin focus script. This layer is
+    // authoritative both ways and outranks the device-open auto layer, so the
+    // launcher stays navigable while Steam holds the controller open.
+    Q_SCRIPTABLE void setFocusSuppressed(bool suppress);
+    Q_SCRIPTABLE void clearFocusSuppressed();
+
     // Scoped request to ignore suppression and take input; ending it restores
-    // whatever the manual and automatic layers resolve to.
+    // whatever the manual, focus and automatic layers resolve to.
     Q_SCRIPTABLE void beginIgnoreSuppression();
     Q_SCRIPTABLE void endIgnoreSuppression();
     Q_SCRIPTABLE void setControllerEnabled(const QString &uniqueIdentifier, bool enabled);

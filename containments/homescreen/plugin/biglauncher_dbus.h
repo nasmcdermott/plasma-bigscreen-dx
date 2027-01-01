@@ -56,6 +56,9 @@ public Q_SLOTS: // METHODS
     Q_SCRIPTABLE void setShowHero(const bool &showHero);
     Q_SCRIPTABLE bool showHeroActive();
 
+    Q_SCRIPTABLE void setHeroGradients(const bool &heroGradients);
+    Q_SCRIPTABLE bool heroGradientsActive();
+
     Q_SCRIPTABLE void setSteamGridDbApiKey(const QString &steamGridDbApiKey);
     Q_SCRIPTABLE QString steamGridDbApiKeyActive();
 
@@ -82,6 +85,9 @@ public Q_SLOTS: // METHODS
 
     Q_SCRIPTABLE void setClockShowSeconds(const bool &clockShowSeconds);
     Q_SCRIPTABLE bool clockShowSecondsActive();
+
+    Q_SCRIPTABLE void setClockShowClock(const bool &clockShowClock);
+    Q_SCRIPTABLE bool clockShowClockActive();
 
     Q_SCRIPTABLE void setClockShowDate(const bool &clockShowDate);
     Q_SCRIPTABLE bool clockShowDateActive();
@@ -118,6 +124,7 @@ Q_SIGNALS: // SIGNALS
     Q_SCRIPTABLE void weatherUnitsChanged(const QString &msgWeatherUnits);
     Q_SCRIPTABLE void showWeatherLocationChanged(const bool &msgShowWeatherLocation);
     Q_SCRIPTABLE void showHeroChanged(const bool &msgShowHero);
+    Q_SCRIPTABLE void heroGradientsChanged(const bool &msgHeroGradients);
     Q_SCRIPTABLE void steamGridDbApiKeyChanged(const QString &msgSteamGridDbApiKey);
     Q_SCRIPTABLE void boldRowTitlesChanged(const bool &msgBoldRowTitles);
     Q_SCRIPTABLE void showRecentChanged(const bool &msgShowRecent);
@@ -127,6 +134,7 @@ Q_SIGNALS: // SIGNALS
     Q_SCRIPTABLE void clockWeightChanged(const int &msgClockWeight);
     Q_SCRIPTABLE void clockLetterSpacingChanged(const int &msgClockLetterSpacing);
     Q_SCRIPTABLE void clockShowSecondsChanged(const bool &msgClockShowSeconds);
+    Q_SCRIPTABLE void clockShowClockChanged(const bool &msgClockShowClock);
     Q_SCRIPTABLE void clockShowDateChanged(const bool &msgClockShowDate);
     void activateWallpaperSelectorRequested();
 

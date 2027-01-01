@@ -87,6 +87,7 @@
         "Name[zh_CN]": "壁纸",
         "Name[zh_TW]": "桌布"
     },
+    "X-KDE-Keywords": "wallpaper, background, image, picture, desktop, appearance",
     "X-KDE-System-Settings-Parent-Category": "appearance",
     "X-KDE-Weight": 40
 }

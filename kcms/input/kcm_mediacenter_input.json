@@ -79,7 +79,7 @@
         "Name[zh_CN]": "输入",
         "Name[zh_TW]": "輸入"
     },
-    "X-KDE-Keywords": "input,controller,gamepad,cec,remote",
+    "X-KDE-Keywords": "input,controller,gamepad,cec,remote,keyboard,mouse,pointer,gamepad,controller,remote control,hdmi",
     "X-KDE-Keywords[ar]": "إدخال,وحدة تحكم,مقبض ألعاب,سيك,جهاز تحكم عن بعد",
     "X-KDE-Keywords[bg]": "вход,контролер,геймпад,cec,дистанционно",
     "X-KDE-Keywords[ca@valencia]": "entrada,controlador,comandament de joc,comandament a distància,control remot",

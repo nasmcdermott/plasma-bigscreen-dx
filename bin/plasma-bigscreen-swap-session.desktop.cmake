@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 [Desktop Entry]
 Type=Application
-Name=Plasma Bigscreen
+Name=Switch to Plasma Bigscreen
 Name[ar]=بلازما الشاشة الكبيرة
 Name[az]=Plasma Böyük Ekran
 Name[bg]=Plasma Bigscreen
@@ -52,11 +52,11 @@ Name[uk]=Плазма для великих екранів
 Name[uz]=Plasma Bigscreen (Katta ekran)
 Name[zh_CN]=Plasma 大屏幕
 Name[zh_TW]=Plasma 大螢幕
-Exec=plasma-bigscreen-swap-session
+Exec=plasma-bigscreen-swap-session bigscreen
 Icon=applications-multimedia
 Terminal=false
 Categories=AudioVideo
-Comment=Switch into a Plasma Bigscreen session
+Comment=Switch to the Plasma Bigscreen interface
 Comment[ar]=بدّل إلى جلسة بلازما الشاشة الكبيرة
 Comment[bg]=Превключване към сесия на Plasma Bigscreen
 Comment[ca]=Canvia a una sessió del Plasma Bigscreen

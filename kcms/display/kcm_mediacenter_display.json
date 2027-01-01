@@ -93,6 +93,7 @@
         "Name[zh_TW]": "顯示器"
     },
     "X-DocPath": "kcontrol/display/index.html",
+    "X-KDE-Keywords": "display, screen, monitor, resolution, scaling, scale, refresh rate, orientation, rotate, hdr, brightness, night light",
     "X-KDE-System-Settings-Parent-Category": "display",
     "X-KDE-Weight": 40
 }

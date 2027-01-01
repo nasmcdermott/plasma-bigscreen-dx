@@ -16,6 +16,10 @@ if(BUILD_TESTING)
             NAME homescreen-cursor-navigation-quick-setting
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cursor_navigation_quick_setting.py
         )
+        add_test(
+            NAME homescreen-session-switch
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_session_switch.py
+        )
     endif()
 endif()
 

@@ -51,6 +51,9 @@ Bigscreen.ItemDelegate {
             elide: Text.ElideRight
             color: Kirigami.Theme.textColor
             text: i18n("Adjust Volume")
+            transformOrigin: Item.Left
+            scale: root.activeFocus ? 1.06 : 1.0
+            Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
         }
 
         RowLayout {
@@ -61,6 +64,8 @@ Bigscreen.ItemDelegate {
                 Layout.preferredHeight: Kirigami.Units.iconSizes.medium
                 Layout.preferredWidth: Kirigami.Units.iconSizes.medium
                 source: "audio-card"
+                scale: root.activeFocus ? 1.18 : 1.0
+                Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
             }
 
             Loader {
@@ -139,6 +144,8 @@ Bigscreen.ItemDelegate {
                         verticalAlignment: Text.AlignVCenter
                         text: i18nc("volume percentage", "%1%", Math.round(value / model.PulseAudio.NormalVolume * 100.0))
                         font.pixelSize: Bigscreen.Units.defaultFontPixelSize
+                        scale: root.activeFocus ? 1.08 : 1.0
+                        Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
                     }
                 }
             }

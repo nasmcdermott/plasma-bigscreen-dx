@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 
 import org.kde.kirigami as Kirigami
+import org.kde.bigscreen.shell as BigscreenShell
 import org.kde.bigscreen as Bigscreen
 import org.kde.bigscreen.ui as BigscreenUI
 import org.kde.plasma.plasmoid
@@ -54,7 +55,7 @@ QQC2.Popup {
         SequentialAnimation {
             NumberAnimation {
                 property: "x"
-                duration: 400
+                duration: BigscreenShell.Settings.reduceMotion ? 0 : 400
                 easing.type: Easing.InOutCubic
                 from: (root.parent ? root.parent.width : 0); to: (root.parent ? root.parent.width : 0) - root.width
             }
@@ -66,7 +67,7 @@ QQC2.Popup {
     exit: Transition {
         NumberAnimation {
             property: "x"
-            duration: 400
+            duration: BigscreenShell.Settings.reduceMotion ? 0 : 400
             easing.type: Easing.InOutCubic
             to: (root.parent ? root.parent.width : 0); from: (root.parent ? root.parent.width : 0) - root.width
         }

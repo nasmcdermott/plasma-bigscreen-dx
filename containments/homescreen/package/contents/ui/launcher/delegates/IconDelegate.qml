@@ -12,6 +12,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen.ui as BigscreenUI
+import org.kde.bigscreen.shell as BigscreenShell
 
 QQC2.ItemDelegate {
     id: delegate
@@ -166,11 +167,11 @@ QQC2.ItemDelegate {
             shadow.yOffset: delegate.lifted ? Kirigami.Units.gridUnit : (delegate.isCurrent ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing)
             shadow.color: Qt.rgba(0, 0, 0, 0.5)
 
-            scale: delegate.lifted ? 1.1 : (delegate.isCurrent ? 1.06 : 1.0)
+            scale: !BigscreenShell.Settings.reduceMotion ? (delegate.lifted ? 1.1 : (delegate.isCurrent ? 1.06 : 1.0)) : 1.0
             Behavior on scale { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
 
             transform: Translate {
-                y: delegate.lifted ? -Kirigami.Units.gridUnit : 0
+                y: (!BigscreenShell.Settings.reduceMotion && delegate.lifted) ? -Kirigami.Units.gridUnit : 0
                 Behavior on y { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
             }
 
@@ -242,7 +243,7 @@ QQC2.ItemDelegate {
 
         ColumnLayout {
             id: labels
-            property real focusOffset: delegate.isCurrent ? Kirigami.Units.smallSpacing * 2 : 0
+            property real focusOffset: (!BigscreenShell.Settings.reduceMotion && delegate.isCurrent) ? Kirigami.Units.smallSpacing * 2 : 0
             Behavior on focusOffset { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
 
             x: card.x

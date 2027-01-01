@@ -14,6 +14,7 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
 import org.kde.bigscreen.ui as BigscreenUI
+import org.kde.bigscreen.shell as BigscreenShell
 
 QQC2.ItemDelegate {
     id: delegate
@@ -39,7 +40,14 @@ QQC2.ItemDelegate {
     property int baseRadius: Kirigami.Units.cornerRadius
     property bool handleKeyReturnAsClick: true
 
-    z: isCurrent ? 2 : 0
+    z: (isCurrent && !BigscreenShell.Settings.reduceMotion) ? 2 : 0
+    scale: (isCurrent && !BigscreenShell.Settings.reduceMotion) ? 1.05 : 1.0
+    Behavior on scale {
+        NumberAnimation {
+            duration: Kirigami.Units.shortDuration
+            easing.type: Easing.OutCubic
+        }
+    }
 
     onClicked: {
         if (listView) {

@@ -5,6 +5,7 @@
         "Icon": "security-high",
         "Name": "Security"
     },
+    "X-KDE-Keywords": "security, parental controls, parental, pin, locked apps, lock, apps, block, password",
     "X-KDE-System-Settings-Parent-Category": "system",
     "X-KDE-Weight": 40
 }

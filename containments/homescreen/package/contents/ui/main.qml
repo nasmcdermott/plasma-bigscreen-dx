@@ -82,6 +82,9 @@ ContainmentItem {
         function onShowHeroChanged(showHero) {
             Plasmoid.configuration.showHero = showHero;
         }
+        function onHeroGradientsChanged(heroGradients) {
+            Plasmoid.configuration.heroGradients = heroGradients;
+        }
         function onSteamGridDbApiKeyChanged(steamGridDbApiKey) {
             Plasmoid.configuration.steamGridDbApiKey = steamGridDbApiKey;
         }
@@ -108,6 +111,9 @@ ContainmentItem {
         }
         function onClockShowSecondsChanged(clockShowSeconds) {
             Plasmoid.configuration.clockShowSeconds = clockShowSeconds;
+        }
+        function onClockShowClockChanged(clockShowClock) {
+            Plasmoid.configuration.clockShowClock = clockShowClock;
         }
         function onClockShowDateChanged(clockShowDate) {
             Plasmoid.configuration.clockShowDate = clockShowDate;
@@ -237,6 +243,9 @@ ContainmentItem {
         target: Plasmoid.configuration
         function onWidgetPositionsChanged() {
             homeScreen.widgetPositions = homeScreen.readWidgetPositions();
+        }
+        function onWidgetScalesChanged() {
+            homeScreen.widgetScales = homeScreen.readWidgetScales();
         }
     }
 

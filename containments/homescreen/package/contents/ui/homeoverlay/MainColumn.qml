@@ -8,6 +8,7 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import org.kde.private.biglauncher
 import org.kde.bigscreen as Bigscreen
+import org.kde.bigscreen.ui as BigscreenUI
 import org.kde.bigscreen.controllerhandler as ControllerHandler
 import org.kde.plasma.workspace.keyboardlayout as Keyboards
 import org.kde.plasma.clock
@@ -20,6 +21,7 @@ ColumnLayout {
     property string timeString
     property string dateString
     property var locale: Qt.locale()
+    property bool confirmingDesktopSwitch: false
 
     signal showLauncher()
     signal minimizeAllTasksRequested()
@@ -34,6 +36,22 @@ ColumnLayout {
         tasksButton.forceActiveFocus();
     }
 
+    function requestDesktopSwitch() {
+        confirmingDesktopSwitch = true;
+        cancelDesktopSwitchButton.forceActiveFocus();
+    }
+
+    function cancelDesktopSwitch() {
+        confirmingDesktopSwitch = false;
+        desktopButton.forceActiveFocus();
+    }
+
+    function confirmDesktopSwitch() {
+        confirmingDesktopSwitch = false;
+        desktopButton.forceActiveFocus();
+        Bigscreen.Global.switchToDesktop();
+    }
+
     onVisibleChanged: {
         if (visible) {
             homeButton.forceActiveFocus();
@@ -41,6 +59,7 @@ ColumnLayout {
             // Don't have controller input suppressed while the home overlay is open, so user can interact
             ControllerHandler.ControllerHandlerStatus.beginIgnoreSuppression();
         } else {
+            confirmingDesktopSwitch = false;
             ControllerHandler.ControllerHandlerStatus.endIgnoreSuppression();
         }
     }
@@ -92,6 +111,7 @@ ColumnLayout {
 
     QQC2.Control {
         id: headerControl
+        visible: !root.confirmingDesktopSwitch
         topPadding: Kirigami.Units.gridUnit
         bottomPadding: Kirigami.Units.smallSpacing
         leftPadding: Kirigami.Units.gridUnit
@@ -144,6 +164,7 @@ ColumnLayout {
 
     QQC2.Control {
         id: contentControl
+        visible: !root.confirmingDesktopSwitch
         Layout.fillWidth: true
         Layout.fillHeight: true
 
@@ -257,10 +278,10 @@ ColumnLayout {
                 id: keyboardButton
                 Layout.fillWidth: true
 
-                property Item downItem: visible ? keyboardButton : settingsButton
+                property Item downItem: visible ? keyboardButton : desktopButton
                 property Item upItem: visible ? keyboardButton : cursorButton.upItem
                 KeyNavigation.up: cursorButton.upItem
-                KeyNavigation.down: settingsButton
+                KeyNavigation.down: desktopButton
 
                 visible: Keyboards.KWinVirtualKeyboard.available
                 icon.name: "input-keyboard-virtual-symbolic"
@@ -279,14 +300,85 @@ ColumnLayout {
             }
 
             Bigscreen.ButtonDelegate {
-                id: settingsButton
+                id: desktopButton
                 Layout.fillWidth: true
                 KeyNavigation.up: keyboardButton.upItem
+                KeyNavigation.down: settingsButton
+
+                text: i18n("Switch to Desktop")
+                icon.name: "computer-symbolic"
+                onClicked: {
+                    root.requestDesktopSwitch();
+                }
+            }
+
+            Bigscreen.ButtonDelegate {
+                id: settingsButton
+                Layout.fillWidth: true
+                KeyNavigation.up: desktopButton
 
                 text: i18n("Settings")
                 icon.name: "settings-configure-symbolic"
                 onClicked: {
                     root.settingsRequested();
+                }
+            }
+        }
+    }
+
+    QQC2.Control {
+        id: confirmControl
+        visible: root.confirmingDesktopSwitch
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+
+        topPadding: Kirigami.Units.gridUnit
+        bottomPadding: Kirigami.Units.gridUnit
+        leftPadding: Kirigami.Units.gridUnit
+        rightPadding: Kirigami.Units.gridUnit
+
+        BigscreenUI.BackHandler.enabled: root.confirmingDesktopSwitch
+        BigscreenUI.BackHandler.onActivated: root.cancelDesktopSwitch()
+
+        contentItem: ColumnLayout {
+            spacing: Kirigami.Units.largeSpacing
+
+            Kirigami.Heading {
+                Layout.fillWidth: true
+                text: i18n("Switch to Desktop?")
+                level: 2
+                wrapMode: Text.Wrap
+            }
+
+            QQC2.Label {
+                Layout.fillWidth: true
+                font.pixelSize: Bigscreen.Units.defaultFontPixelSize
+                text: i18n("The Plasma Desktop will replace Bigscreen. Use the “Switch to Plasma Bigscreen” desktop shortcut to return.")
+                wrapMode: Text.Wrap
+            }
+
+            Item { Layout.fillHeight: true }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.mediumSpacing
+
+                Bigscreen.ButtonDelegate {
+                    id: cancelDesktopSwitchButton
+                    Layout.fillWidth: true
+                    text: i18n("Cancel")
+                    icon.name: "dialog-cancel-symbolic"
+                    KeyNavigation.right: confirmDesktopSwitchButton
+                    onClicked: root.cancelDesktopSwitch()
+                }
+
+                Bigscreen.ButtonDelegate {
+                    id: confirmDesktopSwitchButton
+                    Layout.fillWidth: true
+                    text: i18n("Switch to Desktop")
+                    icon.name: "computer-symbolic"
+                    KeyNavigation.left: cancelDesktopSwitchButton
+                    onClicked: root.confirmDesktopSwitch()
                 }
             }
         }

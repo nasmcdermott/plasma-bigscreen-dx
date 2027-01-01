@@ -12,6 +12,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
 import org.kde.bigscreen.ui as BigscreenUI
+import org.kde.bigscreen.shell as BigscreenShell
 import org.kde.plasma.workspace.keyboardlayout as Keyboards
 import org.kde.private.biglauncher
 import org.kde.layershell as LayerShell
@@ -34,6 +35,7 @@ Window {
     property int currentPageIndex: 0
     property bool widgetBrowserVisible: false
     property var widgetApplets: []
+    property var widgetScales: ({})
     property int pendingWidgetFocusIndex: 0
 
     signal widgetPlacementRequested(string pluginName)
@@ -41,6 +43,32 @@ Window {
 
     function refreshWidgetList() {
         widgetApplets = Plasmoid.applets.slice();
+        widgetScales = readWidgetScales();
+    }
+
+    function readWidgetScales() {
+        try {
+            const scales = JSON.parse(Plasmoid.configuration.widgetScales || "{}");
+            return scales && typeof scales === "object" && !Array.isArray(scales) ? scales : {};
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function widgetScaleFor(appletId) {
+        const value = Number(widgetScales[String(appletId)]);
+        if (!isFinite(value) || value <= 0) {
+            return 1.0;
+        }
+        return Math.max(0.5, Math.min(2.5, value));
+    }
+
+    function setWidgetScale(appletId, scale) {
+        const clamped = Math.max(0.5, Math.min(2.5, scale));
+        const scales = readWidgetScales();
+        scales[String(appletId)] = clamped;
+        Plasmoid.configuration.widgetScales = JSON.stringify(scales);
+        widgetScales = scales;
     }
 
     function widgetControlAt(index, controlName) {
@@ -110,6 +138,13 @@ Window {
             if (widgetRemovalFocusTimer.running) {
                 widgetRemovalFocusTimer.restart();
             }
+        }
+    }
+
+    Connections {
+        target: Plasmoid.configuration
+        function onWidgetScalesChanged() {
+            root.widgetScales = root.readWidgetScales();
         }
     }
 
@@ -245,6 +280,15 @@ Window {
                             bottomPadding: Kirigami.Units.largeSpacing
 
                             readonly property bool selected: root.currentPageIndex === index
+
+                            scale: (ListView.isCurrentItem && pagePickerList.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.05 : 1.0
+                            z: scale > 1 ? 1 : 0
+                            Behavior on scale {
+                                NumberAnimation {
+                                    duration: Kirigami.Units.shortDuration
+                                    easing.type: Easing.OutCubic
+                                }
+                            }
 
                             onClicked: {
                                 root.currentPageIndex = index;
@@ -930,7 +974,7 @@ Window {
                             description: i18n("Select a widget to preview and place it on your home screen")
                             icon.name: "plasma"
                             KeyNavigation.left: pagePickerList
-                            KeyNavigation.down: widgetManagementList.count > 0 ? (root.widgetControlAt(0, "moveButton") || browseWidgetsButton) : browseWidgetsButton
+                            KeyNavigation.down: widgetManagementList.count > 0 ? (root.widgetControlAt(0, "scaleButton") || browseWidgetsButton) : browseWidgetsButton
                             onClicked: {
                                 root.widgetBrowserVisible = true;
                             }
@@ -977,8 +1021,10 @@ Window {
                                 id: widgetManagementRow
                                 required property var modelData
                                 required property int index
+                                property alias scaleButton: scaleWidgetButton
                                 property alias moveButton: moveWidgetButton
                                 property alias removeButton: removeWidgetButton
+                                readonly property real widgetScale: root.widgetScaleFor(widgetManagementRow.modelData.id)
                                 width: widgetManagementList.width
                                 spacing: Kirigami.Units.smallSpacing
 
@@ -991,6 +1037,60 @@ Window {
                                 }
 
                                 Bigscreen.ButtonDelegate {
+                                    id: scaleWidgetButton
+                                    Layout.fillWidth: true
+                                    text: i18n("Scale")
+                                    description: i18nc("Widget scale percentage", "%1%", Math.round(widgetManagementRow.widgetScale * 100))
+                                    icon.name: "zoom-symbolic"
+                                    Accessible.name: i18n("Scale %1", widgetManagementRow.modelData.title || widgetManagementRow.modelData.pluginName)
+                                    Keys.onLeftPressed: event => {
+                                        const next = Math.max(0.5, Math.round((widgetManagementRow.widgetScale - 0.05) * 100) / 100);
+                                        root.setWidgetScale(widgetManagementRow.modelData.id, next);
+                                        event.accepted = true;
+                                    }
+                                    Keys.onRightPressed: event => {
+                                        const next = Math.min(2.5, Math.round((widgetManagementRow.widgetScale + 0.05) * 100) / 100);
+                                        root.setWidgetScale(widgetManagementRow.modelData.id, next);
+                                        event.accepted = true;
+                                    }
+                                    Keys.onUpPressed: event => {
+                                        if (widgetManagementRow.index === 0) {
+                                            browseWidgetsButton.forceActiveFocus();
+                                        } else {
+                                            root.focusWidgetControl(widgetManagementRow.index - 1, "removeButton");
+                                        }
+                                        event.accepted = true;
+                                    }
+                                    Keys.onDownPressed: event => {
+                                        moveWidgetButton.forceActiveFocus();
+                                        event.accepted = true;
+                                    }
+                                    trailing: RowLayout {
+                                        spacing: Kirigami.Units.smallSpacing
+
+                                        Controls.Slider {
+                                            id: widgetScaleSlider
+                                            Layout.preferredWidth: Kirigami.Units.gridUnit * 14
+                                            from: 0.5
+                                            to: 2.5
+                                            stepSize: 0.05
+                                            snapMode: Controls.Slider.SnapAlways
+                                            value: widgetManagementRow.widgetScale
+                                            focusPolicy: Qt.NoFocus
+                                            Accessible.name: scaleWidgetButton.Accessible.name
+                                            onMoved: root.setWidgetScale(widgetManagementRow.modelData.id, value)
+                                        }
+
+                                        Controls.Label {
+                                            Layout.preferredWidth: Kirigami.Units.gridUnit * 3
+                                            horizontalAlignment: Text.AlignRight
+                                            text: i18nc("Widget scale percentage", "%1%", Math.round(widgetManagementRow.widgetScale * 100))
+                                            font.pixelSize: Bigscreen.Units.defaultFontPixelSize
+                                        }
+                                    }
+                                }
+
+                                Bigscreen.ButtonDelegate {
                                     id: moveWidgetButton
                                     Layout.fillWidth: true
                                     text: i18n("Move")
@@ -998,11 +1098,7 @@ Window {
                                     Accessible.name: i18n("Move %1 on the home screen", widgetManagementRow.modelData.title || widgetManagementRow.modelData.pluginName)
                                     onClicked: root.moveWidget(widgetManagementRow.modelData, widgetManagementRow.index)
                                     Keys.onUpPressed: event => {
-                                        if (widgetManagementRow.index === 0) {
-                                            browseWidgetsButton.forceActiveFocus();
-                                        } else {
-                                            root.focusWidgetControl(widgetManagementRow.index - 1, "removeButton");
-                                        }
+                                        scaleWidgetButton.forceActiveFocus();
                                         event.accepted = true;
                                     }
                                     Keys.onDownPressed: event => {
@@ -1023,7 +1119,7 @@ Window {
                                         event.accepted = true;
                                     }
                                     Keys.onDownPressed: event => {
-                                        root.focusWidgetControl(widgetManagementRow.index + 1, "moveButton");
+                                        root.focusWidgetControl(widgetManagementRow.index + 1, "scaleButton");
                                         event.accepted = true;
                                     }
                                 }

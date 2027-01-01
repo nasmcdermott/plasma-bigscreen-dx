@@ -153,6 +153,18 @@ bool BigLauncherDbusAdapterInterface::showHeroActive()
     return m_config.readEntry("showHero", true);
 }
 
+void BigLauncherDbusAdapterInterface::setHeroGradients(const bool &heroGradients)
+{
+    m_config.writeEntry("heroGradients", heroGradients);
+    m_config.sync();
+    Q_EMIT heroGradientsChanged(heroGradients);
+}
+
+bool BigLauncherDbusAdapterInterface::heroGradientsActive()
+{
+    return m_config.readEntry("heroGradients", true);
+}
+
 void BigLauncherDbusAdapterInterface::setSteamGridDbApiKey(const QString &steamGridDbApiKey)
 {
     m_config.writeEntry("steamGridDbApiKey", steamGridDbApiKey);
@@ -264,6 +276,18 @@ void BigLauncherDbusAdapterInterface::setClockShowSeconds(const bool &clockShowS
 bool BigLauncherDbusAdapterInterface::clockShowSecondsActive()
 {
     return m_config.readEntry("clockShowSeconds", false);
+}
+
+void BigLauncherDbusAdapterInterface::setClockShowClock(const bool &clockShowClock)
+{
+    m_config.writeEntry("clockShowClock", clockShowClock);
+    m_config.sync();
+    Q_EMIT clockShowClockChanged(clockShowClock);
+}
+
+bool BigLauncherDbusAdapterInterface::clockShowClockActive()
+{
+    return m_config.readEntry("clockShowClock", true);
 }
 
 void BigLauncherDbusAdapterInterface::setClockShowDate(const bool &clockShowDate)

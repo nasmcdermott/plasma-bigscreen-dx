@@ -11,6 +11,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
 import org.kde.bigscreen.ui as BigscreenUI
+import org.kde.plasma.workspace.keyboardlayout as Keyboards
 
 import org.kde.plasma.bigscreen.settings
 
@@ -32,8 +33,41 @@ Rectangle {
     width: Math.max(Kirigami.Units.gridUnit * 20, parent.width * 0.20)
     height: parent.height
 
+    function clearSearch() {
+        searchField.text = "";
+    }
+
+    function focusResults() {
+        if (settingsKCMMenu.count === 0) {
+            return;
+        }
+        settingsKCMMenu.currentIndex = 0;
+        settingsKCMMenu.forceActiveFocus();
+    }
+
+    function searchSubtitle(data) {
+        if (!data) {
+            return "";
+        }
+        const raw = searchField.text.trim().toLowerCase();
+        if (raw === "") {
+            return "";
+        }
+        const tokens = raw.split(/\s+/).filter(Boolean);
+        const keywords = (data.kcmKeywords || "").split(",").map(s => s.trim()).filter(Boolean);
+        const matches = keywords.filter(keyword => {
+            const lower = keyword.toLowerCase();
+            return tokens.every(token => lower.includes(token));
+        });
+        if (matches.length > 0) {
+            return matches.slice(0, 3).join(" · ");
+        }
+        return data.kcmDescription || "";
+    }
+
     ColumnLayout {
         anchors.fill: parent
+        spacing: 0
 
         // Header
         Item {
@@ -59,91 +93,188 @@ Rectangle {
             }
         }
 
-        // Settings module list
-        ListView {
-            id: settingsKCMMenu
-
+        // Settings search
+        Bigscreen.TextField {
+            id: searchField
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            leftMargin: root.horizontalMargin
-            rightMargin: root.horizontalMargin
-            topMargin: Kirigami.Units.largeSpacing
-            bottomMargin: Kirigami.Units.largeSpacing
+            Layout.leftMargin: root.horizontalMargin
+            Layout.rightMargin: root.horizontalMargin
+            Layout.bottomMargin: Kirigami.Units.smallSpacing
 
-            model: KcmsListModel
-            spacing: Kirigami.Units.largeSpacing
-            keyNavigationEnabled: true
+            placeholderText: i18n("Search settings…")
+            inputMethodHints: Qt.ImhNoPredictiveText
 
             KeyNavigation.right: root.rightTarget
 
-            onCurrentItemChanged: {
-                if (currentItem) {
-                    currentItem.forceActiveFocus();
-                }
+            onTextChanged: KcmsListModel.searchQuery = text
 
-                Bigscreen.NavigationSoundEffects.playMovingSound();
-                Bigscreen.NavigationRumble.playNavigationRumble();
+            onActiveFocusChanged: {
+                if (Keyboards.KWinVirtualKeyboard.available) {
+                    Keyboards.KWinVirtualKeyboard.mode = activeFocus
+                        ? Keyboards.KWinVirtualKeyboard.AnyInput
+                        : Keyboards.KWinVirtualKeyboard.Never;
+                }
             }
 
-            Bigscreen.Dialog {
-                id: desktopSettingsDialog
-                title: i18n("Open desktop settings?")
-                standardButtons: Bigscreen.Dialog.Ok | Bigscreen.Dialog.Cancel
-
-                contentItem: Controls.Label {
-                    font.pixelSize: Bigscreen.Units.defaultFontPixelSize
-                    text: i18n("The desktop settings application does not support key navigation, a mouse may be required. However, it contains extra settings that may be useful.")
-                    wrapMode: Text.Wrap
-                }
-
-                onAccepted: SettingsApp.openDesktopSettings();
+            Keys.onDownPressed: (event) => {
+                root.focusResults();
+                event.accepted = true;
             }
+            Keys.onReturnPressed: (event) => {
+                root.focusResults();
+                event.accepted = true;
+            }
+            Keys.onEscapePressed: (event) => {
+                if (text !== "") {
+                    text = "";
+                } else {
+                    settingsKCMMenu.forceActiveFocus();
+                }
+                event.accepted = true;
+            }
+        }
 
-            delegate: SidebarDelegate {
-                id: kcmButton
-                property var modelData: typeof model !== "undefined" ? model : null
+        // Settings module list, grouped by category
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
 
-                width: settingsKCMMenu.width - settingsKCMMenu.leftMargin - settingsKCMMenu.rightMargin
+            ListView {
+                id: settingsKCMMenu
+                anchors.fill: parent
 
-                BigscreenUI.EnterKeyHandler.enabled: true
-                onClicked: {
-                    open();
-                    Bigscreen.NavigationRumble.playConfirmRumble();
+                leftMargin: root.horizontalMargin
+                rightMargin: root.horizontalMargin
+                topMargin: Kirigami.Units.largeSpacing
+                bottomMargin: Kirigami.Units.largeSpacing
+
+                model: KcmsListModel
+                spacing: Kirigami.Units.largeSpacing
+                keyNavigationEnabled: false
+                boundsBehavior: Flickable.StopAtBounds
+
+                KeyNavigation.right: root.rightTarget
+
+                Keys.priority: Keys.BeforeItem
+                Keys.onPressed: (event) => {
+                    if (event.key === Qt.Key_Up) {
+                        if (settingsKCMMenu.currentIndex <= 0) {
+                            searchField.forceActiveFocus();
+                        } else {
+                            settingsKCMMenu.decrementCurrentIndex();
+                        }
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_Down) {
+                        if (settingsKCMMenu.currentIndex < settingsKCMMenu.count - 1) {
+                            settingsKCMMenu.incrementCurrentIndex();
+                        }
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        if (settingsKCMMenu.currentItem) {
+                            settingsKCMMenu.currentItem.open();
+                        }
+                        event.accepted = true;
+                    }
                 }
 
-                function open() {
-                    if (modelData.kcmId === "open-desktop-settings") {
-                        // Custom "fake" KCM to open the desktop settings
-                        desktopSettingsDialog.open();
-                        return;
+                section.property: KcmsListModel.showCategories ? "kcmCategoryName" : ""
+                section.delegate: Item {
+                    id: sectionRoot
+                    required property string section
+
+                    width: settingsKCMMenu.width - settingsKCMMenu.leftMargin - settingsKCMMenu.rightMargin
+                    height: sectionHeading.implicitHeight + Kirigami.Units.smallSpacing
+
+                    Kirigami.Heading {
+                        id: sectionHeading
+                        anchors.left: parent.left
+                        anchors.bottom: parent.bottom
+                        text: sectionRoot.section
+                        level: 5
+                        font.weight: Font.DemiBold
+                        opacity: 0.65
+                    }
+                }
+
+                onCurrentItemChanged: {
+                    Bigscreen.NavigationSoundEffects.playMovingSound();
+                    Bigscreen.NavigationRumble.playNavigationRumble();
+                }
+
+                Bigscreen.Dialog {
+                    id: desktopSettingsDialog
+                    title: i18n("Open desktop settings?")
+                    standardButtons: Bigscreen.Dialog.Ok | Bigscreen.Dialog.Cancel
+
+                    contentItem: Controls.Label {
+                        font.pixelSize: Bigscreen.Units.defaultFontPixelSize
+                        text: i18n("The desktop settings application does not support key navigation, a mouse may be required. However, it contains extra settings that may be useful.")
+                        wrapMode: Text.Wrap
                     }
 
-                    openModule(modelData.kcmId);
+                    onAccepted: SettingsApp.openDesktopSettings();
                 }
 
-                // Need a timer for listview to propagate model changes, otherwise the last kcm (ex. Wi-Fi) doesn't get selected
-                Timer {
-                    id: indexChangeTimer
-                    interval: 1
-                    repeat: false
-                    onTriggered: {
-                        if (modelData.kcmId === currentModuleName) {
-                            settingsKCMMenu.currentIndex = model.index;
+                delegate: SidebarDelegate {
+                    id: kcmButton
+                    property var modelData: typeof model !== "undefined" ? model : null
+
+                    width: settingsKCMMenu.width - settingsKCMMenu.leftMargin - settingsKCMMenu.rightMargin
+                    subtitle: searchField.text.trim() === "" ? "" : root.searchSubtitle(modelData)
+
+                    BigscreenUI.EnterKeyHandler.enabled: true
+                    onClicked: {
+                        open();
+                        Bigscreen.NavigationRumble.playConfirmRumble();
+                    }
+
+                    function open() {
+                        if (modelData.kcmId === "open-desktop-settings") {
+                            // Custom "fake" KCM to open the desktop settings
+                            desktopSettingsDialog.open();
+                            return;
+                        }
+
+                        openModule(modelData.kcmId);
+                    }
+
+                    // Need a timer for listview to propagate model changes, otherwise the last kcm (ex. Wi-Fi) doesn't get selected
+                    Timer {
+                        id: indexChangeTimer
+                        interval: 1
+                        repeat: false
+                        onTriggered: {
+                            if (modelData.kcmId === currentModuleName) {
+                                settingsKCMMenu.currentIndex = model.index;
+                            }
                         }
                     }
-                }
 
-                Component.onCompleted: indexChangeTimer.restart();
-                Connections {
-                    target: root
-                    function onCurrentModuleNameChanged() {
-                        indexChangeTimer.restart();
+                    Component.onCompleted: indexChangeTimer.restart();
+                    Connections {
+                        target: root
+                        function onCurrentModuleNameChanged() {
+                            indexChangeTimer.restart();
+                        }
                     }
-                }
 
-                name: modelData.kcmName
-                iconName: modelData.kcmIconName
-                selected: modelData.kcmId === currentModuleName
+                    name: modelData.kcmName
+                    iconName: modelData.kcmIconName
+                    selected: modelData.kcmId === currentModuleName
+                }
+            }
+
+            Controls.Label {
+                anchors.centerIn: parent
+                width: parent.width - root.horizontalMargin * 2
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                visible: settingsKCMMenu.count === 0
+                text: searchField.text.trim() === ""
+                    ? i18n("No settings available")
+                    : i18n("No settings found")
+                color: Kirigami.Theme.textColor
+                opacity: 0.65
             }
         }
     }

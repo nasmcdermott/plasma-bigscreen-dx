@@ -9,6 +9,7 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
 import org.kde.bigscreen.ui as BigscreenUI
+import org.kde.bigscreen.shell as BigscreenShell
 
 T.SwitchDelegate {
     id: root
@@ -128,6 +129,9 @@ T.SwitchDelegate {
             implicitHeight: visible ? root.leading.implicitHeight : 0
             implicitWidth: visible ? root.leading.implicitWidth : 0
             contentItem: root.leading
+            transformOrigin: Item.Left
+            scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.08 : 1.0
+            Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
         }
 
         Kirigami.Icon {
@@ -139,6 +143,8 @@ T.SwitchDelegate {
             implicitWidth: (root.icon.name !== "") ? root.icon.width : 0
             source: root.icon.name
             visible: root.icon.name != ''
+            scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.18 : 1.0
+            Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
         }
 
         ColumnLayout {
@@ -154,6 +160,9 @@ T.SwitchDelegate {
                 elide: Text.ElideRight
                 visible: root.text
                 Accessible.ignored: true // base class sets this text on root already
+                transformOrigin: Item.Left
+                scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.06 : 1.0
+                Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
             }
             QQC2.Label {
                 id: internalDescriptionItem
@@ -164,6 +173,9 @@ T.SwitchDelegate {
                 visible: root.description !== ''
                 elide: Text.ElideRight
                 wrapMode: Text.Wrap
+                transformOrigin: Item.Left
+                scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.06 : 1.0
+                Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
             }
         }
 
@@ -172,6 +184,8 @@ T.SwitchDelegate {
             focusPolicy: Qt.NoFocus // provided by delegate
             Layout.leftMargin: Units.horizontalSpacing
             Layout.alignment: Qt.AlignVCenter
+            scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.12 : 1.0
+            Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
 
             enabled: root.enabled
             checked: root.checked
@@ -199,6 +213,9 @@ T.SwitchDelegate {
             implicitHeight: visible ? root.trailing.implicitHeight : 0
             implicitWidth: visible ? root.trailing.implicitWidth : 0
             contentItem: root.trailing
+            transformOrigin: Item.Right
+            scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.08 : 1.0
+            Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
         }
     }
 }

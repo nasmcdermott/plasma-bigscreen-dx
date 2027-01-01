@@ -13,6 +13,7 @@ import QtQuick.Window
 import org.kde.plasma.plasmoid
 import org.kde.kquickcontrolsaddons
 import org.kde.kirigami as Kirigami
+import org.kde.bigscreen.shell as BigscreenShell
 import org.kde.kitemmodels as KItemModels
 
 import "delegates" as Delegates
@@ -42,7 +43,28 @@ FocusScope {
     // Whether the view has scrolled down at least one row
     readonly property bool scrolledDown: launcherHomeColumn.currentSection && launcherHomeColumn.currentSection !== favAppsView.currentViewDownwards
     // Expose the first visible row's top edge so widget placement can stop above it.
-    readonly property real firstRowTop: launcherHomeColumn.firstRowTop
+    // Read positions directly (like currentRowTop) so the binding follows the
+    // column's scroll animation and initial layout instead of freezing at 0.
+    readonly property real firstRowTop: {
+        const sec = launcherHomeColumn.firstSection;
+        if (!sec) {
+            return root.height;
+        }
+        const containerY = sec.parent ? sec.parent.y : 0;
+        return launcherHomeColumn.y + containerY + sec.y;
+    }
+    // Top of the currently focused row in this item's coordinates; used to
+    // vertically centre text-only hero titles between the clock and rows.
+    readonly property real currentRowTop: {
+        const sec = launcherHomeColumn.currentSection;
+        if (!sec) {
+            return root.height;
+        }
+        // Read the positions directly so this binding follows the column's
+        // scroll animation; mapToItem() alone is not a reactive dependency.
+        const containerY = sec.parent ? sec.parent.y : 0;
+        return launcherHomeColumn.y + containerY + sec.y;
+    }
 
     // Data for the hero band: the focused row's current item. Media rows
     // expose card roles through the delegate's modelData; app rows expose
@@ -66,13 +88,14 @@ FocusScope {
         // The favorites row's delegate is a FavsMover that wraps the real
         // tile; the tile exposes name/icon/subtitle.
         const tile = item.tile ?? item;
+        const modelData = item.modelData;
+        const modelStorageId = modelData ? modelData.ApplicationStorageIdRole : "";
         return {
             type: "app",
             title: tile.text ?? "",
             subtitle: tile.subtitle ?? "",
             icon: tile.iconImage ?? "",
-            storageId: item.applicationStorageId
-                ?? item.modelData?.ApplicationStorageIdRole ?? ""
+            storageId: item.applicationStorageId ?? modelStorageId ?? ""
         };
     }
 
@@ -117,7 +140,10 @@ FocusScope {
 
     function activateAppView() {
         // Favorites stays the first row it focuses on
-        favAppsView.currentViewDownwards?.forceActiveFocus();
+        const downward = favAppsView.currentViewDownwards;
+        if (downward) {
+            downward.forceActiveFocus();
+        }
     }
 
     // When the shell window becomes active again (e.g. returning from a
@@ -226,7 +252,7 @@ FocusScope {
 
         NumberAnimation on y {
             id: yAnim
-            duration: Kirigami.Units.veryLongDuration
+            duration: BigscreenShell.Settings.reduceMotion ? 0 : Kirigami.Units.veryLongDuration
             easing.type: Easing.OutCubic
 
             // Set binding so that screen resizes affect Y

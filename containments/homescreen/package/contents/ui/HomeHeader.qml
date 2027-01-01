@@ -12,6 +12,7 @@ import Qt5Compat.GraphicalEffects
 import org.kde.plasma.plasmoid
 import org.kde.kquickcontrolsaddons
 import org.kde.kirigami as Kirigami
+import org.kde.bigscreen.shell as BigscreenShell
 import org.kde.bigscreen as Bigscreen
 import org.kde.coreaddons as KCoreAddons
 import org.kde.kirigamiaddons.components as KirigamiComponents
@@ -85,8 +86,8 @@ Controls.Control {
         }
     ]
     transitions: Transition {
-        PropertyAnimation { target: root; property: 'height'; duration: 200; easing.type: Easing.InOutCubic }
-        PropertyAnimation { target: root; property: 'topPadding'; duration: 200; easing.type: Easing.InOutCubic }
+        PropertyAnimation { target: root; property: 'height'; duration: BigscreenShell.Settings.reduceMotion ? 0 : 200; easing.type: Easing.InOutCubic }
+        PropertyAnimation { target: root; property: 'topPadding'; duration: BigscreenShell.Settings.reduceMotion ? 0 : 200; easing.type: Easing.InOutCubic }
     }
 
     // Forward focus to first item
@@ -111,6 +112,11 @@ Controls.Control {
         Indicators.Clock {
             id: clock
             Layout.alignment: Qt.AlignTop | Qt.AlignLeft
+            // Offset the box by each state's font top bearing so the visible
+            // clock edge sits the same distance from the top as from the side.
+            Layout.topMargin: clock.state === "column"
+                ? -Kirigami.Units.gridUnit * 1.3
+                : -Math.round(Kirigami.Units.gridUnit * 0.94)
         }
 
         Item {
@@ -120,6 +126,8 @@ Controls.Control {
         RowLayout {
             id: indicatorsRow
             Layout.alignment: Qt.AlignTop | Qt.AlignRight
+            // Match the top border of the clock to the side border.
+            Layout.topMargin: -Math.round(Kirigami.Units.gridUnit * 0.5)
             spacing: Kirigami.Units.gridUnit
 
             Indicators.Search {

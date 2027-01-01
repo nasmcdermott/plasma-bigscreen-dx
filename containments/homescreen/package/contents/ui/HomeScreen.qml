@@ -13,6 +13,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kquickcontrolsaddons
 import org.kde.kirigami as Kirigami
+import org.kde.bigscreen.shell as BigscreenShell
 import org.kde.bigscreen as Bigscreen
 
 import "launcher"
@@ -31,6 +32,7 @@ Item {
     property var applets: []
     property int placementAppletId: -1
     property var widgetPositions: readWidgetPositions()
+    property var widgetScales: readWidgetScales()
 
     readonly property real placementAreaBottom: Math.max(0, Math.min(
         root.height,
@@ -53,6 +55,23 @@ Item {
         } catch (error) {
             return {};
         }
+    }
+
+    function readWidgetScales() {
+        try {
+            const scales = JSON.parse(Plasmoid.configuration.widgetScales || "{}");
+            return scales && typeof scales === "object" && !Array.isArray(scales) ? scales : {};
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function widgetScaleFor(appletId) {
+        const value = Number(widgetScales[String(appletId)]);
+        if (!isFinite(value) || value <= 0) {
+            return 1.0;
+        }
+        return Math.max(0.5, Math.min(2.5, value));
     }
 
     function mapBounds(sourceItem, bounds) {
@@ -221,7 +240,7 @@ Item {
             to: "focused"
             ParallelAnimation {
                 OpacityAnimator { duration: 300 }
-                NumberAnimation { target: root; property: 'zoomScale'; duration: 600; easing.type: Easing.OutExpo }
+                NumberAnimation { target: root; property: 'zoomScale'; duration: BigscreenShell.Settings.reduceMotion ? 0 : 600; easing.type: Easing.OutExpo }
             }
         }
     ]
@@ -232,7 +251,14 @@ Item {
         id: homeHero
         anchors.fill: parent
         heroData: launcher.heroData
-        titleTopMargin: header.largeHeight + Kirigami.Units.gridUnit
+        // Keep the hero title/description comfortably under the clock, and
+        // lift it further (6 gridUnits, double the earlier 3) when the clock
+        // shrinks so multi-line synopses clear the row headings.
+        titleTopMargin: Math.max(Kirigami.Units.gridUnit * 2,
+            header.largeHeight - Kirigami.Units.gridUnit
+            - (header.state === "shrunk" ? Kirigami.Units.gridUnit * 6 : 0))
+        topBoundMargin: header.height
+        rowTopMargin: header.shrunkHeight + launcher.currentRowTop
     }
 
     HomeHeader {
@@ -276,8 +302,20 @@ Item {
                 required property int index
                 readonly property Item appletItem: modelData.item
                 readonly property bool isPlacementPreview: modelData.applet.id === root.placementAppletId
+                readonly property real widgetScale: root.widgetScaleFor(modelData.applet.id)
+                readonly property real baseWidth: preferredSize(appletItem.Layout.preferredWidth, appletItem.implicitWidth, appletItem.switchWidth, appletItem.width, Kirigami.Units.gridUnit * 12)
+                readonly property real baseHeight: preferredSize(appletItem.Layout.preferredHeight, appletItem.implicitHeight, appletItem.switchHeight, appletItem.height, Kirigami.Units.gridUnit * 6)
                 readonly property var requestedPosition: header.positionForApplet(modelData.applet.id, index)
-                readonly property var savedPosition: root.nearestAllowedPlacementPosition(requestedPosition.x, requestedPosition.y, width, height)
+                readonly property var savedPosition: {
+                    // Reference the placement area directly in the binding so it
+                    // re-evaluates when the home screen gets its real size.
+                    const areaWidth = appletPlacementArea.width;
+                    const areaHeight = appletPlacementArea.height;
+                    if (areaWidth <= 0 || areaHeight <= 0) {
+                        return null;
+                    }
+                    return root.nearestAllowedPlacementPosition(requestedPosition.x, requestedPosition.y, width, height);
+                }
 
                 function preferredSize(layoutSize, implicitSize, switchSize, actualSize, fallbackSize) {
                     if (layoutSize > 0) {
@@ -295,8 +333,8 @@ Item {
                     return fallbackSize;
                 }
 
-                implicitWidth: preferredSize(appletItem.Layout.preferredWidth, appletItem.implicitWidth, appletItem.switchWidth, appletItem.width, Kirigami.Units.gridUnit * 12)
-                implicitHeight: preferredSize(appletItem.Layout.preferredHeight, appletItem.implicitHeight, appletItem.switchHeight, appletItem.height, Kirigami.Units.gridUnit * 6)
+                implicitWidth: baseWidth * widgetScale
+                implicitHeight: baseHeight * widgetScale
                 width: implicitWidth
                 height: implicitHeight
                 x: Math.max(0, appletPlacementArea.width - width) * (isPlacementPreview ? header.placementX : (savedPosition ? savedPosition.x : requestedPosition.x))
@@ -320,12 +358,30 @@ Item {
                     border.color: Kirigami.Theme.highlightColor
                 }
 
+                // Layout the applet at its natural size, then scale it around
+                // its center to fill the scaled host footprint. Scaling the
+                // host directly would let internal layouts stretch instead of
+                // scaling uniformly.
+                Item {
+                    id: widgetScaler
+                    anchors.centerIn: parent
+                    width: appletHost.baseWidth
+                    height: appletHost.baseHeight
+                    transform: Scale {
+                        origin.x: widgetScaler.width / 2
+                        origin.y: widgetScaler.height / 2
+                        xScale: appletHost.widgetScale
+                        yScale: appletHost.widgetScale
+                    }
+                }
+
                 Component.onCompleted: {
-                    appletItem.parent = appletHost;
-                    appletItem.anchors.fill = appletHost;
+                    appletItem.parent = widgetScaler;
+                    appletItem.anchors.fill = widgetScaler;
                 }
 
                 Component.onDestruction: appletItem.parent = null
+
             }
         }
     }

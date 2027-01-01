@@ -2,9 +2,12 @@
 # SPDX-FileCopyrightText: 2019 Aditya Mehra <aix.m@outlook.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
 
+pkg_check_modules(XCURSOR REQUIRED IMPORTED_TARGET xcursor)
+
 set(bigscreensettings_SRCS
     bigscreensettings.cpp bigscreensettings.h
     colorschemelistmodel.cpp colorschemelistmodel.h
+    appearancethemelistmodel.cpp appearancethemelistmodel.h
     timedated_interface.cpp timedated_interface.h
     webbrowseroptionmodel.cpp webbrowseroptionmodel.h
 )
@@ -22,6 +25,8 @@ target_link_libraries(kcm_mediacenter_bigscreen_settings
     KF6::I18n
     KF6::KCMUtilsQuick
     KF6::ColorScheme
+    KF6::IconThemes
     KF6::CoreAddons
     KF6::Service
+    PkgConfig::XCURSOR
 )

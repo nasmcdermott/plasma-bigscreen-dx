@@ -13,6 +13,7 @@ import QtQuick.Controls as QQC2
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.bigscreen as Bigscreen
 import org.kde.bigscreen.ui as BigscreenUI
+import org.kde.bigscreen.shell as BigscreenShell
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 
@@ -23,6 +24,15 @@ PlasmaComponents.ToolButton {
     Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
 
     Layout.preferredWidth: height
+
+    scale: (activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.15 : 1.0
+    z: (activeFocus && !BigscreenShell.Settings.reduceMotion) ? 2 : 0
+    Behavior on scale {
+        NumberAnimation {
+            duration: Kirigami.Units.shortDuration
+            easing.type: Easing.OutCubic
+        }
+    }
 
     leftPadding: Kirigami.Units.smallSpacing
     topPadding: Kirigami.Units.smallSpacing

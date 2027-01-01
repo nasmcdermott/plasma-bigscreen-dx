@@ -16,6 +16,7 @@ import org.kde.kquickcontrolsaddons
 import org.kde.bigscreen as Launcher
 import org.kde.private.biglauncher
 import org.kde.kirigami as Kirigami
+import org.kde.bigscreen.shell as BigscreenShell
 
 FocusScope {
     id: root
@@ -27,6 +28,8 @@ FocusScope {
     property real topReservedHeight
     readonly property real firstRowTop: currentView === LauncherMenu.CurrentView.Grid
         ? launcherGridView.firstRowTop : launcherHome.firstRowTop
+    readonly property real currentRowTop: currentView === LauncherMenu.CurrentView.Grid
+        ? root.height : launcherHome.currentRowTop
 
     readonly property int reservedSpaceForLabel: metrics.height
 
@@ -155,7 +158,7 @@ FocusScope {
         Behavior on opacity {
             NumberAnimation {
                 // Set shorter animation speed to disappear
-                duration: currentView == LauncherMenu.CurrentView.Home ? 300 : 500
+                duration: BigscreenShell.Settings.reduceMotion ? 0 : (currentView == LauncherMenu.CurrentView.Home ? 300 : 500)
                 easing.type: Easing.OutCubic
             }
         }
@@ -181,14 +184,14 @@ FocusScope {
         Behavior on opacity {
             NumberAnimation {
                 // Set shorter animation speed to disappear
-                duration: currentView == LauncherMenu.CurrentView.Grid ? 300 : 500
+                duration: BigscreenShell.Settings.reduceMotion ? 0 : (currentView == LauncherMenu.CurrentView.Grid ? 300 : 500)
                 easing.type: Easing.OutCubic
             }
         }
 
         Behavior on anchors.topMargin {
             NumberAnimation {
-                duration: 500
+                duration: BigscreenShell.Settings.reduceMotion ? 0 : 500
                 easing.type: Easing.OutCubic
             }
         }

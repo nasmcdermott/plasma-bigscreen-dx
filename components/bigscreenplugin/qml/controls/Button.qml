@@ -10,6 +10,7 @@ import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
 import org.kde.bigscreen.ui as BigscreenUI
+import org.kde.bigscreen.shell as BigscreenShell
 
 T.Button {
     id: root
@@ -26,7 +27,11 @@ T.Button {
     Kirigami.MnemonicData.enabled: enabled && visible
     Kirigami.MnemonicData.controlType: Kirigami.MnemonicData.ActionElement
     Kirigami.MnemonicData.label: display !== T.AbstractButton.IconOnly ? text : ""
-    Kirigami.MnemonicData.onActiveChanged: background?.updateItem()
+    Kirigami.MnemonicData.onActiveChanged: {
+        if (background) {
+            background.updateItem();
+        }
+    }
 
     icon.width: Kirigami.Units.iconSizes.medium
     icon.height: Kirigami.Units.iconSizes.medium
@@ -64,6 +69,8 @@ T.Button {
             implicitWidth: (root.icon.name !== "") ? root.icon.width : 0
             source: root.icon.name
             visible: root.icon.name != ''
+            scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.18 : 1.0
+            Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
         }
 
         QQC2.Label {
@@ -74,6 +81,9 @@ T.Button {
             font.pixelSize: Units.defaultFontPixelSize
             elide: Text.ElideRight
             visible: root.text
+            transformOrigin: Item.Left
+            scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.06 : 1.0
+            Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
         }
     }
 }

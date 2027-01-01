@@ -112,6 +112,22 @@ bool InputHandlerDBus::isInputManuallySuppressed() const
     return m_sdlController->isManualSuppressInput();
 }
 
+bool InputHandlerDBus::isFocusSuppressed() const
+{
+    if (!m_sdlController) {
+        return false;
+    }
+    return m_sdlController->isFocusSuppressed();
+}
+
+bool InputHandlerDBus::isFocusOverrideActive() const
+{
+    if (!m_sdlController) {
+        return false;
+    }
+    return m_sdlController->isFocusOverrideActive();
+}
+
 bool InputHandlerDBus::autoSuppressInput() const
 {
     if (!m_sdlController) {
@@ -288,6 +304,22 @@ void InputHandlerDBus::setInputSuppressed(bool suppress)
         return;
     }
     m_sdlController->setSuppressInput(suppress);
+}
+
+void InputHandlerDBus::setFocusSuppressed(bool suppress)
+{
+    if (!m_sdlController) {
+        return;
+    }
+    m_sdlController->setFocusSuppressed(suppress);
+}
+
+void InputHandlerDBus::clearFocusSuppressed()
+{
+    if (!m_sdlController) {
+        return;
+    }
+    m_sdlController->clearFocusSuppressed();
 }
 
 void InputHandlerDBus::beginIgnoreSuppression()

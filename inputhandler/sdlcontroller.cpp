@@ -170,7 +170,7 @@ bool SdlController::hasConnectedControllers() const
     return !m_devices.isEmpty();
 }
 
-void SdlController::applySuppressionState(bool automatic)
+void SdlController::applySuppressionState(bool automatic, const char *reason)
 {
     bool effective;
     if (m_ignoreSuppression) {
@@ -178,6 +178,10 @@ void SdlController::applySuppressionState(bool automatic)
     } else if (m_manualSuppressInput) {
         // Manual mode only ever means "forced on"; setSuppressInput(false) clears it.
         effective = true;
+    } else if (m_hasFocusSuppressionOverride) {
+        // The focus script owns the launcher-vs-Steam/game decision. It must
+        // be able to clear auto suppression while Steam has the device open.
+        effective = m_focusSuppressInput;
     } else {
         effective = m_autoSuppressInput && m_deviceWatcher && m_deviceWatcher->hasOtherProcesses();
     }
@@ -191,7 +195,7 @@ void SdlController::applySuppressionState(bool automatic)
         releasePressedInput();
     }
     Q_EMIT isSuppressInputChanged(m_suppressInput, automatic);
-    qInfo() << (automatic ? "SDL input suppression (auto):" : "SDL input suppression (manual):")
+    qInfo() << "SDL input suppression (" << (reason ? reason : (automatic ? "auto" : "manual")) << "):"
             << (m_suppressInput ? "enabled" : "disabled");
 }
 
@@ -211,10 +215,42 @@ void SdlController::setSuppressInput(bool suppress)
     }
 }
 
+void SdlController::setFocusSuppressed(bool suppress)
+{
+    if (m_hasFocusSuppressionOverride && m_focusSuppressInput == suppress) {
+        return;
+    }
+    m_hasFocusSuppressionOverride = true;
+    m_focusSuppressInput = suppress;
+
+    const bool oldEffective = m_suppressInput;
+    applySuppressionState(false, "focus");
+    if (m_suppressInput == oldEffective) {
+        // The focus layer changed without changing the effective state (e.g.
+        // while suppression is ignored); still notify status listeners.
+        Q_EMIT isSuppressInputChanged(m_suppressInput, false);
+    }
+}
+
+void SdlController::clearFocusSuppressed()
+{
+    if (!m_hasFocusSuppressionOverride) {
+        return;
+    }
+    m_hasFocusSuppressionOverride = false;
+    m_focusSuppressInput = false;
+
+    const bool oldEffective = m_suppressInput;
+    applySuppressionState(false, "focus");
+    if (m_suppressInput == oldEffective) {
+        Q_EMIT isSuppressInputChanged(m_suppressInput, false);
+    }
+}
+
 void SdlController::beginIgnoreSuppression()
 {
     m_ignoreSuppression = true;
-    applySuppressionState(false);
+    applySuppressionState(false, "ignore");
 }
 
 void SdlController::endIgnoreSuppression()
@@ -230,7 +266,7 @@ void SdlController::endIgnoreSuppression()
         m_deviceWatcher->recheck();
     }
 
-    applySuppressionState(false);
+    applySuppressionState(false, "ignore");
 }
 
 void SdlController::setAutoSuppressInput(bool enabled)
@@ -251,7 +287,7 @@ void SdlController::setAutoSuppressInput(bool enabled)
 
 void SdlController::updateAutomaticSuppression()
 {
-    applySuppressionState(true);
+    applySuppressionState(true, "auto");
 }
 
 void SdlController::releasePressedInput()
@@ -399,9 +435,14 @@ void SdlDevice::updateMouseMovement()
         return;
     }
 
-    // Suppression must not block the stick cursor while cursor navigation is
-    // on: mounted daemons like remote helpers hold the device and would
-    // otherwise permanently disable the mouse (upstream behavior).
+    // Suppression must gate the stick cursor too, otherwise Bigscreen keeps
+    // injecting synthetic pointer motion into a focused Steam/game window on
+    // top of that window's own controller handling. The home overlay clears
+    // suppression via beginIgnoreSuppression() so cursor mode still works in
+    // shell surfaces.
+    if (m_controller->isSuppressInput()) {
+        return;
+    }
 
     // Check if right stick is outside deadzone
     if (qAbs(m_rightStickX) > MOUSE_DEADZONE || qAbs(m_rightStickY) > MOUSE_DEADZONE) {
@@ -443,33 +484,17 @@ void SdlDevice::setKey(int key, bool pressed)
         m_pressedKeys.remove(key);
     }
 
-    // When suppressed, only allow selected system keys through: navigation
-    // keys (D-pad, left-stick directions, Enter) plus the UI action keys
-    // (B/Escape/Cancel, Back, Menu/X, Tab focus cycling, Start, R2 forward)
-    // must always reach the shell for system navigation, whether they end
-    // up steering the pointer (cursor navigation on) or pressing buttons in
-    // the interface (off). Background input holders trigger permanent
-    // suppression on some systems, so gating these keys would kill
-    // controller navigation.
-    if (m_controller->isSuppressInput() && (key != KEY_LEFTMETA || !ControllerManager::instance().startButtonEnabledWhenSuppressed(getUniqueIdentifier()))) {
-        switch (key) {
-        case KEY_UP:
-        case KEY_DOWN:
-        case KEY_LEFT:
-        case KEY_RIGHT:
-        case KEY_ENTER:
-        case KEY_ESC:
-        case KEY_CANCEL:
-        case KEY_BACK:
-        case KEY_MENU:
-        case KEY_GAMES:
-        case KEY_TAB:
-        case KEY_FORWARD:
-            break;
-        default:
-            return;
-        }
-        if (!ControllerManager::instance().gameControllerEnabled()) {
+    // While suppressed, drop every synthesized key. The only exception is
+    // the Guide/Home button, which may still request the Bigscreen overlay;
+    // opening the overlay calls beginIgnoreSuppression(), so navigation in
+    // shell surfaces continues to work. Any other passthrough here leaks
+    // keyboard events into a focused Steam/game window that is already
+    // receiving the same physical controller through Steam Input, causing
+    // double input in Steam's UI and games like P2CE.
+    if (m_controller->isSuppressInput()) {
+        const bool guidePass = key == KEY_LEFTMETA
+            && ControllerManager::instance().startButtonEnabledWhenSuppressed(getUniqueIdentifier());
+        if (!guidePass) {
             return;
         }
     }
@@ -494,14 +519,14 @@ void SdlDevice::processButtonEvent(const SDL_GamepadButtonEvent &event)
 
     // Right stick click -> left mouse button (suppressed when input suppressed)
     if (button == SDL_GAMEPAD_BUTTON_RIGHT_STICK) {
-        if (!m_controller->isSuppressInput() || ControllerManager::instance().pointerNavigationEnabled()) {
+        if (!m_controller->isSuppressInput()) {
             ControllerManager::instance().emitPointerButton(this, BTN_LEFT, pressed);
         }
         return;
     }
     // Left stick click -> right mouse button (suppressed when input suppressed)
     if (button == SDL_GAMEPAD_BUTTON_LEFT_STICK) {
-        if (!m_controller->isSuppressInput() || ControllerManager::instance().pointerNavigationEnabled()) {
+        if (!m_controller->isSuppressInput()) {
             ControllerManager::instance().emitPointerButton(this, BTN_RIGHT, pressed);
         }
         return;

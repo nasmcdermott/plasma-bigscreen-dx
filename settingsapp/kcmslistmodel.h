@@ -14,6 +14,7 @@
 #include <qqmlregistration.h>
 
 class QString;
+class QFileSystemWatcher;
 
 struct KcmData {
     QString name;
@@ -21,6 +22,10 @@ struct KcmData {
     QString iconName;
     QString id;
     QString path;
+    QString category;
+    QString categoryName;
+    int categoryOrder = 999;
+    QString keywords;
 };
 
 class KcmsListModel : public QAbstractListModel
@@ -30,6 +35,9 @@ class KcmsListModel : public QAbstractListModel
     QML_SINGLETON
 
     Q_PROPERTY(int count READ count NOTIFY countChanged)
+    Q_PROPERTY(QString searchQuery READ searchQuery WRITE setSearchQuery NOTIFY searchQueryChanged)
+    Q_PROPERTY(bool showCategories READ showCategories NOTIFY showCategoriesChanged)
+    Q_PROPERTY(bool defaultOrder READ defaultOrder NOTIFY defaultOrderChanged)
 
 public:
     enum Roles {
@@ -38,7 +46,10 @@ public:
         KcmDescriptionRole,
         KcmNameRole,
         KcmRole,
-        KcmPathRole
+        KcmPathRole,
+        KcmCategoryRole,
+        KcmCategoryNameRole,
+        KcmKeywordsRole
     };
     Q_ENUM(Roles)
 
@@ -55,9 +66,15 @@ public:
 
     Q_INVOKABLE void loadKcms();
 
+    QString searchQuery() const;
+    void setSearchQuery(const QString &query);
+
     QHash<int, QByteArray> roleNames() const override;
 
     int count() const;
+
+    bool showCategories() const;
+    bool defaultOrder() const;
 
     QStringList appOrder() const;
     void setAppOrder(const QStringList &order);
@@ -67,9 +84,24 @@ public:
 Q_SIGNALS:
     void countChanged();
     void appOrderChanged();
+    void searchQueryChanged();
+    void showCategoriesChanged();
+    void defaultOrderChanged();
 
 private:
+    void rebuildVisibleKcms();
+    void sortKcms();
+    void loadSettingsAppConfig();
+    void reloadSettingsAppConfig();
+
+    QList<KcmData> m_allKcms;
     QList<KcmData> m_kcms;
+    QString m_searchQuery;
+
+    QString m_settingsConfigPath;
+    QFileSystemWatcher *m_configWatcher = nullptr;
+    bool m_showCategories = true;
+    bool m_defaultOrder = false;
 
     QStringList m_appOrder;
     QHash<QString, int> m_appPositions;

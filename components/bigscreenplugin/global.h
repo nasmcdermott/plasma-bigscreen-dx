@@ -30,6 +30,7 @@ public:
 
     QString launchReason() const;
     Q_INVOKABLE void swapSession();
+    Q_INVOKABLE void switchToDesktop();
     Q_INVOKABLE void takeScreenshot();
 
 private:

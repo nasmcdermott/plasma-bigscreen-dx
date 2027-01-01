@@ -13,9 +13,11 @@
 #include <KQuickConfigModule>
 #include <KSharedConfig>
 #include <QObject>
+#include <QString>
 #include <QVariant>
 
 class ColorSchemeListModel;
+class ThemeListModel;
 
 class BigscreenSettings : public KQuickConfigModule
 {
@@ -27,6 +29,10 @@ class BigscreenSettings : public KQuickConfigModule
     Q_PROPERTY(QDate currentDate READ currentDate WRITE setCurrentDate NOTIFY currentDateChanged)
     Q_PROPERTY(bool useNtp READ useNtp WRITE setUseNtp NOTIFY useNtpChanged)
     Q_PROPERTY(WebBrowserOptionModel *webBrowserOptionModel READ webBrowserOptionModel CONSTANT)
+    Q_PROPERTY(QString accentColor READ accentColor NOTIFY accentColorChanged)
+    Q_PROPERTY(ThemeListModel *iconThemeListModel READ iconThemeListModel CONSTANT)
+    Q_PROPERTY(ThemeListModel *plasmaStyleListModel READ plasmaStyleListModel CONSTANT)
+    Q_PROPERTY(ThemeListModel *cursorThemeListModel READ cursorThemeListModel CONSTANT)
 
 public:
     BigscreenSettings(QObject *parent, const KPluginMetaData &data);
@@ -38,6 +44,12 @@ public:
     ColorSchemeListModel *colorSchemeListModel();
     WebBrowserOptionModel *webBrowserOptionModel();
 
+    QString accentColor() const;
+    Q_INVOKABLE void setAccentColor(const QString &color);
+    ThemeListModel *iconThemeListModel();
+    ThemeListModel *plasmaStyleListModel();
+    ThemeListModel *cursorThemeListModel();
+
 public Q_SLOTS:
     void load() override;
 
@@ -46,6 +58,9 @@ public Q_SLOTS:
 
     bool useWallpaperBlur();
     void setUseWallpaperBlur(bool useWallpaperBlur);
+
+    bool useHeroGradients();
+    void setUseHeroGradients(bool useHeroGradients);
 
     int clockScale();
     void setClockScale(int clockScale);
@@ -59,8 +74,17 @@ public Q_SLOTS:
     bool clockShowSeconds();
     void setClockShowSeconds(bool clockShowSeconds);
 
+    bool clockShowClock();
+    void setClockShowClock(bool clockShowClock);
+
     bool clockShowDate();
     void setClockShowDate(bool clockShowDate);
+
+    bool settingsShowCategories();
+    void setSettingsShowCategories(bool showCategories);
+
+    bool settingsDefaultOrder();
+    void setSettingsDefaultOrder(bool defaultOrder);
 
     void saveTimeZone(const QString &newtimezone);
 
@@ -81,6 +105,7 @@ public Q_SLOTS:
 
 Q_SIGNALS:
     void colorSchemeNameChanged();
+    void accentColorChanged();
     void timeFormatChanged();
     void twentyFourChanged();
     void useNtpChanged();
@@ -89,8 +114,13 @@ Q_SIGNALS:
 
 private:
     KSharedConfigPtr m_config;
+    KSharedConfigPtr m_settingsAppConfig;
     QString m_colorSchemeName;
     ColorSchemeListModel *m_colorSchemeListModel;
+    ThemeListModel *m_iconThemeListModel;
+    ThemeListModel *m_plasmaStyleListModel;
+    ThemeListModel *m_cursorThemeListModel;
+    QString m_accentColor;
 
     QTime m_currentTime;
     QDate m_currentDate;

@@ -24,6 +24,7 @@ BigscreenShellSettings::BigscreenShellSettings(QObject *parent)
             Q_EMIT navigationRumbleIntensityChanged();
             Q_EMIT useLinkRedirectorChanged();
             Q_EMIT defaultBrowserChanged();
+            Q_EMIT reduceMotionChanged();
         }
     });
 }
@@ -123,6 +124,19 @@ QString BigscreenShellSettings::defaultBrowser() const
         auto group = KConfigGroup{mimeapps, QStringLiteral("Default Applications")};
         return group.readEntry("x-scheme-handler/https", group.readEntry("x-scheme-handler/http", QStringLiteral("org.kde.aura-browser")));
     }
+}
+
+bool BigscreenShellSettings::reduceMotion() const
+{
+    auto group = KConfigGroup{m_config, GENERAL_CONFIG_GROUP};
+    return group.readEntry("reduceMotion", false);
+}
+
+void BigscreenShellSettings::setReduceMotion(bool reduceMotion)
+{
+    auto group = KConfigGroup{m_config, GENERAL_CONFIG_GROUP};
+    group.writeEntry("reduceMotion", reduceMotion, KConfigGroup::Notify);
+    m_config->sync();
 }
 
 void BigscreenShellSettings::setDefaultBrowser(const QString defaultBrowser)
