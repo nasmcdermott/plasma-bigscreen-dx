@@ -164,6 +164,16 @@ export PLASMA_DEFAULT_SHELL=org.kde.plasma.bigscreen
 dbus-run-session kwin_wayland "plasmashell -p org.kde.plasma.bigscreen"
 ```
 
+<h2 id="license">License</h2>
+
+Plasma Bigscreen DX follows upstream Plasma Bigscreen's REUSE licensing. The
+primary project license is GPL-2.0-or-later; individual files and components
+may carry other licenses declared in their SPDX headers (including LGPL, MIT,
+CC0-1.0, and CC-BY-SA-4.0). See [LICENSE](LICENSE), [LICENSES/](LICENSES/),
+and [REUSE.toml](REUSE.toml). The bundled Breeze weather icons under
+`containments/homescreen/package/contents/icons/weather/` are
+LGPL-3.0-or-later (see `COPYING-ICONS` in that directory).
+
 <br/>
 
 <img src="https://invent.kde.org/plasma/plasma-bigscreen/-/wikis/uploads/92914bdc119ad89fb0436c1ad59e1375/image.png" width=300px>

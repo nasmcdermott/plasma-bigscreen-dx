@@ -16,6 +16,29 @@ The contract is deliberately small:
 There is no image upload protocol. Bigscreen DX reads or fetches the referenced
 images and falls back to other artwork sources when a role is absent or invalid.
 
+## Image formats
+
+The API accepts image URIs, not MIME types or file extensions, and does not
+transcode artwork. Bigscreen DX passes the URI to Qt Quick's `Image` loader, so
+any format supported by the system's installed Qt image-format plugins can be
+decoded. The current Fedora build (Qt 6.12) includes PNG, JPEG, WebP, SVG/SVGZ,
+AVIF, GIF, BMP, TIFF, ICO, HEIF/HEIC, JPEG XL, QOI, TGA, PSD, EXR, and HDR,
+among others (`QImageReader::supportedImageFormats()`).
+
+For portable manifests, prefer:
+
+- **PNG, JPEG, WebP** for `background` and tile images
+- **SVG** for `logo` wordmarks
+- **PNG or SVG** for logos that need transparent backgrounds
+
+`background` and `logo` are decoded directly; tiles set an explicit `sourceSize`
+from the card dimensions. Images are cropped with `PreserveAspectCrop` for the
+hero backdrop and grid tiles, while logos use `PreserveAspectFit` so their
+aspect ratio is retained. Animated formats (GIF, animated WebP/AVIF) render
+only a static frame because the artwork surfaces use `Image`, not
+`AnimatedImage`. Optional formats such as AVIF, HEIF, JPEG XL, and EXR only
+work when their Qt image-format plugin is installed.
+
 ## Install-time manifest
 
 An application can point to a JSON manifest from the **desktop entry** with the
