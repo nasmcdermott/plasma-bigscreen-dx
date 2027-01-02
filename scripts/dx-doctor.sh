@@ -32,18 +32,20 @@ KB_STYLE="$HOME/.local/share/plasma-keyboard-style/QtQuick/VirtualKeyboard/Style
 KB_LAYOUT="$HOME/.local/share/plasma/keyboard/layouts/en_US"
 
 if [ -x "$KB_BIN" ]; then ok "binary $KB_BIN"; else bad "binary missing"; fi
-grep -q "^Exec=.*plasma-keyboard-dx" "$KB_DESK" 2>/dev/null \
-    && ok "desktop override Exec -> dx binary" \
+grep -q "^Exec=.*QML_IMPORT_PATH=$HOME/.local/share/plasma-keyboard-style:$HOME/.local/share/plasma-bigscreen-qml.*plasma-keyboard-dx" "$KB_DESK" 2>/dev/null \
+    && ok "desktop override Exec -> dx binary + QML styles/settings" \
     || { bad "desktop override Exec wrong/missing";
          if [ $FIX = 1 ]; then
              [ -f "$KB_DESK" ] || cp /usr/share/applications/org.kde.plasma.keyboard.desktop "$KB_DESK"
-             sed -i "s|^Exec=.*|Exec=env QML_IMPORT_PATH=$HOME/.local/share/plasma-keyboard-style $KB_BIN|" "$KB_DESK"
+             sed -i "s|^Exec=.*|Exec=env QML_IMPORT_PATH=$HOME/.local/share/plasma-keyboard-style:$HOME/.local/share/plasma-bigscreen-qml $KB_BIN|" "$KB_DESK"
              echo "  FIXED desktop override Exec"; REPAIRED=$((REPAIRED+1))
          fi; }
 [ -f "$KB_STYLE/style.qml" ] && grep -q "BreezeCentered" "$KB_STYLE/qmldir" 2>/dev/null \
     && ok "BreezeCentered style installed" || bad "BreezeCentered style missing"
 grep -q "horizontalCenter" "$KB_STYLE/style.qml" 2>/dev/null \
     && ok "centered candidate strip in style" || bad "style.qml not centered"
+grep -q "keyContentScale" "$KB_STYLE/style.qml" 2>/dev/null \
+    && ok "key hover/focus zoom + accent inversion in style" || bad "style.qml key states missing"
 [ -f "$KB_LAYOUT/PredictiveInputMethod.qml" ] && [ -f "$KB_LAYOUT/corpus.js" ] \
     && ok "predictive layouts present" || bad "predictive layouts missing"
 
@@ -51,7 +53,7 @@ IM=$(kreadconfig6 --file kwinrc --group Wayland --key InputMethod 2>/dev/null)
 if [ "$IM" = "$KB_DESK" ]; then ok "kwinrc InputMethod -> user desktop file";
 else bad "kwinrc InputMethod = '$IM'";
      if [ $FIX = 1 ]; then
-         kwriteconfig6 --file kwinrc --group Wayland --key InputMethod "$KB_DESK"
+         kwriteconfig6 --notify --file kwinrc --group Wayland --key InputMethod "$KB_DESK"
          echo "  FIXED kwinrc InputMethod"; REPAIRED=$((REPAIRED+1))
      fi; fi
 

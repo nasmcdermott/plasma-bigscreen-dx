@@ -1,0 +1,329 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: dx <dx@local>
+Date: Thu, 1 Jan 2027 00:00:00 -0500
+Subject: [PATCH 4/4] style(breeze): zoom key glyphs and invert focus colors
+
+---
+ src/styles/breeze/style.qml | 156 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 156 insertions(+)
+
+--- a/src/styles/breeze/style.qml
++++ b/src/styles/breeze/style.qml
+@@ -12,11 +12,84 @@
+ 
+ import org.kde.kirigami as Kirigami
+ 
++import org.kde.bigscreen.shell as BigscreenShell
++
+ import org.kde.plasma.keyboard
+ import org.kde.plasma.keyboard.lib as PlasmaKeyboard
+ 
+ KeyboardStyle {
+     id: currentStyle
++
++    // Scale only the main key glyph/icon/label when hovered or reached with
++    // remote/keyboard arrow navigation. Corner labels (top-row digits, settings
++    // icon) stay fixed so zooming never pushes them under the focus ring.
++    function keyContentScale(keyPanel) {
++        if (!keyPanel || !keyPanel.control || !keyPanel.control.enabled) {
++            return 1.0;
++        }
++        if (!BigscreenShell.Settings.focusZoomEnabled) {
++            return 1.0;
++        }
++        if (keyPanel.hovered || keyPanel.control.pressed) {
++            return 1.12;
++        }
++        if (isKeyFocused(keyPanel)) {
++            return 1.12;
++        }
++        return 1.0;
++    }
++
++    function _linearizeChannel(value) {
++        return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
++    }
++
++    function _relativeLuminance(color) {
++        return 0.2126 * _linearizeChannel(color.r)
++            + 0.7152 * _linearizeChannel(color.g)
++            + 0.0722 * _linearizeChannel(color.b);
++    }
++
++    readonly property color keyFocusAccentColor: Kirigami.Theme.highlightColor
++    readonly property bool keyFocusAccentIsBright: currentStyle._relativeLuminance(keyFocusAccentColor) > 0.5
++
++    function isKeyFocused(keyPanel) {
++        return !!(keyPanel && keyPanel.control
++            && keyboard.navigationModeActive
++            && keyboard.navigationHighlight
++            && keyboard.navigationHighlight.highlightItem === keyPanel.control);
++    }
++
++    function keyFocusBackgroundActive(keyPanel) {
++        return !!(keyPanel && keyPanel.control && keyPanel.control.enabled
++            && BigscreenShell.Settings.focusBackgroundEnabled
++            && isKeyFocused(keyPanel));
++    }
++
++    function keyFocusContentInverted(keyPanel) {
++        return keyFocusBackgroundActive(keyPanel)
++            && !keyPanel.control.pressed
++            && keyFocusAccentIsBright;
++    }
++
++    function keyBackgroundColor(keyPanel) {
++        if (!keyPanel || !keyPanel.control) {
++            return theme.normalKeyBackgroundColor;
++        }
++        if (keyPanel.control.pressed) {
++            return theme.normalKeyPressedBackgroundColor;
++        }
++        if (keyFocusBackgroundActive(keyPanel)) {
++            return keyFocusAccentColor;
++        }
++        if (keyPanel.control.highlighted) {
++            return theme.highlightedKeyBackgroundColor;
++        }
++        return theme.normalKeyBackgroundColor;
++    }
++
++    function keyContentColor(keyPanel, fallback) {
++        return keyFocusContentInverted(keyPanel) ? "#000000" : (fallback || theme.keyTextColor);
++    }
+     readonly property bool compactSelectionList: [InputEngine.InputMode.Pinyin, InputEngine.InputMode.Cangjie, InputEngine.InputMode.Zhuyin].indexOf(InputContext.inputEngine.inputMode) !== -1
+ 
+     property Binding scaleHintBinding: Binding {
+@@ -100,15 +173,20 @@
+ 
+     keyPanel: PlasmaKeyboard.BreezeKeyPanel {
+         id: keyPanel
++        property bool hovered: false
++        color: currentStyle.keyBackgroundColor(keyPanel)
+ 
+         Item {
++            HoverHandler {
++                onHoveredChanged: keyPanel.hovered = hovered
++            }
+             id: keyContent
+ 
+             QQC2.Label {
+                 id: keySmallText
+                 text: control.smallText
+                 visible: control.smallTextVisible
+-                color: theme.keySmallTextColor
++                color: currentStyle.keyContentColor(keyPanel, theme.keySmallTextColor)
+                 anchors.right: parent.right
+                 anchors.top: parent.top
+                 anchors.margins: theme.keyContentMargin / 3
+@@ -127,8 +205,10 @@
+             }
+             QQC2.Label {
+                 id: keyText
++                scale: currentStyle.keyContentScale(keyPanel)
++                Behavior on scale { NumberAnimation { duration: BigscreenShell.Settings.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
+                 text: control.displayText
+-                color: theme.keyTextColor
++                color: currentStyle.keyContentColor(keyPanel, theme.keyTextColor)
+                 horizontalAlignment: Text.AlignHCenter
+                 verticalAlignment: control.displayText.length > 1 ? Text.AlignVCenter : Text.AlignBottom
+                 anchors.centerIn: parent
+@@ -171,10 +251,18 @@
+ 
+     backspaceKeyPanel: PlasmaKeyboard.BreezeKeyPanel {
+         id: backspaceKeyPanel
++        property bool hovered: false
++        color: currentStyle.keyBackgroundColor(backspaceKeyPanel)
+ 
+         Item {
++            HoverHandler {
++                onHoveredChanged: backspaceKeyPanel.hovered = hovered
++            }
+             Kirigami.Icon {
+                 id: backspaceKeyIcon
++                scale: currentStyle.keyContentScale(backspaceKeyPanel)
++                Behavior on scale { NumberAnimation { duration: BigscreenShell.Settings.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
++                color: currentStyle.keyContentColor(backspaceKeyPanel)
+                 anchors.centerIn: parent
+                 implicitHeight: 88 * theme.keyIconScale
+                 implicitWidth: implicitHeight
+@@ -200,10 +288,18 @@
+ 
+     languageKeyPanel: PlasmaKeyboard.BreezeKeyPanel {
+         id: languageKeyPanel
++        property bool hovered: false
++        color: currentStyle.keyBackgroundColor(languageKeyPanel)
+ 
+         Item {
++            HoverHandler {
++                onHoveredChanged: languageKeyPanel.hovered = hovered
++            }
+             Kirigami.Icon {
+                 id: languageKeyIcon
++                scale: currentStyle.keyContentScale(languageKeyPanel)
++                Behavior on scale { NumberAnimation { duration: BigscreenShell.Settings.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
++                color: currentStyle.keyContentColor(languageKeyPanel)
+                 anchors.centerIn: parent
+                 implicitHeight: 96 * theme.keyIconScale
+                 source: "globe"
+@@ -228,11 +324,19 @@
+ 
+     enterKeyPanel: PlasmaKeyboard.BreezeKeyPanel {
+         id: enterKeyPanel
++        property bool hovered: false
++        color: currentStyle.keyBackgroundColor(enterKeyPanel)
+ 
+         Item {
++            HoverHandler {
++                onHoveredChanged: enterKeyPanel.hovered = hovered
++            }
+             id: enterKeyBackground
++            scale: currentStyle.keyContentScale(enterKeyPanel)
++            Behavior on scale { NumberAnimation { duration: BigscreenShell.Settings.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
+             Kirigami.Icon {
+                 id: enterKeyIcon
++                color: currentStyle.keyContentColor(enterKeyPanel)
+                 visible: enterKeyText.text.length === 0
+                 anchors.centerIn: parent
+                 readonly property size enterKeyIconSize: {
+@@ -271,7 +375,7 @@
+                 fontSizeMode: Text.HorizontalFit
+                 horizontalAlignment: Text.AlignHCenter
+                 verticalAlignment: Text.AlignVCenter
+-                color: theme.keyTextColor
++                color: currentStyle.keyContentColor(enterKeyPanel, theme.keyTextColor)
+                 font {
+                     family: theme.fontFamily
+                     weight: Font.Light
+@@ -305,10 +409,18 @@
+ 
+     hideKeyPanel: PlasmaKeyboard.BreezeKeyPanel {
+         id: hideKeyPanel
++        property bool hovered: false
++        color: currentStyle.keyBackgroundColor(hideKeyPanel)
+ 
+         Item {
++            HoverHandler {
++                onHoveredChanged: hideKeyPanel.hovered = hovered
++            }
+             Kirigami.Icon {
+                 id: hideKeyIcon
++                scale: currentStyle.keyContentScale(hideKeyPanel)
++                Behavior on scale { NumberAnimation { duration: BigscreenShell.Settings.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
++                color: currentStyle.keyContentColor(hideKeyPanel)
+                 anchors.centerIn: parent
+                 implicitHeight: 96 * theme.keyIconScale
+                 source: "input-keyboard-virtual-hide-symbolic"
+@@ -333,10 +445,18 @@
+ 
+     shiftKeyPanel: PlasmaKeyboard.BreezeKeyPanel {
+         id: shiftKeyPanel
++        property bool hovered: false
++        color: currentStyle.keyBackgroundColor(shiftKeyPanel)
+ 
+         Item {
++            HoverHandler {
++                onHoveredChanged: shiftKeyPanel.hovered = hovered
++            }
+             Kirigami.Icon {
+                 id: shiftKeyIcon
++                scale: currentStyle.keyContentScale(shiftKeyPanel)
++                Behavior on scale { NumberAnimation { duration: BigscreenShell.Settings.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
++                color: currentStyle.keyContentColor(shiftKeyPanel)
+                 anchors.centerIn: parent
+                 implicitHeight: 134 * theme.keyIconScale
+                 source: {
+@@ -376,13 +496,20 @@
+ 
+     spaceKeyPanel: PlasmaKeyboard.BreezeKeyPanel {
+         id: spaceKeyPanel
++        property bool hovered: false
++        color: currentStyle.keyBackgroundColor(spaceKeyPanel)
+ 
+         Item {
++            HoverHandler {
++                onHoveredChanged: spaceKeyPanel.hovered = hovered
++            }
+             QQC2.Label {
+                 id: spaceKeyText
++                scale: currentStyle.keyContentScale(spaceKeyPanel)
++                Behavior on scale { NumberAnimation { duration: BigscreenShell.Settings.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
+                 anchors.centerIn: parent
+                 text: Qt.locale(InputContext.locale).nativeLanguageName
+-                color: theme.keyTextColor
++                color: currentStyle.keyContentColor(spaceKeyPanel, theme.keyTextColor)
+                 opacity: inputLocaleIndicatorOpacity
+                 Behavior on opacity { PropertyAnimation { duration: 250 } }
+                 font {
+@@ -407,13 +534,20 @@
+ 
+     symbolKeyPanel: PlasmaKeyboard.BreezeKeyPanel {
+         id: symbolKeyPanel
++        property bool hovered: false
++        color: currentStyle.keyBackgroundColor(symbolKeyPanel)
+ 
+         Item {
++            HoverHandler {
++                onHoveredChanged: symbolKeyPanel.hovered = hovered
++            }
+             QQC2.Label {
+                 id: symbolKeyText
++                scale: currentStyle.keyContentScale(symbolKeyPanel)
++                Behavior on scale { NumberAnimation { duration: BigscreenShell.Settings.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
+                 anchors.centerIn: parent
+                 text: control.displayText
+-                color: theme.keyTextColor
++                color: currentStyle.keyContentColor(symbolKeyPanel, theme.keyTextColor)
+                 horizontalAlignment: Text.AlignHCenter
+                 verticalAlignment: Text.AlignVCenter
+                 font {
+@@ -443,13 +577,20 @@
+ 
+     modeKeyPanel: PlasmaKeyboard.BreezeKeyPanel {
+         id: modeKeyPanel
++        property bool hovered: false
++        color: currentStyle.keyBackgroundColor(modeKeyPanel)
+ 
+         Item {
++            HoverHandler {
++                onHoveredChanged: modeKeyPanel.hovered = hovered
++            }
+             id: modeKeyBackground
+             QQC2.Label {
+                 id: modeKeyText
++                scale: currentStyle.keyContentScale(modeKeyPanel)
++                Behavior on scale { NumberAnimation { duration: BigscreenShell.Settings.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
+                 text: control.displayText
+-                color: theme.keyTextColor
++                color: currentStyle.keyContentColor(modeKeyPanel, theme.keyTextColor)
+                 horizontalAlignment: Text.AlignHCenter
+                 verticalAlignment: Text.AlignVCenter
+                 anchors.fill: parent
+@@ -470,7 +611,7 @@
+                 anchors.leftMargin: parent.width * 0.4
+                 anchors.rightMargin: parent.width * 0.4
+                 anchors.bottomMargin: parent.height * 0.12
+-                color: theme.modeKeyAccentColor
++                color: currentStyle.keyContentColor(modeKeyPanel, theme.modeKeyAccentColor)
+                 radius: theme.buttonRadius
+                 visible: control.mode
+             }
+@@ -494,10 +635,18 @@
+ 
+     handwritingKeyPanel: PlasmaKeyboard.BreezeKeyPanel {
+         id: handwritingKeyPanel
++        property bool hovered: false
++        color: currentStyle.keyBackgroundColor(handwritingKeyPanel)
+ 
+         Item {
++            HoverHandler {
++                onHoveredChanged: handwritingKeyPanel.hovered = hovered
++            }
+             Kirigami.Icon {
+                 id: hwrKeyIcon
++                scale: currentStyle.keyContentScale(handwritingKeyPanel)
++                Behavior on scale { NumberAnimation { duration: BigscreenShell.Settings.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
++                color: currentStyle.keyContentColor(handwritingKeyPanel)
+                 anchors.centerIn: parent
+                 implicitHeight: 127 * theme.keyIconScale
+                 source: (keyboard.handwritingMode ? "edit-select-text-symbolic" : "draw-freehand-symbolic")
