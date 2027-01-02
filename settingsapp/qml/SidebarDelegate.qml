@@ -24,7 +24,8 @@ Controls.Button {
 
     width: settingsKCMMenu.width - settingsKCMMenu.leftMargin - settingsKCMMenu.rightMargin
 
-    scale: (kcmButton.ListView.isCurrentItem && settingsKCMMenu.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.05 : 1.0
+    hoverEnabled: true
+    scale: (((kcmButton.ListView.isCurrentItem && settingsKCMMenu.activeFocus) || kcmButton.hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1.05 : 1.0
     z: scale > 1 ? 1 : 0
     Behavior on scale {
         NumberAnimation {
@@ -50,6 +51,10 @@ Controls.Button {
         // Zoom is applied to the whole delegate (text + icon + background).
     }
 
+    readonly property bool focusBackgroundActive: kcmButtonBackground.hasAccentBackground
+    readonly property color focusContentColor: kcmButtonBackground.contentColor
+    readonly property color focusSecondaryContentColor: kcmButtonBackground.secondaryContentColor
+
     contentItem: RowLayout {
         id: kcmButtonLayout
         spacing: Kirigami.Units.gridUnit
@@ -57,6 +62,8 @@ Controls.Button {
         Kirigami.Icon {
             id: kcmButtonIcon
             source: kcmButton.iconName
+            color: kcmButton.focusBackgroundActive ? kcmButton.focusContentColor : Kirigami.Theme.textColor
+            isMask: kcmButton.focusBackgroundActive && kcmButtonBackground.brightAccent && Bigscreen.IconUtils.isMonochrome(kcmButton.iconName)
             Layout.alignment: Qt.AlignLeft
             Layout.preferredHeight: Kirigami.Units.iconSizes.medium
             Layout.preferredWidth: kcmButtonIcon.height
@@ -69,6 +76,7 @@ Controls.Button {
             Kirigami.Heading {
                 id: kcmButtonLabel
                 text: kcmButton.name
+                color: kcmButton.focusBackgroundActive ? kcmButton.focusContentColor : Kirigami.Theme.textColor
                 wrapMode: Text.Wrap
                 elide: Text.ElideRight
                 font.weight: Font.Medium
@@ -78,8 +86,8 @@ Controls.Button {
             Controls.Label {
                 visible: kcmButton.subtitle !== ""
                 text: kcmButton.subtitle
-                color: Kirigami.Theme.textColor
-                opacity: 0.65
+                color: kcmButton.focusBackgroundActive ? kcmButton.focusSecondaryContentColor : Kirigami.Theme.textColor
+                opacity: kcmButton.focusBackgroundActive ? 1.0 : 0.65
                 font.pixelSize: 13
                 wrapMode: Text.WordWrap
                 elide: Text.ElideRight

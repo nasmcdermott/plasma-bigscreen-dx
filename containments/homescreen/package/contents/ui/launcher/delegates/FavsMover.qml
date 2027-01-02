@@ -62,6 +62,14 @@ Item {
         property int originalIndex: -1
     }
 
+    function rehomeFocus() {
+        if (!local.moverMode) {
+            delegate.forceActiveFocus();
+        } else {
+            root.forceActiveFocus();
+        }
+    }
+
     function startMoving() {
         local.moverMode = true;
         local.originalIndex = listView.currentIndex;

@@ -8,6 +8,12 @@ qt_add_dbus_interfaces(DBUS_SRCS dbus/org.kde.KWin.ScreenShot2.xml)
 
 set(bigscreenplugin_SRCS
     global.cpp
+    iconutils.cpp
+    iconutils.h
+    networkstatus.cpp
+    networkstatus.h
+    wheelscroller.cpp
+    wheelscroller.h
     ${DBUS_SRCS}
 )
 
@@ -53,6 +59,7 @@ target_link_libraries(bigscreenplugin
         Qt::DBus
         Qt::Concurrent
         KF6::I18n
+        KF6::IconThemes
 )
 
 ecm_finalize_qml_module(bigscreenplugin)

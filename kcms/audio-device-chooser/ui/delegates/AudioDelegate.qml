@@ -31,6 +31,8 @@ Bigscreen.ButtonDelegate {
     trailing: Kirigami.Icon {
         visible: model.PulseObject.default
         source: 'emblem-default-symbolic'
+        color: delegate.focusBackgroundActive ? delegate.focusContentColor : Kirigami.Theme.textColor
+        isMask: delegate.focusBrightAccent && Bigscreen.IconUtils.isMonochrome("emblem-default-symbolic")
         implicitHeight: Kirigami.Units.iconSizes.medium
         implicitWidth: Kirigami.Units.iconSizes.medium
     }

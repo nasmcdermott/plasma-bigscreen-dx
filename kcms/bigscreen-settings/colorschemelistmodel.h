@@ -43,6 +43,7 @@ public:
 
     Q_INVOKABLE QVariantMap get(int index) const;
     Q_INVOKABLE void setColorScheme(const QString &schemeName);
+    Q_INVOKABLE QString schemeNameForHash(const QString &hash) const;
 
 Q_SIGNALS:
     void colorSchemeChanged();
@@ -57,6 +58,7 @@ class ColorSchemeInfo
 public:
     QString package;
     QString schemeName;
+    QString hash;
     QColor windowColor;
     QColor textColor;
     QColor buttonColor;

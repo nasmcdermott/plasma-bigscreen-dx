@@ -1,129 +1,61 @@
 /*
     SPDX-FileCopyrightText: 2013 Marco Martin <mart@kde.org>
+    SPDX-FileCopyrightText: 2026 Plasma Bigscreen DX contributors
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-import QtQuick 2.0
-import QtQuick.Layouts 1.1
-import QtQuick.Controls 2.3 as QtControls
-import QtQuick.Window 2.2
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls as QQC2
 
-import org.kde.kquickcontrolsaddons 2.0
 import org.kde.kirigami as Kirigami
+import org.kde.bigscreen as Bigscreen
+import org.kde.bigscreen.ui as BigscreenUI
 
-MouseArea {
+QQC2.ItemDelegate {
     id: delegate
 
-//BEGIN properties
-    implicitWidth: delegateContents.implicitWidth + 4 * Kirigami.Units.smallSpacing
-    implicitHeight: delegateContents.height + Kirigami.Units.smallSpacing * 4
+    property bool selected: false
+    property var item
+    signal activated()
+
     Layout.fillWidth: true
+    focusPolicy: Qt.StrongFocus
     hoverEnabled: true
 
-    property bool current: (model.kcm && pageStack.currentItem.kcm && model.kcm == pageStack.currentItem.kcm) || (model.source == pageStack.sourceFile)
-//END properties
+    onPressed: delegate.forceActiveFocus()
+    onClicked: delegate.activated()
+    BigscreenUI.EnterKeyHandler.enabled: true
 
-//BEGIN functions
-    function openCategory() {
-        if (current) {
-            return;
-        }
-        if (typeof(categories.currentItem) !== "undefined") {
-            pageStack.invertAnimations = (categories.currentItem.x > delegate.x);
-            categories.currentItem = delegate;
-        }
-
-        if (model.source) {
-            pageStack.sourceFile = model.source;
-        } else if (model.kcm) {
-            pageStack.sourceFile = "";
-            pageStack.sourceFile = Qt.resolvedUrl("ConfigurationKcmPage.qml");
-            pageStack.currentItem.kcm = model.kcm;
-        } else {
-            pageStack.sourceFile = "";
-        }
-        pageStack.title = model.name
-    }
-//END functions
-
-//BEGIN connections
-    onPressed: {
-        categoriesScroll.forceActiveFocus()
-
-        if (current) {
-            return;
-        }
-
-        openCategory();
-    }
-    onCurrentChanged: {
-        if (current) {
-            categories.currentItem = delegate;
-        }
-    }
-//END connections
-
-//BEGIN UI components
-    Rectangle {
-        anchors.fill: parent
-        color: Kirigami.Theme.highlightColor
-        opacity: { // try to match Breeze style hover handling
-            var active = categoriesScroll.activeFocus && Window.active
-            if (current) {
-                if (active) {
-                    return 1
-                } else if (delegate.containsMouse) {
-                    return 0.6
-                } else {
-                    return 0.3
-                }
-            } else if (delegate.containsMouse) {
-                if (active) {
-                    return 0.3
-                } else {
-                    return 0.1
-                }
-            }
-            return 0
-        }
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Kirigami.Units.longDuration
-                easing.type: Easing.InOutQuad
-            }
-        }
+    background: Bigscreen.DelegateBackground {
+        id: background
+        control: delegate
+        highlighted: delegate.selected || delegate.activeFocus
+        translucentHighlight: true
     }
 
-    ColumnLayout {
-        id: delegateContents
-        spacing: Kirigami.Units.smallSpacing
-        width: parent.width
-        anchors.verticalCenter: parent.verticalCenter
+    contentItem: RowLayout {
+        spacing: Kirigami.Units.gridUnit
 
         Kirigami.Icon {
-            id: iconItem
-            Layout.alignment: Qt.AlignHCenter
-            width: Kirigami.Units.iconSizes.medium
-            height: width
-            source: model.icon
-            state: current && categoriesScroll.activeFocus ? QIconItem.SelectedState : QIconItem.DefaultState
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: Kirigami.Units.iconSizes.medium
+            implicitHeight: Kirigami.Units.iconSizes.medium
+            source: modelData && modelData.icon ? modelData.icon : ""
+            color: background.hasAccentBackground ? background.contentColor : Kirigami.Theme.textColor
+            selected: background.hasAccentBackground
         }
 
-        QtControls.Label {
-            id: nameLabel
+        QQC2.Label {
             Layout.fillWidth: true
-            text: model.name
+            Layout.alignment: Qt.AlignVCenter
+            text: modelData && modelData.name ? modelData.name : ""
+            textFormat: Text.PlainText
             wrapMode: Text.Wrap
-            horizontalAlignment: Text.AlignHCenter
-            color: current && categoriesScroll.activeFocus ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
-            Behavior on color {
-                ColorAnimation {
-                    duration: units.longDuration
-                    easing.type: Easing.InOutQuad
-                }
-            }
+            color: background.hasAccentBackground ? background.contentColor : Kirigami.Theme.textColor
+            font.pixelSize: Bigscreen.Units.defaultFontPixelSize
+            font.bold: delegate.selected || delegate.activeFocus
         }
     }
-//END UI components
 }

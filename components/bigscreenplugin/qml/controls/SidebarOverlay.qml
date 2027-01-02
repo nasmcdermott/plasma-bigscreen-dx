@@ -80,6 +80,14 @@ QQC2.Popup {
                 duration: Kirigami.Units.longDuration
             }
         }
+
+        // While a sidebar is open, wheel events outside it must not scroll
+        // the settings page behind the modal overlay.
+        WheelHandler {
+            onWheel: function(event) {
+                event.accepted = true;
+            }
+        }
     }
 
     background: Item {

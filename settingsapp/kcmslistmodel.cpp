@@ -238,8 +238,12 @@ void KcmsListModel::loadKcms()
             kcmData.keywords += QStringLiteral(", ") + translatedKeywords;
         }
 
-        if (kcmData.name == QLatin1String("On-Screen Keyboard")) {
+        if (kcmData.name == QLatin1String("On-Screen Keyboard")
+            || kcmData.id == QLatin1String("kcm_virtualkeyboard")) {
             kcmData.keywords += QStringLiteral(", onscreen, on-screen, osk, virtual keyboard");
+            // Match the Quick Settings toggle's symbolic keyboard icon instead of
+            // the KCM's full-colour `input-keyboard-virtual` icon.
+            kcmData.iconName = QStringLiteral("input-keyboard-virtual-symbolic");
         }
         if (kcmData.id.contains(QLatin1String("kdeconnect"), Qt::CaseInsensitive)
             || kcmData.id.contains(QLatin1String("bluetooth"), Qt::CaseInsensitive)

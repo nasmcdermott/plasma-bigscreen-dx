@@ -146,6 +146,19 @@ FocusScope {
         }
     }
 
+    function rehomeFocus() {
+        const downward = favAppsView.currentViewDownwards;
+        if (!downward) {
+            root.forceActiveFocus();
+            return;
+        }
+        if (typeof downward.rehomeFocus === "function") {
+            downward.rehomeFocus();
+        } else {
+            downward.forceActiveFocus();
+        }
+    }
+
     // When the shell window becomes active again (e.g. returning from a
     // launched application), a feed refresh may have destroyed the focused
     // media delegate while we were inactive. Re-home unconditionally: a
@@ -154,7 +167,7 @@ FocusScope {
     // menu was opened and closed.
     Window.onActiveChanged: {
         if (Window.active) {
-            Qt.callLater(activateAppView);
+            Qt.callLater(rehomeFocus);
         }
     }
 
@@ -169,6 +182,34 @@ FocusScope {
 
     Component.onCompleted: {
         activateAppView();
+    }
+
+    // Mouse wheel over the empty page/hero area moves between home rows.
+    // Wheel events over a row are handled by that row's own handler.
+    WheelHandler {
+        id: homePageWheelHandler
+        property real wheelAccumulator: 0
+
+        onWheel: function(event) {
+            const ay = event.angleDelta.y;
+            const py = event.pixelDelta.y;
+            const delta = ay !== 0 ? -ay / 120 : -py / 120;
+            if (delta === 0) {
+                event.accepted = true;
+                return;
+            }
+            wheelAccumulator += delta;
+            while (Math.abs(wheelAccumulator) >= 1.0) {
+                const step = wheelAccumulator > 0 ? 1 : -1;
+                wheelAccumulator -= step;
+                const section = launcherHomeColumn.currentSection;
+                if (!section || typeof section.moveVertical !== "function" || !section.moveVertical(step)) {
+                    wheelAccumulator = 0;
+                    break;
+                }
+            }
+            event.accepted = true;
+        }
     }
 
     TaskManager.TasksModel {
@@ -252,7 +293,7 @@ FocusScope {
 
         NumberAnimation on y {
             id: yAnim
-            duration: BigscreenShell.Settings.reduceMotion ? 0 : Kirigami.Units.veryLongDuration
+            duration: BigscreenShell.Settings.reduceMotion ? 0 : Kirigami.Units.shortDuration
             easing.type: Easing.OutCubic
 
             // Set binding so that screen resizes affect Y

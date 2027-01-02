@@ -30,6 +30,94 @@ Bigscreen.ScrollablePage {
 
     property Item openOnFocusChanged: coloredTileDelegate
 
+    // Focus the setting row that best matches a Settings search query. The
+    // sidebar search filters categories by keyword; once one is selected this
+    // takes focus into the category page and lands on the matching row.
+    function focusSearchResult(query) {
+        const raw = String(query || "").trim().toLowerCase();
+        if (raw === "") {
+            return false;
+        }
+        const tokens = raw.split(/\s+/).filter(Boolean);
+        const searchableSettings = [
+            { item: coloredTileDelegate, aliases: "colored tiles tile backgrounds icon tile" },
+            { item: wallpaperBlurDelegate, aliases: "wallpaper blur" },
+            { item: heroGradientsDelegate, aliases: "hero gradients gradient" },
+            { item: keepHomeVisibleDelegate, aliases: "quick settings keep home screen visible overlay" },
+            { item: colorSchemeButton, aliases: "color scheme amoled dark theme" },
+            { item: customColorsButton, aliases: "custom colors accent color highlight color window background text color focus ring ring only" },
+            { item: focusBackgroundDelegate, aliases: "focus background focus wash focus ring ring only accent color" },
+            { item: focusZoomDelegate, aliases: "focus zoom icon zoom zoom" },
+            { item: searchLauncherButton, aliases: "search launcher launchpad spotlight app launcher" },
+            { item: iconThemeButton, aliases: "icon theme icons" },
+            { item: plasmaStyleButton, aliases: "plasma style desktop theme widgets panel style" },
+            { item: cursorThemeButton, aliases: "cursor theme pointer mouse pointer" },
+            { item: hidePowerMenuUserInfoDelegate, aliases: "power menu hide user info avatar account center icons" },
+            { item: clockSizeDelegate, aliases: "clock size" },
+            { item: clockWeightDelegate, aliases: "clock thickness clock weight" },
+            { item: clockSpacingDelegate, aliases: "clock letter spacing" },
+            { item: clockShowClockDelegate, aliases: "show clock time" },
+            { item: clockSecondsDelegate, aliases: "show seconds" },
+            { item: clockDateDelegate, aliases: "show date" },
+            { item: settingsCategoriesDelegate, aliases: "settings app show categories group categories" },
+            { item: settingsDefaultOrderDelegate, aliases: "settings app default entry order alphabetical order" },
+            { item: windowDecorationsDelegate, aliases: "window decorations frame" },
+            { item: navigationSoundDelegate, aliases: "navigation sounds sound" },
+            { item: gameControllerRumbleIntensity, aliases: "navigation rumble gamepad controller vibration" },
+            { item: pmInhibitionDelegate, aliases: "power inhibition sleep prevent sleep" },
+            { item: linkRedirectorDelegate, aliases: "link redirector links popup qr code" },
+            { item: defaultBrowserDelegate, aliases: "default web browser browser" },
+            { item: timeDateDelegate, aliases: "adjust date and time timezone time zone date time clock" },
+            { item: screenLockDelegate, aliases: "screen locking lock auto lock password" },
+            { item: screenLockTimeoutDelegate, aliases: "screen lock timeout minutes idle" },
+            { item: lockOnResumeDelegate, aliases: "lock on resume wake" },
+            { item: requirePasswordDelegate, aliases: "require password unlock lock" },
+            { item: screenOffDelegate, aliases: "turn off screen idle display power sleep" },
+            { item: screenOffTimeoutDelegate, aliases: "turn off screen timeout minutes idle power sleep" },
+            { item: reduceMotionDelegate, aliases: "reduce motion accessibility animations" },
+            { item: homeOverlayShortcut, aliases: "shortcuts open home overlay shortcut" },
+            { item: homescreenShortcutDelegate, aliases: "shortcuts open homescreen shortcut" },
+            { item: searchShortcutDelegate, aliases: "shortcuts open search shortcut" },
+            { item: settingsShortcutDelegate, aliases: "shortcuts open settings shortcut" },
+            { item: tasksShortcutDelegate, aliases: "shortcuts open tasks shortcut" }
+        ];
+
+        let best = null;
+        let bestScore = -1;
+        for (const setting of searchableSettings) {
+            const item = setting.item;
+            if (!item || !item.visible) {
+                continue;
+            }
+            const title = String(item.text || "").toLowerCase();
+            const description = String(item.description || "").toLowerCase();
+            const haystack = title + " " + description + " " + setting.aliases;
+            if (!tokens.every(token => haystack.includes(token))) {
+                continue;
+            }
+            let score = 0;
+            if (title === raw) {
+                score += 1000;
+            } else if (title.includes(raw)) {
+                score += 500;
+            }
+            if (tokens.every(token => title.includes(token))) {
+                score += 200;
+            }
+            score += tokens.filter(token => title.includes(token)).length * 100;
+            if (score > bestScore) {
+                best = item;
+                bestScore = score;
+            }
+        }
+        if (!best) {
+            return false;
+        }
+        openOnFocusChanged = best;
+        best.forceActiveFocus();
+        return true;
+    }
+
     onActiveFocusChanged: {
         if (activeFocus) {
             openOnFocusChanged.forceActiveFocus();
@@ -84,9 +172,22 @@ Bigscreen.ScrollablePage {
             text: i18n("Hero gradients")
             description: i18n("Show extra dark gradients along the left and bottom of hero artwork")
 
-            KeyNavigation.down: colorSchemeButton
+            KeyNavigation.down: keepHomeVisibleDelegate
 
             onCheckedChanged: kcm.setUseHeroGradients(checked);
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: keepHomeVisibleDelegate
+            raisedBackground: true
+
+            text: i18n("Keep home screen in quick settings")
+            description: i18n("Keep the home screen visible behind quick settings instead of switching to the wallpaper")
+
+            KeyNavigation.down: colorSchemeButton
+
+            checked: BigscreenShell.Settings.keepHomeScreenVisibleInQuickSettings
+            onCheckedChanged: BigscreenShell.Settings.keepHomeScreenVisibleInQuickSettings = checked
         }
 
         QQC2.Label {
@@ -101,7 +202,7 @@ Bigscreen.ScrollablePage {
             id: colorSchemeButton
             raisedBackground: true
 
-            KeyNavigation.down: accentColorButton
+            KeyNavigation.down: customColorsButton
 
             text: i18n("Color scheme")
             description: i18n("Set the system colors")
@@ -113,16 +214,64 @@ Bigscreen.ScrollablePage {
         }
 
         Bigscreen.ButtonDelegate {
-            id: accentColorButton
+            id: customColorsButton
+            raisedBackground: true
+            KeyNavigation.down: focusBackgroundDelegate
+
+            text: i18n("Custom colors")
+            description: i18n("Change individual interface colors, including the accent color, or reset them to the color scheme")
+
+            onClicked: {
+                customColorsSidebar.open();
+                openOnFocusChanged = customColorsButton;
+            }
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: focusBackgroundDelegate
+            raisedBackground: true
+            KeyNavigation.down: focusZoomDelegate
+
+            text: i18n("Focus background wash")
+            description: i18n("Fill focused items with the accent color; turn off to show only the focus ring")
+            checked: BigscreenShell.Settings.focusBackgroundEnabled
+            onCheckedChanged: BigscreenShell.Settings.focusBackgroundEnabled = checked
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: focusZoomDelegate
+            raisedBackground: true
+            KeyNavigation.down: searchLauncherButton
+
+            text: i18n("Focus zoom")
+            description: BigscreenShell.Settings.reduceMotion
+                ? i18n("Focus zoom is off while Reduce motion is enabled")
+                : i18n("Zoom focused items when navigating with buttons or hovering with the mouse")
+            enabled: !BigscreenShell.Settings.reduceMotion
+            checked: BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion
+            onCheckedChanged: {
+                if (!BigscreenShell.Settings.reduceMotion) {
+                    BigscreenShell.Settings.focusZoomEnabled = checked;
+                }
+            }
+        }
+
+        Bigscreen.ButtonDelegate {
+            id: searchLauncherButton
             raisedBackground: true
             KeyNavigation.down: iconThemeButton
 
-            text: i18n("Accent color")
-            description: i18n("Choose the highlight color used across the interface")
+            text: i18n("Search launcher")
+            description: {
+                const launcherName = kcm.launchpadOptionModel.nameForStorageId(kcm.searchLauncherApp);
+                return launcherName.length > 0
+                    ? i18n("Open %1", launcherName)
+                    : i18n("Open Bigscreen's built-in search");
+            }
 
             onClicked: {
-                accentColorSidebar.open();
-                openOnFocusChanged = accentColorButton;
+                searchLauncherSidebar.open();
+                openOnFocusChanged = searchLauncherButton;
             }
         }
 
@@ -157,7 +306,7 @@ Bigscreen.ScrollablePage {
         Bigscreen.ButtonDelegate {
             id: cursorThemeButton
             raisedBackground: true
-            KeyNavigation.down: clockSizeDelegate
+            KeyNavigation.down: hidePowerMenuUserInfoDelegate
 
             text: i18n("Cursor theme")
             description: i18n("Choose the mouse pointer style")
@@ -166,6 +315,17 @@ Bigscreen.ScrollablePage {
                 cursorThemeSidebar.open();
                 openOnFocusChanged = cursorThemeButton;
             }
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: hidePowerMenuUserInfoDelegate
+            raisedBackground: true
+            KeyNavigation.down: clockSizeDelegate
+
+            text: i18n("Hide user info in power menu")
+            description: i18n("Hide the account name and avatar, and center the power actions")
+            checked: BigscreenShell.Settings.hidePowerMenuUserInfo
+            onCheckedChanged: BigscreenShell.Settings.hidePowerMenuUserInfo = checked
         }
 
         QQC2.Label {
@@ -438,7 +598,7 @@ Bigscreen.ScrollablePage {
 
         Bigscreen.ButtonDelegate {
             id: timeDateDelegate
-            KeyNavigation.down: reduceMotionDelegate
+            KeyNavigation.down: screenLockDelegate
 
             icon.name: "preferences-system-time"
             text: i18n("Adjust date and time")
@@ -446,6 +606,179 @@ Bigscreen.ScrollablePage {
             onClicked: {
                 deviceTimeSettings.open();
                 openOnFocusChanged = timeDateDelegate;
+            }
+        }
+
+        QQC2.Label {
+            text: i18n("Screen & Power")
+            font.pixelSize: Bigscreen.Units.headingFontPixelSize
+
+            Layout.topMargin: Kirigami.Units.gridUnit
+            Layout.bottomMargin: Kirigami.Units.gridUnit
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: screenLockDelegate
+            KeyNavigation.down: screenLockTimeoutDelegate
+
+            text: i18n("Screen locking")
+            description: i18n("Automatically lock the screen after the timeout")
+            checked: kcm.screenLockEnabled()
+            onCheckedChanged: kcm.setScreenLockEnabled(checked)
+        }
+
+        Bigscreen.ButtonDelegate {
+            id: screenLockTimeoutDelegate
+            KeyNavigation.down: lockOnResumeDelegate
+
+            property int timeoutMinutes: kcm.screenLockTimeoutMinutes()
+            text: i18n("Lock after idle")
+            description: timeoutMinutes > 0
+                ? i18np("%1 minute", "%1 minutes", timeoutMinutes)
+                : i18n("Never")
+            icon.name: "system-lock-screen"
+
+            onClicked: {
+                screenLockTimeoutSlider.value = timeoutMinutes;
+                screenLockTimeoutDialog.open();
+                openOnFocusChanged = screenLockTimeoutDelegate;
+            }
+
+            Bigscreen.Dialog {
+                id: screenLockTimeoutDialog
+                title: i18n("Lock after idle")
+                standardButtons: Bigscreen.Dialog.Ok | Bigscreen.Dialog.Cancel
+                openFocusItem: contentItem
+
+                contentItem: Bigscreen.ButtonDelegate {
+                    contentItem: RowLayout {
+                        spacing: Kirigami.Units.smallSpacing
+
+                        QQC2.Slider {
+                            id: screenLockTimeoutSlider
+                            Layout.fillWidth: true
+                            from: 0
+                            to: 60
+                            stepSize: 1
+                            snapMode: QQC2.Slider.SnapAlways
+                        }
+
+                        QQC2.Label {
+                            text: screenLockTimeoutSlider.value > 0
+                                ? i18np("%1 min", "%1 min", Math.round(screenLockTimeoutSlider.value))
+                                : i18n("Off")
+                            font.pixelSize: Bigscreen.Units.defaultFontPixelSize
+                        }
+                    }
+                    KeyNavigation.down: screenLockTimeoutDialog.footer
+                    Keys.onLeftPressed: event => {
+                        screenLockTimeoutSlider.value = Math.max(screenLockTimeoutSlider.from, screenLockTimeoutSlider.value - 1);
+                        event.accepted = true;
+                    }
+                    Keys.onRightPressed: event => {
+                        screenLockTimeoutSlider.value = Math.min(screenLockTimeoutSlider.to, screenLockTimeoutSlider.value + 1);
+                        event.accepted = true;
+                    }
+                }
+
+                onAccepted: {
+                    const minutes = Math.round(screenLockTimeoutSlider.value);
+                    kcm.setScreenLockTimeoutMinutes(minutes);
+                    screenLockTimeoutDelegate.timeoutMinutes = minutes;
+                }
+            }
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: lockOnResumeDelegate
+            KeyNavigation.down: requirePasswordDelegate
+
+            text: i18n("Lock on resume")
+            description: i18n("Require unlocking when waking from sleep")
+            checked: kcm.lockOnResume()
+            onCheckedChanged: kcm.setLockOnResume(checked)
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: requirePasswordDelegate
+            KeyNavigation.down: screenOffDelegate
+
+            text: i18n("Require password")
+            description: i18n("Ask for a password when unlocking the screen")
+            checked: kcm.requirePasswordOnUnlock()
+            onCheckedChanged: kcm.setRequirePasswordOnUnlock(checked)
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: screenOffDelegate
+            KeyNavigation.down: screenOffTimeoutDelegate
+
+            text: i18n("Turn off screen when idle")
+            description: i18n("Power off the display after inactivity")
+            checked: kcm.turnOffScreenWhenIdle()
+            onCheckedChanged: kcm.setTurnOffScreenWhenIdle(checked)
+        }
+
+        Bigscreen.ButtonDelegate {
+            id: screenOffTimeoutDelegate
+            KeyNavigation.down: reduceMotionDelegate
+
+            property int timeoutMinutes: kcm.turnOffScreenTimeoutMinutes()
+            text: i18n("Turn off screen after")
+            description: timeoutMinutes > 0
+                ? i18np("%1 minute", "%1 minutes", timeoutMinutes)
+                : i18n("Never")
+            icon.name: "preferences-system-power-management"
+
+            onClicked: {
+                screenOffTimeoutSlider.value = timeoutMinutes;
+                screenOffTimeoutDialog.open();
+                openOnFocusChanged = screenOffTimeoutDelegate;
+            }
+
+            Bigscreen.Dialog {
+                id: screenOffTimeoutDialog
+                title: i18n("Turn off screen after")
+                standardButtons: Bigscreen.Dialog.Ok | Bigscreen.Dialog.Cancel
+                openFocusItem: contentItem
+
+                contentItem: Bigscreen.ButtonDelegate {
+                    contentItem: RowLayout {
+                        spacing: Kirigami.Units.smallSpacing
+
+                        QQC2.Slider {
+                            id: screenOffTimeoutSlider
+                            Layout.fillWidth: true
+                            from: 0
+                            to: 60
+                            stepSize: 1
+                            snapMode: QQC2.Slider.SnapAlways
+                        }
+
+                        QQC2.Label {
+                            text: screenOffTimeoutSlider.value > 0
+                                ? i18np("%1 min", "%1 min", Math.round(screenOffTimeoutSlider.value))
+                                : i18n("Off")
+                            font.pixelSize: Bigscreen.Units.defaultFontPixelSize
+                        }
+                    }
+                    KeyNavigation.down: screenOffTimeoutDialog.footer
+                    Keys.onLeftPressed: event => {
+                        screenOffTimeoutSlider.value = Math.max(screenOffTimeoutSlider.from, screenOffTimeoutSlider.value - 1);
+                        event.accepted = true;
+                    }
+                    Keys.onRightPressed: event => {
+                        screenOffTimeoutSlider.value = Math.min(screenOffTimeoutSlider.to, screenOffTimeoutSlider.value + 1);
+                        event.accepted = true;
+                    }
+                }
+
+                onAccepted: {
+                    const minutes = Math.round(screenOffTimeoutSlider.value);
+                    kcm.setTurnOffScreenTimeoutMinutes(minutes);
+                    screenOffTimeoutDelegate.timeoutMinutes = minutes;
+                    screenOffDelegate.checked = Qt.binding(() => kcm.turnOffScreenWhenIdle());
+                }
             }
         }
 
@@ -582,13 +915,16 @@ Bigscreen.ScrollablePage {
             id: deviceTimeSettings
         }
 
+        SearchLauncherSidebar {
+            id: searchLauncherSidebar
+        }
+
         ColorSchemeSidebar {
             id: colorSchemeSidebar
         }
 
-        AccentColorSidebar {
-            id: accentColorSidebar
-            currentColor: kcm.accentColor
+        CustomColorsSidebar {
+            id: customColorsSidebar
         }
 
         ThemePickerSidebar {

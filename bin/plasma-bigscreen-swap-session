@@ -52,7 +52,7 @@ remove_bigscreen_config_overlay() {
     # recreated when switching back to Bigscreen. Removing them stops KWin
     # (which keeps the Bigscreen XDG_CONFIG_DIRS from login) from applying
     # Bigscreen-only settings while the desktop shell is active.
-    for file in kwinrc kdeglobals ksmserverrc plasmakeyboardrc; do
+    for file in kwinrc kdeglobals ksmserverrc plasmakeyboardrc kcminputrc plasmarc; do
         rm -f "$BIGSCREEN_CONFIG_DIR/$file"
     done
 }
@@ -85,14 +85,18 @@ set_virtual_keyboard_mode() {
     fi
 }
 
-regular_virtual_keyboard_mode() {
-    mode=$(kreadconfig6 --file "$HOME/.config/kwinrc" --group Wayland --key VirtualKeyboardMode --default 0 2>/dev/null || printf '0')
-    case "$mode" in
-        ''|*[!0-9]*)
-            mode=0
-            ;;
-    esac
-    printf '%s' "$mode"
+disable_virtual_keyboard_for_desktop() {
+    # Desktop Plasma must never raise the Bigscreen on-screen keyboard. Force
+    # KWin's virtual keyboard mode to Never, hide it if it is currently up, and
+    # persist Never in the regular kwinrc so a reboot/relogin into the desktop
+    # session keeps the OSK disabled until Bigscreen is activated again.
+    set_virtual_keyboard_mode 0
+    if command -v busctl >/dev/null 2>&1; then
+        busctl --user set-property org.kde.KWin /VirtualKeyboard org.kde.kwin.VirtualKeyboard active b false >/dev/null 2>&1 || true
+    fi
+    if command -v kwriteconfig6 >/dev/null 2>&1; then
+        kwriteconfig6 --file "$HOME/.config/kwinrc" --group Wayland --key VirtualKeyboardMode 0 >/dev/null 2>&1 || true
+    fi
 }
 
 save_regular_kwinrc() {
@@ -210,18 +214,21 @@ stop_inputhandler() {
 }
 
 restart_shell() {
-    if command -v systemctl >/dev/null 2>&1 && systemctl --user is-active --quiet plasma-plasmashell.service 2>/dev/null; then
-        if command -v systemd-run >/dev/null 2>&1; then
-            systemd-run --user --scope --collect --quiet systemctl --user restart plasma-plasmashell.service >/dev/null 2>&1 &
-        else
-            systemctl --user restart plasma-plasmashell.service >/dev/null 2>&1 &
-        fi
+    # $1 is the target mode: bigscreen or desktop.
+    # plasma-plasmashell.service carries a drop-in that forces the Bigscreen
+    # shell environment, so restarting the service always comes back as
+    # Bigscreen even after swapping to desktop. Replace the running shell
+    # directly instead (same approach as bigscreen-desktop-toggle).
+    target="${1:-desktop}"
+    if [ "$target" = "bigscreen" ]; then
+        shell=org.kde.plasma.bigscreen
     else
-        if command -v systemd-run >/dev/null 2>&1; then
-            systemd-run --user --scope --collect --quiet plasmashell --replace >/dev/null 2>&1 &
-        else
-            plasmashell --replace >/dev/null 2>&1 &
-        fi
+        shell=org.kde.plasma.desktop
+    fi
+    if command -v systemd-run >/dev/null 2>&1; then
+        systemd-run --user --scope --collect --quiet /usr/bin/plasmashell -p "$shell" --replace >/dev/null 2>&1 &
+    else
+        /usr/bin/plasmashell -p "$shell" --replace >/dev/null 2>&1 &
     fi
 }
 
@@ -255,17 +262,29 @@ swap_to_bigscreen() {
     # into the user's kwinrc (e.g. VirtualKeyboardMode), so keep a snapshot of
     # the regular Plasma session config and re-apply it after switching.
     save_regular_kwinrc
-    (unset_bigscreen_env; DESKTOP_SESSION=plasma; XDG_SESSION_DESKTOP=KDE; export DESKTOP_SESSION XDG_SESSION_DESKTOP; export -p) > "$SAVED_ENV"
+    (unset_bigscreen_env; strip_bigscreen_config_dir; DESKTOP_SESSION=plasma; XDG_SESSION_DESKTOP=KDE; export DESKTOP_SESSION XDG_SESSION_DESKTOP; export -p) > "$SAVED_ENV"
     cat /proc/sys/kernel/random/boot_id > "$SAVED_ENV_BOOT_ID" 2>/dev/null || rm -f "$SAVED_ENV_BOOT_ID"
     printf '%s\n' "${XDG_SESSION_ID:-}" > "$SAVED_ENV_SESSION_ID"
 
     # Source Bigscreen common environment. It also regenerates the config
     # overlay and reloads KWin with the Bigscreen settings.
+    rm -f "$CACHE_DIR/desktop-mode.lock"
+    export MAC_TAHOE_FORCE_BIGSCREEN=1
     . plasma-bigscreen-common-env
+    unset MAC_TAHOE_FORCE_BIGSCREEN
+    # Re-pin the Bigscreen appearance keys (icons, colour scheme, decoration,
+    # KWin effects) so the desktop-only Mac Tahoe theme cannot leak in.
+    if [ -x "$HOME/.local/state/mac-tahoe-desktop-only/bigscreen-pin.sh" ]; then
+        "$HOME/.local/state/mac-tahoe-desktop-only/bigscreen-pin.sh" || true
+    fi
     reload_kwin_config
     set_virtual_keyboard_mode 2
-    set_kwin_effect unloadEffect blur
     set_kwin_effect loadEffect hidecursor
+    sync_kwin_effect_from_config blur false
+    sync_kwin_effect_from_config liquidglass false
+    sync_kwin_effect_from_config glass false
+    sync_kwin_effect_from_config better_blur_dx false
+    sync_kwin_effect_from_config forceblur false
     sync_kwin_plugin_from_config gamecontroller false
     # Keep the user's regular kwinrc clean while Bigscreen's overlay is active.
     apply_regular_kwinrc
@@ -276,10 +295,21 @@ swap_to_bigscreen() {
     export DESKTOP_SESSION=plasma-bigscreen-wayland
     export XDG_SESSION_DESKTOP=KDE
 
+    # When the service drop-in is bypassed (direct scope launch), the
+    # Bigscreen shell still needs the compiled bigscreen-dx QML/plugin paths.
+    export QT_PLUGIN_PATH="/home/nostoid/bigscreen-dx/build/bin:/home/nostoid/.local/lib64/qt6/plugins"
+    export QML_IMPORT_PATH="/home/nostoid/bigscreen-dx/build/bin:/home/nostoid/.local/lib64/qt6/qml:/home/nostoid/.local/share/plasma-bigscreen-qml"
+    systemctl --user set-environment \
+        "QT_PLUGIN_PATH=$QT_PLUGIN_PATH" \
+        "QML_IMPORT_PATH=$QML_IMPORT_PATH" >/dev/null 2>&1 || true
+    if command -v qdbus >/dev/null 2>&1; then
+        qdbus org.kde.kded6 /kded org.kde.kded6.loadModule kded_plasma_bigscreen_start >/dev/null 2>&1 || true
+    fi
+
     set_systemd_bigscreen_env
     start_inputhandler
     printf '%s\n' bigscreen > "$MODE_FILE"
-    restart_shell
+    restart_shell bigscreen
 }
 
 swap_to_desktop() {
@@ -299,6 +329,7 @@ swap_to_desktop() {
         unset_bigscreen_env
         unset XDG_CONFIG_DIRS
         . "$SAVED_ENV"
+        strip_bigscreen_config_dir
     else
         # Native Bigscreen session (e.g. SDDM autologin), or a saved
         # environment from an earlier boot/login session: strip the Bigscreen
@@ -311,6 +342,9 @@ swap_to_desktop() {
     export XDG_SESSION_DESKTOP=KDE
 
     remove_bigscreen_config_overlay
+    # Mark this boot as desktop mode so plasma-bigscreen-envmanager cannot
+    # recreate the Bigscreen overlay while the desktop shell is active.
+    cat /proc/sys/kernel/random/boot_id > "$CACHE_DIR/desktop-mode.lock" 2>/dev/null || true
     apply_regular_kwinrc
     reload_kwin_config
 
@@ -319,16 +353,25 @@ swap_to_desktop() {
     # off, hidecursor on, and virtual keyboard mode 2 via its config overlay).
     sync_kwin_effect_from_config hidecursor false
     sync_kwin_effect_from_config blur true
+    sync_kwin_effect_from_config liquidglass false
+    sync_kwin_effect_from_config glass false
+    sync_kwin_effect_from_config better_blur_dx false
+    sync_kwin_effect_from_config forceblur false
     sync_kwin_plugin_from_config gamecontroller false
-    set_virtual_keyboard_mode "$(regular_virtual_keyboard_mode)"
-    apply_regular_kwinrc
+    disable_virtual_keyboard_for_desktop
     clear_regular_kwinrc
+
+    # Keep the Bigscreen kded module from re-running envmanager and recreating
+    # the overlay while the desktop shell is active.
+    if command -v qdbus >/dev/null 2>&1; then
+        qdbus org.kde.kded6 /kded org.kde.kded6.unloadModule kded_plasma_bigscreen_start >/dev/null 2>&1 || true
+    fi
 
     set_systemd_desktop_env
     stop_inputhandler
     install_desktop_shortcut
     printf '%s\n' desktop > "$MODE_FILE"
-    restart_shell
+    restart_shell desktop
 }
 
 MODE="${1:-}"

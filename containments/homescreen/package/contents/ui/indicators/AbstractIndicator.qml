@@ -25,8 +25,13 @@ PlasmaComponents.ToolButton {
 
     Layout.preferredWidth: height
 
-    scale: (activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.15 : 1.0
-    z: (activeFocus && !BigscreenShell.Settings.reduceMotion) ? 2 : 0
+    // Force monochrome tinting for package-local SVGs whose mask detection
+    // cannot inspect the file through the icon theme loader.
+    property bool monochromeIcon: false
+
+    hoverEnabled: true
+    scale: ((activeFocus || hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1.15 : 1.0
+    z: ((activeFocus || hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 2 : 0
     Behavior on scale {
         NumberAnimation {
             duration: Kirigami.Units.shortDuration
@@ -39,18 +44,50 @@ PlasmaComponents.ToolButton {
     rightPadding: Kirigami.Units.smallSpacing
     bottomPadding: Kirigami.Units.smallSpacing
 
+    function findIconTextToolTip() {
+        let item = button.parent;
+        while (item) {
+            if (item.iconTextToolTip !== undefined) {
+                return item.iconTextToolTip;
+            }
+            item = item.parent;
+        }
+        return null;
+    }
+
+    onActiveFocusChanged: {
+        const tooltip = findIconTextToolTip();
+        if (tooltip) {
+            if (activeFocus) {
+                tooltip.focusIndicator(button, button.text);
+            } else {
+                tooltip.blurIndicator(button);
+            }
+        }
+    }
+    onTextChanged: {
+        if (activeFocus) {
+            const tooltip = findIconTextToolTip();
+            if (tooltip) {
+                tooltip.focusIndicator(button, button.text);
+            }
+        }
+    }
+
     background: Bigscreen.DelegateBackground {
+        id: indicatorBackground
         control: button
         raisedBackground: false
         translucentHighlight: true
     }
 
-    QQC2.ToolTip.visible: text && focus
-    QQC2.ToolTip.text: text
-
     contentItem: Kirigami.Icon {
         id: icon
         source: button.icon.name
+        isMask: button.monochromeIcon || Bigscreen.IconUtils.isMonochrome(button.icon.name)
+        color: indicatorBackground.hasAccentBackground
+            ? indicatorBackground.contentColor
+            : Kirigami.Theme.textColor
     }
 
     BigscreenUI.EnterKeyHandler.enabled: true

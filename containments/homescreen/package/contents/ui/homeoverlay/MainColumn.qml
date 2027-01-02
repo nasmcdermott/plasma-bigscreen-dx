@@ -31,6 +31,7 @@ ColumnLayout {
 
     signal closeRequested()
     signal screenshotRequested()
+    signal powerRequested()
 
     function focusTasks() {
         tasksButton.forceActiveFocus();
@@ -153,6 +154,7 @@ ColumnLayout {
                 id: actionsRow
                 onCloseRequested: root.closeRequested()
                 onScreenshotRequested: root.screenshotRequested()
+                onPowerRequested: root.powerRequested()
 
                 Layout.fillWidth: true
                 Layout.topMargin: Kirigami.Units.largeSpacing
@@ -306,7 +308,7 @@ ColumnLayout {
                 KeyNavigation.down: settingsButton
 
                 text: i18n("Switch to Desktop")
-                icon.name: "computer-symbolic"
+                icon.name: "input-keyboard-virtual-symbolic"
                 onClicked: {
                     root.requestDesktopSwitch();
                 }
@@ -343,6 +345,8 @@ ColumnLayout {
         contentItem: ColumnLayout {
             spacing: Kirigami.Units.largeSpacing
 
+            Item { Layout.fillHeight: true }
+
             Kirigami.Heading {
                 Layout.fillWidth: true
                 text: i18n("Switch to Desktop?")
@@ -356,8 +360,6 @@ ColumnLayout {
                 text: i18n("The Plasma Desktop will replace Bigscreen. Use the “Switch to Plasma Bigscreen” desktop shortcut to return.")
                 wrapMode: Text.Wrap
             }
-
-            Item { Layout.fillHeight: true }
 
             RowLayout {
                 Layout.fillWidth: true
@@ -376,7 +378,7 @@ ColumnLayout {
                     id: confirmDesktopSwitchButton
                     Layout.fillWidth: true
                     text: i18n("Switch to Desktop")
-                    icon.name: "computer-symbolic"
+                    icon.name: "input-keyboard-virtual-symbolic"
                     KeyNavigation.left: cancelDesktopSwitchButton
                     onClicked: root.confirmDesktopSwitch()
                 }

@@ -74,6 +74,8 @@ Bigscreen.ScrollablePage {
                     
                     contentItem: Kirigami.Icon {
                         source: 'settings-configure'
+                        color: pluginConfigButton.focusBackgroundActive ? pluginConfigButton.focusContentColor : Kirigami.Theme.textColor
+                        isMask: pluginConfigButton.focusBrightAccent && Bigscreen.IconUtils.isMonochrome("settings-configure")
                         Layout.alignment: Qt.AlignCenter
                     }
 

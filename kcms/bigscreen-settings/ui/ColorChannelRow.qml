@@ -30,9 +30,14 @@ QQC2.Control {
     rightPadding: Kirigami.Units.gridUnit
 
     background: Bigscreen.DelegateBackground {
+        id: channelBackground
         control: root
         radius: Kirigami.Units.cornerRadius
     }
+
+    readonly property bool focusBackgroundActive: channelBackground.hasAccentBackground
+    readonly property color focusContentColor: channelBackground.contentColor
+    readonly property color focusSecondaryContentColor: channelBackground.secondaryContentColor
 
     Keys.onLeftPressed: (event) => {
         root.stepRequested(-root.stepSize);
@@ -49,7 +54,7 @@ QQC2.Control {
         QQC2.Label {
             Layout.preferredWidth: Kirigami.Units.gridUnit * 6
             text: root.label
-            color: Kirigami.Theme.textColor
+            color: root.focusBackgroundActive ? root.focusContentColor : Kirigami.Theme.textColor
             font.pixelSize: Bigscreen.Units.defaultFontPixelSize
             elide: Text.ElideRight
         }
@@ -114,7 +119,7 @@ QQC2.Control {
                     const ratio = Math.max(0, Math.min(1, (root.value - root.from) / (root.to - root.from)));
                     return ratio * Math.max(0, parent.width - width);
                 }
-                color: "white"
+                color: root.focusBackgroundActive ? root.focusContentColor : "white"
                 border.width: root.activeFocus ? 3 : 1
                 border.color: root.activeFocus ? Kirigami.Theme.highlightColor : Qt.rgba(0, 0, 0, 0.45)
             }
@@ -124,7 +129,7 @@ QQC2.Control {
             Layout.preferredWidth: Kirigami.Units.gridUnit * 3
             horizontalAlignment: Text.AlignRight
             text: root.valueText
-            color: Kirigami.Theme.textColor
+            color: root.focusBackgroundActive ? root.focusContentColor : Kirigami.Theme.textColor
             font.pixelSize: Bigscreen.Units.defaultFontPixelSize
         }
     }

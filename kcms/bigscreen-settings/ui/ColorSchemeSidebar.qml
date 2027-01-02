@@ -18,6 +18,36 @@ Bigscreen.SidebarOverlay {
     id: root
     openFocusItem: colorSchemeView
 
+    function scrollSchemes(angleY, pixelY) {
+        // Three entries per physical wheel notch (120 units) so long lists
+        // stay quick, and a sensible height in pixels for touchpads/high-res
+        // wheels (120 px = one notch equivalent).
+        let units = 0;
+        if (angleY !== 0) {
+            units = -angleY / 120 * 3;
+        } else if (pixelY !== 0) {
+            units = -pixelY / 40;
+        }
+        if (units === 0) {
+            return;
+        }
+        colorSchemeView.wheelAccumulator += units;
+        while (Math.abs(colorSchemeView.wheelAccumulator) >= 1.0) {
+            const step = colorSchemeView.wheelAccumulator > 0 ? 1 : -1;
+            colorSchemeView.wheelAccumulator -= step;
+            const target = Math.max(0, Math.min(colorSchemeView.count - 1, colorSchemeView.currentIndex + step));
+            if (target < 0 || target >= colorSchemeView.count) {
+                colorSchemeView.wheelAccumulator = 0;
+                break;
+            }
+            colorSchemeView.currentIndex = target;
+            colorSchemeView.positionViewAtIndex(target, GridView.Contain);
+        }
+        if (!colorSchemeView.activeFocus) {
+            colorSchemeView.forceActiveFocus();
+        }
+    }
+
     header: Bigscreen.SidebarOverlayHeader {
         iconSource: 'preferences-desktop-color'
         title: i18n("Color scheme")
@@ -27,10 +57,20 @@ Bigscreen.SidebarOverlay {
 
         GridView {
             id: colorSchemeView
+            property bool customWheelScroll: true
+            property real wheelAccumulator: 0
             Layout.fillWidth: true
             Layout.fillHeight: true
 
             Keys.onLeftPressed: root.close()
+
+            WheelHandler {
+                blocking: true
+                onWheel: function(event) {
+                    root.scrollSchemes(event.angleDelta.y, event.pixelDelta.y);
+                    event.accepted = true;
+                }
+            }
 
             clip: true
             model: kcm.colorSchemeListModel
@@ -119,6 +159,8 @@ Bigscreen.SidebarOverlay {
                         width: Kirigami.Units.iconSizes.smallMedium
                         height: width
                         source: 'dialog-positive'
+                        color: delegate.focusBackgroundActive ? delegate.focusContentColor : Kirigami.Theme.textColor
+                        isMask: delegate.focusBrightAccent && Bigscreen.IconUtils.isMonochrome("dialog-positive")
                         visible: kcm.colorSchemeName === model.schemeNameRole
                     }
                 }

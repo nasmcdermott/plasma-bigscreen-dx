@@ -24,6 +24,10 @@ class BigscreenShellSettings : public QObject
     Q_PROPERTY(bool useLinkRedirector READ useLinkRedirector WRITE setUseLinkRedirector NOTIFY useLinkRedirectorChanged)
     Q_PROPERTY(QString defaultBrowser READ defaultBrowser WRITE setDefaultBrowser NOTIFY defaultBrowserChanged)
     Q_PROPERTY(bool reduceMotion READ reduceMotion WRITE setReduceMotion NOTIFY reduceMotionChanged)
+    Q_PROPERTY(bool focusZoomEnabled READ focusZoomEnabled WRITE setFocusZoomEnabled NOTIFY focusZoomEnabledChanged)
+    Q_PROPERTY(bool focusBackgroundEnabled READ focusBackgroundEnabled WRITE setFocusBackgroundEnabled NOTIFY focusBackgroundEnabledChanged)
+    Q_PROPERTY(bool keepHomeScreenVisibleInQuickSettings READ keepHomeScreenVisibleInQuickSettings WRITE setKeepHomeScreenVisibleInQuickSettings NOTIFY keepHomeScreenVisibleInQuickSettingsChanged)
+    Q_PROPERTY(bool hidePowerMenuUserInfo READ hidePowerMenuUserInfo WRITE setHidePowerMenuUserInfo NOTIFY hidePowerMenuUserInfoChanged)
 
 public:
     BigscreenShellSettings(QObject *parent = nullptr);
@@ -49,6 +53,18 @@ public:
     bool reduceMotion() const;
     void setReduceMotion(bool reduceMotion);
 
+    bool focusZoomEnabled() const;
+    void setFocusZoomEnabled(bool focusZoomEnabled);
+
+    bool focusBackgroundEnabled() const;
+    void setFocusBackgroundEnabled(bool focusBackgroundEnabled);
+
+    bool keepHomeScreenVisibleInQuickSettings() const;
+    void setKeepHomeScreenVisibleInQuickSettings(bool keepHomeScreenVisibleInQuickSettings);
+
+    bool hidePowerMenuUserInfo() const;
+    void setHidePowerMenuUserInfo(bool hidePowerMenuUserInfo);
+
 Q_SIGNALS:
     void pmInhibitionEnabledChanged();
     void navigationSoundEnabledChanged();
@@ -57,6 +73,10 @@ Q_SIGNALS:
     void useLinkRedirectorChanged();
     void defaultBrowserChanged();
     void reduceMotionChanged();
+    void focusZoomEnabledChanged();
+    void focusBackgroundEnabledChanged();
+    void keepHomeScreenVisibleInQuickSettingsChanged();
+    void hidePowerMenuUserInfoChanged();
 
 private:
     KConfigWatcher::Ptr m_configWatcher;

@@ -45,7 +45,7 @@ QQC2.ItemDelegate {
     // TODO: Wide artwork to fill the card with instead of the icon
     property string artwork
 
-    z: isCurrent ? 2 : 0
+    z: (isCurrent || hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion ? 2 : 0
 
     property var iconImage
     property bool useIconColors: true
@@ -167,7 +167,7 @@ QQC2.ItemDelegate {
             shadow.yOffset: delegate.lifted ? Kirigami.Units.gridUnit : (delegate.isCurrent ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing)
             shadow.color: Qt.rgba(0, 0, 0, 0.5)
 
-            scale: !BigscreenShell.Settings.reduceMotion ? (delegate.lifted ? 1.1 : (delegate.isCurrent ? 1.06 : 1.0)) : 1.0
+            scale: !BigscreenShell.Settings.reduceMotion ? (delegate.lifted ? 1.1 : (((delegate.isCurrent || delegate.hovered) && BigscreenShell.Settings.focusZoomEnabled) ? 1.06 : 1.0)) : 1.0
             Behavior on scale { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
 
             transform: Translate {

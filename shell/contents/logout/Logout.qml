@@ -7,8 +7,11 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
+import QtQuick.Window
+import QtCore
 
 import org.kde.plasma.components as PlasmaComponents
+import org.kde.plasma.plasma5support as P5Support
 import org.kde.coreaddons as KCoreAddons
 import org.kde.kirigami as Kirigami
 
@@ -21,8 +24,8 @@ Item {
     id: root
     Kirigami.Theme.inherit: false
     Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
-    height: screenGeometry.height
-    width: screenGeometry.width
+    height: Screen.height
+    width: Screen.width
 
     signal logoutRequested()
     signal haltRequested()
@@ -41,6 +44,103 @@ Item {
 
     function hibernateRequested() {
         root.suspendRequested(4);
+    }
+
+    // The logout greeter owns the executable DataSource child process; if we
+    // close the greeter right away QProcess kills the child before it can
+    // launch the action. Keep the greeter open until the command reports
+    // completion (or a short fallback timeout fires), then close.
+    property string pendingActionCommand: ""
+
+    function localScriptPath(name) {
+        const url = Qt.resolvedUrl(name).toString();
+        return decodeURIComponent(url.replace(/^file:\/\//, ""));
+    }
+
+    function localConfigPath(name) {
+        let path = String(StandardPaths.writableLocation(StandardPaths.GenericConfigLocation));
+        if (path.startsWith("file://")) {
+            path = path.slice(7);
+        } else if (path.startsWith("file:")) {
+            path = path.slice(5);
+        }
+        return decodeURIComponent(path) + "/" + name;
+    }
+
+    function runActionAndClose(command) {
+        pendingActionCommand = command;
+        actionSource.connectSource(command);
+        actionTimeout.restart();
+    }
+
+    function finishPendingAction() {
+        if (pendingActionCommand === "") {
+            return;
+        }
+        pendingActionCommand = "";
+        actionTimeout.stop();
+        AutoTriggerTimer.cancelAutoTrigger();
+        root.cancelRequested();
+    }
+
+    function restartDisplayRequested() {
+        // Launch through a transient systemd user unit so the CEC/DDC off/on
+        // sequence survives this greeter process closing after the command
+        // starts.
+        const scriptPath = localScriptPath("restart-display.sh");
+        runActionAndClose("/usr/bin/systemd-run --user --collect --unit=bigscreen-restart-display"
+            + " --description='Restart display' /bin/sh \"" + scriptPath + "\"");
+    }
+
+    function switchToDesktopRequested() {
+        // Run the swap script in this process context so it keeps the current
+        // Bigscreen session environment while starting the Desktop shell.
+        const scriptPath = localScriptPath("switch-desktop.sh");
+        runActionAndClose("/bin/sh \"" + scriptPath + "\"");
+    }
+
+    property int navigationRevision: 0
+    readonly property bool hideUserInfo: bigscreenSettings.hidePowerMenuUserInfo
+
+    Settings {
+        id: bigscreenSettings
+        location: "file://" + root.localConfigPath("plasmabigscreenrc")
+        property bool hidePowerMenuUserInfo: false
+    }
+
+    Component.onCompleted: navigationRevision++
+
+    function focusNeighbor(current, step) {
+        void root.navigationRevision;
+        const buttons = [
+            suspendButton, hibernateButton, rebootButton, rebootWithoutUpdatesButton,
+            shutdownButton, shutdownWithoutUpdatesButton, logoutButton,
+            switchDesktopButton, restartDisplayButton, cancelButton
+        ];
+        let index = buttons.indexOf(current);
+        if (index < 0) {
+            return null;
+        }
+        for (let i = 0; i < buttons.length; ++i) {
+            index = (index + step + buttons.length) % buttons.length;
+            const candidate = buttons[index];
+            if (candidate && candidate.visible) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    P5Support.DataSource {
+        id: actionSource
+        engine: "executable"
+        onNewData: (source, data) => root.finishPendingAction()
+    }
+
+    Timer {
+        id: actionTimeout
+        interval: 2500
+        onTriggered: root.finishPendingAction()
     }
 
     property real timeout: 30
@@ -110,6 +210,7 @@ Item {
         onClicked: root.cancelRequested()
     }
     UserDelegate {
+        visible: !root.hideUserInfo
         width: Kirigami.Units.gridUnit * 8
         height: Kirigami.Units.gridUnit * 9
         anchors {
@@ -132,14 +233,29 @@ Item {
         }
         spacing: Kirigami.Units.largeSpacing
 
-        height: Math.max(implicitHeight, Kirigami.Units.gridUnit * 10)
+        height: root.hideUserInfo ? implicitHeight : Math.max(implicitHeight, Kirigami.Units.gridUnit * 10)
         width: Math.max(implicitWidth, Kirigami.Units.gridUnit * 16)
+
+        states: State {
+            name: "hideUserInfo"
+            when: root.hideUserInfo
+            AnchorChanges {
+                target: column
+                anchors.top: undefined
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            PropertyChanges {
+                target: column
+                anchors.topMargin: 0
+            }
+        }
 
         PlasmaComponents.Label {
             font.pointSize: Kirigami.Theme.defaultFont.pointSize + 1
             Layout.alignment: Qt.AlignHCenter
             //opacity, as visible would re-layout
             opacity: countDownTimer.running ? 1 : 0
+            visible: root.hideUserInfo ? countDownTimer.running : true
             Behavior on opacity {
                 OpacityAnimator {
                     duration: Kirigami.Units.longDuration
@@ -230,7 +346,7 @@ Item {
             rowSpacing: spacing
             columnSpacing: spacing
 
-            Layout.topMargin: Kirigami.Units.gridUnit * 2 - column.spacing
+            Layout.topMargin: root.hideUserInfo ? 0 : Kirigami.Units.gridUnit * 2 - column.spacing
             Layout.alignment: Qt.AlignHCenter
 
             readonly property int buttonCount: visibleChildren.length
@@ -243,8 +359,8 @@ Item {
                 text: root.showAllOptions ? i18ndc("plasma_shell_org.kde.plasma.desktop", "Suspend to RAM", "Slee&p")
                                           : i18ndc("plasma_shell_org.kde.plasma.desktop", "Suspend to RAM", "Slee&p Now")
                 onClicked: root.sleepRequested()
-                KeyNavigation.left: cancelButton
-                KeyNavigation.right: hibernateButton.visible ? hibernateButton : (rebootButton.visible ? rebootButton : (shutdownButton.visible ? shutdownButton : (logoutButton.visible ? logoutButton : cancelButton)))
+                KeyNavigation.left: root.focusNeighbor(suspendButton, -1)
+                KeyNavigation.right: root.focusNeighbor(suspendButton, 1)
                 visible: spdMethods.SuspendState && root.showAllOptions
             }
             LogoutButton {
@@ -253,8 +369,8 @@ Item {
                 text: root.showAllOptions ? i18nd("plasma_shell_org.kde.plasma.desktop", "&Hibernate")
                                           : i18nd("plasma_shell_org.kde.plasma.desktop", "&Hibernate Now")
                 onClicked: root.hibernateRequested()
-                KeyNavigation.left: suspendButton.visible ? suspendButton : cancelButton
-                KeyNavigation.right: rebootButton.visible ? rebootButton : (shutdownButton.visible ? shutdownButton : (logoutButton.visible ? logoutButton : cancelButton))
+                KeyNavigation.left: root.focusNeighbor(hibernateButton, -1)
+                KeyNavigation.right: root.focusNeighbor(hibernateButton, 1)
                 visible: spdMethods.HibernateState && root.showAllOptions
             }
             LogoutButton {
@@ -275,8 +391,8 @@ Item {
                         root.rebootRequested();
                     }
                 }
-                KeyNavigation.left: hibernateButton.visible ? hibernateButton : (suspendButton.visible ? suspendButton : cancelButton)
-                KeyNavigation.right: rebootWithoutUpdatesButton.visible ? rebootWithoutUpdatesButton : (shutdownButton.visible ? shutdownButton : (logoutButton.visible ? logoutButton : cancelButton))
+                KeyNavigation.left: root.focusNeighbor(rebootButton, -1)
+                KeyNavigation.right: root.focusNeighbor(rebootButton, 1)
                 focus: sdtype === ShutdownType.ShutdownTypeReboot
                 visible: maysd && (sdtype === ShutdownType.ShutdownTypeReboot || root.showAllOptions)
             }
@@ -288,8 +404,8 @@ Item {
                 onClicked: {
                     root.rebootRequested();
                 }
-                KeyNavigation.left: rebootButton
-                KeyNavigation.right: shutdownButton.visible ? shutdownButton : (logoutButton.visible ? logoutButton : cancelButton)
+                KeyNavigation.left: root.focusNeighbor(rebootWithoutUpdatesButton, -1)
+                KeyNavigation.right: root.focusNeighbor(rebootWithoutUpdatesButton, 1)
                 visible: maysd && softwareUpdatePending && (sdtype === ShutdownType.ShutdownTypeReboot || root.showAllOptions)
             }
             LogoutButton {
@@ -310,8 +426,8 @@ Item {
                         root.haltRequested();
                     }
                 }
-                KeyNavigation.left: rebootWithoutUpdatesButton.visible ? rebootWithoutUpdatesButton : (rebootButton.visible ? rebootButton : (hibernateButton.visible ? hibernateButton : (suspendButton.visible ? suspendButton : cancelButton)))
-                KeyNavigation.right: shutdownWithoutUpdatesButton.visible ? shutdownWithoutUpdatesButton : (logoutButton.visible ? logoutButton : cancelButton)
+                KeyNavigation.left: root.focusNeighbor(shutdownButton, -1)
+                KeyNavigation.right: root.focusNeighbor(shutdownButton, 1)
                 focus: sdtype === ShutdownType.ShutdownTypeHalt || root.showAllOptions
                 visible: maysd && (sdtype === ShutdownType.ShutdownTypeHalt || root.showAllOptions)
             }
@@ -323,8 +439,8 @@ Item {
                 onClicked: {
                     root.haltRequested();
                 }
-                KeyNavigation.left: shutdownButton
-                KeyNavigation.right: logoutButton.visible ? logoutButton : cancelButton
+                KeyNavigation.left: root.focusNeighbor(shutdownWithoutUpdatesButton, -1)
+                KeyNavigation.right: root.focusNeighbor(shutdownWithoutUpdatesButton, 1)
                 focus: sdtype === ShutdownType.ShutdownTypeHalt || root.showAllOptions
                 visible: maysd && softwareUpdatePending && (sdtype === ShutdownType.ShutdownTypeHalt || root.showAllOptions)
             }
@@ -334,18 +450,36 @@ Item {
                 text: root.showAllOptions ? i18nd("plasma_shell_org.kde.plasma.desktop", "&Log Out")
                                           : i18nd("plasma_shell_org.kde.plasma.desktop", "&Log Out Now")
                 onClicked: root.logoutRequested()
-                KeyNavigation.left: shutdownWithoutUpdatesButton.visible ? shutdownWithoutUpdatesButton : (shutdownButton.visible ? shutdownButton : (rebootWithoutUpdatesButton.visible ? rebootWithoutUpdatesButton : (rebootButton.visible ? rebootButton : (hibernateButton.visible ? hibernateButton : (suspendButton.visible ? suspendButton : cancelButton)))))
-                KeyNavigation.right: cancelButton
+                KeyNavigation.left: root.focusNeighbor(logoutButton, -1)
+                KeyNavigation.right: root.focusNeighbor(logoutButton, 1)
                 focus: sdtype === ShutdownType.ShutdownTypeNone
                 visible: canLogout && (sdtype === ShutdownType.ShutdownTypeNone || root.showAllOptions)
+            }
+            LogoutButton {
+                id: switchDesktopButton
+                icon.name: "input-keyboard-virtual-symbolic"
+                text: i18nd("plasma_shell_org.kde.plasma.desktop", "Switch to &Desktop")
+                onClicked: root.switchToDesktopRequested()
+                KeyNavigation.left: root.focusNeighbor(switchDesktopButton, -1)
+                KeyNavigation.right: root.focusNeighbor(switchDesktopButton, 1)
+                visible: root.showAllOptions
+            }
+            LogoutButton {
+                id: restartDisplayButton
+                icon.name: "video-display-symbolic"
+                text: i18nd("plasma_shell_org.kde.plasma.desktop", "Restart &Display")
+                onClicked: root.restartDisplayRequested()
+                KeyNavigation.left: root.focusNeighbor(restartDisplayButton, -1)
+                KeyNavigation.right: root.focusNeighbor(restartDisplayButton, 1)
+                visible: root.showAllOptions
             }
             LogoutButton {
                 id: cancelButton
                 icon.name: "dialog-cancel"
                 text: i18nd("plasma_shell_org.kde.plasma.desktop", "&Cancel")
                 onClicked: root.cancelRequested()
-                KeyNavigation.left: logoutButton.visible ? logoutButton : (shutdownWithoutUpdatesButton.visible ? shutdownWithoutUpdatesButton : (shutdownButton.visible ? shutdownButton : (rebootWithoutUpdatesButton.visible ? rebootWithoutUpdatesButton : (rebootButton.visible ? rebootButton : (hibernateButton.visible ? hibernateButton : suspendButton)))))
-                KeyNavigation.right: suspendButton.visible ? suspendButton : (hibernateButton.visible ? hibernateButton : rebootButton)
+                KeyNavigation.left: root.focusNeighbor(cancelButton, -1)
+                KeyNavigation.right: root.focusNeighbor(cancelButton, 1)
             }
         }
     }

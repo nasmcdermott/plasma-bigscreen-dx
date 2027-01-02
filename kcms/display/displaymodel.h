@@ -21,6 +21,12 @@ class DisplayModel : public QAbstractListModel
     Q_PROPERTY(double selectedDisplayScale READ selectedDisplayScale WRITE setSelectedDisplayScale NOTIFY selectedDisplayScaleChanged)
     Q_PROPERTY(QStringList selectedDisplayAvailableModes READ selectedDisplayAvailableModes NOTIFY selectedDisplayChanged)
     Q_PROPERTY(QString selectedDisplayMode READ selectedDisplayMode WRITE setSelectedDisplayMode NOTIFY selectedDisplayModeChanged)
+    Q_PROPERTY(int selectedDisplayRotation READ selectedDisplayRotation WRITE setSelectedDisplayRotation NOTIFY selectedDisplayRotationChanged)
+    Q_PROPERTY(QStringList selectedDisplayRotationOptions READ selectedDisplayRotationOptions CONSTANT)
+    Q_PROPERTY(bool selectedDisplayHdrSupported READ selectedDisplayHdrSupported NOTIFY selectedDisplayChanged)
+    Q_PROPERTY(bool selectedDisplayHdrEnabled READ selectedDisplayHdrEnabled WRITE setSelectedDisplayHdrEnabled NOTIFY selectedDisplayHdrEnabledChanged)
+    Q_PROPERTY(bool nightLightEnabled READ nightLightEnabled WRITE setNightLightEnabled NOTIFY nightLightChanged)
+    Q_PROPERTY(int nightLightTemperature READ nightLightTemperature WRITE setNightLightTemperature NOTIFY nightLightChanged)
 
 public:
     enum DisplayRoles {
@@ -54,6 +60,19 @@ public:
     QString selectedDisplayMode() const;
     void setSelectedDisplayMode(const QString &modeName);
 
+    int selectedDisplayRotation() const;
+    void setSelectedDisplayRotation(int rotation);
+    QStringList selectedDisplayRotationOptions() const;
+
+    bool selectedDisplayHdrSupported() const;
+    bool selectedDisplayHdrEnabled() const;
+    void setSelectedDisplayHdrEnabled(bool enabled);
+
+    bool nightLightEnabled() const;
+    void setNightLightEnabled(bool enabled);
+    int nightLightTemperature() const;
+    void setNightLightTemperature(int temperature);
+
     Q_INVOKABLE void syncDisplayOptions();
 
 Q_SIGNALS:
@@ -64,14 +83,22 @@ Q_SIGNALS:
     void selectedDisplayEnabledChanged();
     void selectedDisplayScaleChanged();
     void selectedDisplayModeChanged();
+    void selectedDisplayRotationChanged();
+    void selectedDisplayHdrEnabledChanged();
+    void nightLightChanged();
 
 private:
     void loadDisplayInformation();
+    void writeNightLightConfig(bool enabled, int temperature);
     QList<KScreen::OutputPtr> m_displays;
     QHash<int, QByteArray> m_roleNames;
 
     KScreen::ConfigPtr m_config;
 
     int m_selectedDisplayId = -1;
+
+    bool m_nightLightEnabled = false;
+    int m_nightLightTemperature = 4500;
+    int m_nightLightMode = 1;
 };
 

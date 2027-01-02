@@ -3,6 +3,8 @@
 
 #include "appearancethemelistmodel.h"
 
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QDebug>
 #include <algorithm>
 #include <QDir>
@@ -16,6 +18,7 @@
 #include <QPainterPath>
 #include <QPixmap>
 #include <QProcess>
+#include <QProcessEnvironment>
 #include <QStandardPaths>
 #include <QTextStream>
 #include <QUrl>
@@ -120,6 +123,32 @@ void drawPreviewText(QPainter &painter, const QRectF &rect, const QString &text,
     painter.setPen(color);
     painter.drawText(rect, alignment, text);
 }
+
+QString userConfigPath(const QString &fileName)
+{
+    return QDir(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)).filePath(fileName);
+}
+
+KSharedConfig::Ptr openUserConfig(const QString &fileName)
+{
+    return KSharedConfig::openConfig(userConfigPath(fileName), KConfig::SimpleConfig);
+}
+
+QProcessEnvironment environmentWithoutBigscreenOverlay()
+{
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    const QString overlayDir = QDir(QDir::homePath() + QStringLiteral("/.config/plasma-bigscreen")).absolutePath();
+    const QString defaultsDir = QDir(QDir::homePath() + QStringLiteral("/.config/kdedefaults")).absolutePath();
+    QStringList configDirs = env.value(QStringLiteral("XDG_CONFIG_DIRS")).split(QLatin1Char(':'), Qt::SkipEmptyParts);
+    configDirs.removeAll(overlayDir);
+    configDirs.removeAll(defaultsDir);
+    if (configDirs.isEmpty()) {
+        env.remove(QStringLiteral("XDG_CONFIG_DIRS"));
+    } else {
+        env.insert(QStringLiteral("XDG_CONFIG_DIRS"), configDirs.join(QLatin1Char(':')));
+    }
+    return env;
+}
 }
 
 ThemeListModel::ThemeListModel(Kind kind, QObject *parent)
@@ -165,16 +194,17 @@ QString ThemeListModel::currentTheme() const
 
 QString ThemeListModel::readCurrentTheme() const
 {
-    KSharedConfigPtr kdeglobals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
     switch (m_kind) {
-    case IconThemes:
+    case IconThemes: {
+        KSharedConfigPtr kdeglobals = openUserConfig(QStringLiteral("kdeglobals"));
         return KConfigGroup(kdeglobals, QStringLiteral("Icons")).readEntry("Theme", QStringLiteral("breeze"));
+    }
     case PlasmaStyles: {
-        KSharedConfigPtr plasmarc = KSharedConfig::openConfig(QStringLiteral("plasmarc"));
+        KSharedConfigPtr plasmarc = openUserConfig(QStringLiteral("plasmarc"));
         return KConfigGroup(plasmarc, QStringLiteral("Theme")).readEntry("name", QStringLiteral("default"));
     }
     case CursorThemes: {
-        KSharedConfigPtr kcminputrc = KSharedConfig::openConfig(QStringLiteral("kcminputrc"));
+        KSharedConfigPtr kcminputrc = openUserConfig(QStringLiteral("kcminputrc"));
         QString theme = KConfigGroup(kcminputrc, QStringLiteral("Mouse")).readEntry("cursorTheme", QString());
         if (theme.isEmpty()) {
             theme = KConfigGroup(kcminputrc, QStringLiteral("KDE")).readEntry("cursorTheme", QStringLiteral("breeze_cursors"));
@@ -313,36 +343,58 @@ void ThemeListModel::updateCurrentTheme()
 
 void ThemeListModel::applyIconTheme(const QString &themeId)
 {
-    KSharedConfigPtr kdeglobals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
+    KSharedConfigPtr kdeglobals = openUserConfig(QStringLiteral("kdeglobals"));
     KConfigGroup group(kdeglobals, QStringLiteral("Icons"));
     group.writeEntry("Theme", themeId, KConfigGroup::Notify);
     kdeglobals->sync();
+    KIconTheme::reconfigure();
     KIconLoader::global()->reconfigure(QString());
+    for (int group = KIconLoader::FirstGroup; group <= KIconLoader::Dialog; ++group) {
+        KIconLoader::emitChange(static_cast<KIconLoader::Group>(group));
+    }
 }
 
 void ThemeListModel::applyPlasmaStyle(const QString &themeId)
 {
     QProcess process;
+    process.setProcessEnvironment(environmentWithoutBigscreenOverlay());
     process.start(QStringLiteral("plasma-apply-desktoptheme"), {themeId});
-    if (!process.waitForFinished(15000) || process.exitCode() != 0) {
-        qWarning() << "Failed to apply Plasma style" << themeId << process.readAllStandardError();
+    if (process.waitForStarted() && process.waitForFinished(15000) && process.exitCode() == 0) {
+        return;
     }
+    qWarning() << "plasma-apply-desktoptheme failed, writing config directly:" << themeId
+               << process.readAllStandardError() << process.readAllStandardOutput();
+    KSharedConfigPtr plasmarc = openUserConfig(QStringLiteral("plasmarc"));
+    KConfigGroup group(plasmarc, QStringLiteral("Theme"));
+    group.writeEntry("name", themeId, KConfigGroup::Notify);
+    plasmarc->sync();
 }
 
 bool ThemeListModel::applyCursorTheme(const QString &themeId)
 {
     QProcess process;
+    process.setProcessEnvironment(environmentWithoutBigscreenOverlay());
     process.start(QStringLiteral("plasma-apply-cursortheme"), {themeId});
-    if (process.waitForFinished(15000) && process.exitCode() == 0) {
-        return true;
+    const bool applied = process.waitForStarted() && process.waitForFinished(15000) && process.exitCode() == 0;
+    if (!applied) {
+        qWarning() << "plasma-apply-cursortheme failed, writing config directly:" << themeId
+                   << process.readAllStandardError() << process.readAllStandardOutput();
     }
-    qWarning() << "plasma-apply-cursortheme failed, writing config directly:" << themeId << process.readAllStandardError();
-    KSharedConfigPtr kcminputrc = KSharedConfig::openConfig(QStringLiteral("kcminputrc"));
+    // Keep the user's config authoritative even if the helper refused because
+    // a stale overlay or default made it think nothing changed.
+    KSharedConfigPtr kcminputrc = openUserConfig(QStringLiteral("kcminputrc"));
     KConfigGroup mouseGroup(kcminputrc, QStringLiteral("Mouse"));
     mouseGroup.writeEntry("cursorTheme", themeId, KConfigGroup::Notify);
     KConfigGroup kdeGroup(kcminputrc, QStringLiteral("KDE"));
     kdeGroup.writeEntry("cursorTheme", themeId, KConfigGroup::Notify);
     kcminputrc->sync();
+    // Notify KWin/Plasma the same way plasma-apply-cursortheme does, so the
+    // live cursor updates even when the helper short-circuits on "already set".
+    QDBusMessage message = QDBusMessage::createSignal(QStringLiteral("/KGlobalSettings"),
+                                                      QStringLiteral("org.kde.KGlobalSettings"),
+                                                      QStringLiteral("notifyChange"));
+    message.setArguments({5, 0});
+    QDBusConnection::sessionBus().send(message);
     return true;
 }
 

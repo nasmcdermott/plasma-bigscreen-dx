@@ -7,6 +7,7 @@
 #include <qqml.h>
 
 #include <KPluginFactory>
+#include <KLocalizedString>
 #include <KQuickConfigModule>
 
 #include "displaysettings.h"

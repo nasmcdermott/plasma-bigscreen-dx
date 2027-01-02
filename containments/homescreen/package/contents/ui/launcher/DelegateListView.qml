@@ -66,6 +66,46 @@ FocusScope {
     property Item navigationUp
     property Item navigationDown
 
+    // Move focus to the adjacent row. Used by keyboard navigation and by the
+    // mouse wheel when a rail is already at its horizontal boundary.
+    function moveVertical(direction) {
+        const target = direction > 0 ? root.navigationDown : root.navigationUp;
+        if (!target) {
+            return false;
+        }
+        Bigscreen.NavigationSoundEffects.playMovingSound();
+        Bigscreen.NavigationRumble.playNavigationRumble();
+        target.forceActiveFocus();
+        return true;
+    }
+
+    // Pick the current delegate (or the first one if the model reset) and
+    // hand real active focus to it, descending into wrapper delegates.
+    function rehomeFocus() {
+        if (count <= 0) {
+            root.forceActiveFocus();
+            return;
+        }
+        if (currentIndex < 0 || currentIndex >= count || !currentItem) {
+            view.currentIndex = Math.max(0, Math.min(count - 1, 0));
+        }
+        root.forceActiveFocus();
+        if (!currentItem) {
+            view.positionViewAtIndex(view.currentIndex, ListView.Contain);
+            if (view.currentItem) {
+                view.currentItem.forceActiveFocus();
+                if (typeof view.currentItem.rehomeFocus === "function") {
+                    view.currentItem.rehomeFocus();
+                }
+            }
+            return;
+        }
+        currentItem.forceActiveFocus();
+        if (typeof currentItem.rehomeFocus === "function") {
+            currentItem.rehomeFocus();
+        }
+    }
+
     onActiveFocusChanged: {
         if (!activeFocus) return;
         view.currentIndexChanged();
@@ -100,6 +140,10 @@ FocusScope {
     ListView {
         id: view
         property var listView: view
+        // The app-wide WheelScroller must leave this rail to the QML handler
+        // below so wheel movement also updates selection/focus and the hero.
+        property bool customWheelScroll: true
+        property real wheelAccumulator: 0
         anchors {
             left: parent.left
             right: parent.right
@@ -125,7 +169,7 @@ FocusScope {
         orientation: ListView.Horizontal
 
         highlightMoveVelocity: -1
-        highlightMoveDuration: BigscreenShell.Settings.reduceMotion ? 0 : Kirigami.Units.longDuration
+        highlightMoveDuration: BigscreenShell.Settings.reduceMotion ? 0 : Kirigami.Units.shortDuration
 
         preferredHighlightBegin: 0
         preferredHighlightEnd: cellWidth
@@ -145,7 +189,7 @@ FocusScope {
         NumberAnimation on contentX {
             id: xAnim
             easing.type: Easing.OutCubic
-            duration: BigscreenShell.Settings.reduceMotion ? 0 : Kirigami.Units.longDuration
+            duration: BigscreenShell.Settings.reduceMotion ? 0 : Kirigami.Units.shortDuration
             // When the x property of the item at index 0 changes during the animation, the animation must be re-run
             onFinished: view.contentXAnimation()
         }
@@ -188,6 +232,71 @@ FocusScope {
             Bigscreen.NavigationSoundEffects.playMovingSound();
             Bigscreen.NavigationRumble.playNavigationRumble();
             root.navigationUp.forceActiveFocus();
+        }
+
+        // Mouse wheel over a horizontal rail steps through cards; at either
+        // end a vertical wheel continues to the previous/next home row.
+        WheelHandler {
+            id: rowWheelHandler
+
+            onWheel: function(event) {
+                const shift = (event.modifiers & Qt.ShiftModifier) !== 0;
+                const ax = event.angleDelta.x;
+                const ay = event.angleDelta.y;
+                const px = event.pixelDelta.x;
+                const py = event.pixelDelta.y;
+
+                let units = 0;
+                let horizontalWheel = false;
+                let verticalIntent = false;
+
+                if (ax !== 0 || ay !== 0) {
+                    if (shift) {
+                        units = -ay / 120;
+                        horizontalWheel = true;
+                    } else if (Math.abs(ax) > Math.abs(ay)) {
+                        units = -ax / 120;
+                        horizontalWheel = true;
+                    } else {
+                        units = -ay / 120;
+                        verticalIntent = true;
+                    }
+                } else if (px !== 0 || py !== 0) {
+                    if (shift || Math.abs(px) > Math.abs(py)) {
+                        units = -px / 120;
+                        horizontalWheel = true;
+                    } else {
+                        units = -py / 120;
+                        verticalIntent = true;
+                    }
+                }
+
+                if (units === 0) {
+                    event.accepted = true;
+                    return;
+                }
+
+                if (!root.activeFocus) {
+                    root.forceActiveFocus();
+                }
+
+                view.wheelAccumulator += units;
+                while (Math.abs(view.wheelAccumulator) >= 1.0) {
+                    const step = view.wheelAccumulator > 0 ? 1 : -1;
+                    const targetIndex = view.currentIndex + step;
+                    if (targetIndex >= 0 && targetIndex < view.count) {
+                        view.wheelAccumulator -= step;
+                        view.currentIndex = targetIndex;
+                    } else {
+                        view.wheelAccumulator = 0;
+                        if (verticalIntent && !horizontalWheel) {
+                            root.moveVertical(step);
+                        }
+                        break;
+                    }
+                }
+                event.accepted = true;
+            }
         }
     }
 }

@@ -98,5 +98,11 @@
     <entry name="widgetScales" type="String">
         <default>{}</default>
     </entry>
+    <entry name="headerItemPositions" type="String">
+        <default>{}</default>
+    </entry>
+    <entry name="searchLauncherApp" type="String">
+        <default></default>
+    </entry>
 </group>
 </kcfg>

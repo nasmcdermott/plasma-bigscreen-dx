@@ -13,6 +13,7 @@ import org.kde.plasma.plasmoid
 import org.kde.private.biglauncher
 import org.kde.bigscreen as Bigscreen
 import org.kde.bigscreen.ui as BigscreenUI
+import org.kde.bigscreen.shell as BigscreenShell
 import org.kde.bigscreen.controllerhandler as ControllerHandler
 import org.kde.layershell as LayerShell
 
@@ -30,19 +31,28 @@ Window {
     signal settingsRequested()
 
     property bool _pendingScreenshot: false
+    // Set while handing off to the logout/power greeter after hiding the
+    // overlay. The home window must not try to re-activate itself during the
+    // hand-off, otherwise it steals focus back from the greeter and the
+    // greeter closes itself immediately.
+    property bool powerMenuPending: false
 
     Kirigami.Theme.inherit: false
     Kirigami.Theme.colorSet: Kirigami.Theme.View
     flags: Qt.FramelessWindowHint
-    color: Qt.rgba(0, 0, 0, 0.3 * sidebar.openFactor)
+    color: (BigscreenShell.Settings.keepHomeScreenVisibleInQuickSettings && !tasksView.visible)
+        ? "transparent"
+        : Qt.rgba(0, 0, 0, 0.3 * sidebar.openFactor)
 
     function openTasks() {
         tasksView.open();
     }
 
     function showOverlay() {
+        powerMenuPending = false;
         Bigscreen.NavigationRumble.playConfirmRumble();
         showMaximized();
+        requestActivate();
         Plasmoid.emitHomeOverlayOpenedSignal();
     }
 
@@ -50,6 +60,13 @@ Window {
         tasksView.visible = false;
         Bigscreen.NavigationRumble.playCancelRumble();
         sidebar.close();
+    }
+
+    function hideOverlayImmediately() {
+        tasksView.visible = false;
+        sidebar.close();
+        visible = false;
+        close();
     }
 
     onVisibleChanged: {
@@ -88,6 +105,31 @@ Window {
         id: screenshotTimer
         interval: 500
         onTriggered: Bigscreen.Global.takeScreenshot()
+    }
+
+    // Hide quick settings before launching the logout greeter. Otherwise the
+    // greeter opens while this overlay still owns focus, then loses focus
+    // when the overlay closes and quits immediately.
+    Timer {
+        id: powerMenuTimer
+        interval: 180
+        onTriggered: {
+            powerMenuPendingTimer.restart();
+            if (Bigscreen.Global.launchReason === "swap") {
+                Bigscreen.Global.swapSession();
+            } else {
+                Bigscreen.Global.promptLogoutGreeter("promptAll");
+            }
+        }
+    }
+
+    // Keep home focus recovery blocked long enough for the greeter to map and
+    // take focus. If the user cancels in the meantime, main.qml restores home
+    // focus when this clears.
+    Timer {
+        id: powerMenuPendingTimer
+        interval: 1500
+        onTriggered: window.powerMenuPending = false
     }
 
     // Fallback in case the sidebar somehow gets stuck
@@ -144,6 +186,11 @@ Window {
                 }
                 onCloseRequested: sidebar.close()
                 onScreenshotRequested: window._pendingScreenshot = true
+                onPowerRequested: {
+                    window.powerMenuPending = true;
+                    window.hideOverlayImmediately();
+                    powerMenuTimer.restart();
+                }
             }
 
             MouseArea {

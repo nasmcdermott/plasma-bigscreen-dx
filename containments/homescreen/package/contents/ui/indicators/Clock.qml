@@ -21,6 +21,29 @@ Item {
     implicitHeight: clockColumn.visible ? clockColumn.implicitHeight : clockRow.implicitHeight
     implicitWidth: clockColumn.visible ? clockColumn.implicitWidth : clockRow.implicitWidth
 
+    // Per-item placement offsets (fractions of the screen width/height) for
+    // the built-in clock, date and weather. Empty/zero keeps the stock layout.
+    property var itemOffsets: ({})
+
+    function itemOffset(name) {
+        const offsets = root.itemOffsets || ({});
+        const value = offsets[name];
+        if (!value || typeof value !== "object") {
+            return { x: 0, y: 0 };
+        }
+        return {
+            x: Number.isFinite(Number(value.x)) ? Number(value.x) : 0,
+            y: Number.isFinite(Number(value.y)) ? Number(value.y) : 0
+        };
+    }
+
+    readonly property var clockOffset: root.itemOffset("clock")
+    readonly property var dateOffset: root.itemOffset("date")
+    readonly property var weatherOffset: root.itemOffset("weather")
+
+    readonly property real offsetScreenWidth: Window.width > 0 ? Window.width : 1920
+    readonly property real offsetScreenHeight: Window.height > 0 ? Window.height : 1080
+
     // Expose value used by the header for vertical centering. Keep this stable
     // when the clock text is hidden so the date/weather block does not jump.
     readonly property real clockBigHeight: {
@@ -190,6 +213,10 @@ Item {
             Layout.alignment: Qt.AlignVCenter
 
             text: root.timeString
+            transform: Translate {
+                x: root.clockOffset.x * root.offsetScreenWidth
+                y: root.clockOffset.y * root.offsetScreenHeight
+            }
         }
 
         // Date above weather, next to the clock, both smaller and scaled
@@ -235,6 +262,10 @@ Item {
                     color: Qt.rgba(1, 1, 1, 0.7)
                     font.pixelSize: Math.round(16 * root.clockScale)
                     text: root.dateString
+                    transform: Translate {
+                        x: root.dateOffset.x * root.offsetScreenWidth
+                        y: root.dateOffset.y * root.offsetScreenHeight
+                    }
                 }
 
                 Indicators.Weather {
@@ -242,6 +273,10 @@ Item {
                     visible: available
                     labelColor: Qt.rgba(1, 1, 1, 0.7)
                     textScale: root.clockScale * (13 / 22)
+                    transform: Translate {
+                        x: root.weatherOffset.x * root.offsetScreenWidth
+                        y: root.weatherOffset.y * root.offsetScreenHeight
+                    }
                 }
             }
         }
@@ -272,6 +307,10 @@ Item {
             horizontalAlignment: Text.AlignLeft
 
             text: root.timeString
+            transform: Translate {
+                x: root.clockOffset.x * root.offsetScreenWidth
+                y: root.clockOffset.y * root.offsetScreenHeight
+            }
         }
 
         PC3.Label {
@@ -291,6 +330,10 @@ Item {
                 : 0
 
             text: root.dateString
+            transform: Translate {
+                x: root.dateOffset.x * root.offsetScreenWidth
+                y: root.dateOffset.y * root.offsetScreenHeight
+            }
         }
 
         // Weather line right under the clock (column state), aligned with
@@ -301,6 +344,10 @@ Item {
             textScale: root.clockScale
             Layout.alignment: Qt.AlignLeft
             Layout.leftMargin: columnTimeLabel.text.startsWith('1') ? Kirigami.Units.largeSpacing : 0
+            transform: Translate {
+                x: root.weatherOffset.x * root.offsetScreenWidth
+                y: root.weatherOffset.y * root.offsetScreenHeight
+            }
         }
     }
 }

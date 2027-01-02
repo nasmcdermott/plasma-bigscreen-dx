@@ -13,10 +13,13 @@
 #include <KSharedConfig>
 
 #include <QCollator>
+#include <QCryptographicHash>
 #include <QDebug>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QProcess>
+#include <QProcessEnvironment>
 #include <QStandardPaths>
 
 #include <algorithm>
@@ -145,6 +148,12 @@ void ColorSchemeListModel::reload()
         const QFileInfo fileInfo(schemeFile);
         const QString baseName = fileInfo.baseName();
 
+        QFile schemeData(schemeFile);
+        QString schemeHash;
+        if (schemeData.open(QIODevice::ReadOnly)) {
+            schemeHash = QString::fromLatin1(QCryptographicHash::hash(schemeData.readAll(), QCryptographicHash::Sha1).toHex());
+        }
+
         KSharedConfigPtr config = KSharedConfig::openConfig(schemeFile, KConfig::SimpleConfig);
         KConfigGroup group(config, u"General"_s);
         const QString name = group.readEntry("Name", baseName);
@@ -166,6 +175,7 @@ void ColorSchemeListModel::reload()
         ColorSchemeInfo info;
         info.package = name;
         info.schemeName = baseName;
+        info.hash = schemeHash;
         info.windowColor = palette.color(QPalette::Active, QPalette::Window);
         info.textColor = palette.color(QPalette::Active, QPalette::WindowText);
         info.buttonColor = palette.color(QPalette::Active, QPalette::Button);
@@ -186,9 +196,41 @@ void ColorSchemeListModel::reload()
     endResetModel();
 }
 
+QString ColorSchemeListModel::schemeNameForHash(const QString &hash) const
+{
+    if (hash.isEmpty()) {
+        return {};
+    }
+    for (const ColorSchemeInfo &scheme : m_colorSchemes) {
+        if (scheme.hash.compare(hash, Qt::CaseInsensitive) == 0) {
+            return scheme.schemeName;
+        }
+    }
+    return {};
+}
+
 void ColorSchemeListModel::setColorScheme(const QString &schemeName)
 {
     QProcess process;
+
+    // Plasma Bigscreen's generated config overlay marks ColorScheme immutable
+    // with a fixed default. plasma-apply-colorscheme then refuses to switch
+    // back to that scheme (and skips writing ColorScheme to the user config).
+    // Run it without the overlay on XDG_CONFIG_DIRS so the user's writable
+    // kdeglobals and actual scheme hash drive the switch.
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    const QString overlayDir = QDir(QDir::homePath() + QStringLiteral("/.config/plasma-bigscreen")).absolutePath();
+    const QString defaultsDir = QDir(QDir::homePath() + QStringLiteral("/.config/kdedefaults")).absolutePath();
+    QStringList configDirs = env.value(QStringLiteral("XDG_CONFIG_DIRS")).split(QLatin1Char(':'), Qt::SkipEmptyParts);
+    configDirs.removeAll(overlayDir);
+    configDirs.removeAll(defaultsDir);
+    if (configDirs.isEmpty()) {
+        env.remove(QStringLiteral("XDG_CONFIG_DIRS"));
+    } else {
+        env.insert(QStringLiteral("XDG_CONFIG_DIRS"), configDirs.join(QLatin1Char(':')));
+    }
+    process.setProcessEnvironment(env);
+
     process.start(QStringLiteral("plasma-apply-colorscheme"), QStringList{schemeName});
     if (!process.waitForStarted() || !process.waitForFinished()) {
         qWarning() << "Failed to start plasma-apply-colorscheme:" << process.errorString();

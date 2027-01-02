@@ -96,10 +96,17 @@ T.SwitchDelegate {
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
     background: DelegateBackground {
+        id: delegateBackground
         control: root
         raisedBackground: root.raisedBackground
         alternateBackgroundColor: true
     }
+
+    readonly property bool focusBackgroundActive: delegateBackground.hasAccentBackground
+    readonly property bool focusBrightAccent: delegateBackground.brightAccent && delegateBackground.hasAccentBackground
+    readonly property color focusContentColor: delegateBackground.contentColor
+    readonly property color focusSecondaryContentColor: delegateBackground.secondaryContentColor
+    readonly property color focusWashColor: delegateBackground.effectiveHighlightBackground
 
     icon {
         width: Kirigami.Units.iconSizes.medium
@@ -130,7 +137,7 @@ T.SwitchDelegate {
             implicitWidth: visible ? root.leading.implicitWidth : 0
             contentItem: root.leading
             transformOrigin: Item.Left
-            scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.08 : 1.0
+            scale: ((root.activeFocus || root.hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1.08 : 1.0
             Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
         }
 
@@ -138,12 +145,13 @@ T.SwitchDelegate {
             Layout.rightMargin: Kirigami.Units.gridUnit
             Layout.alignment: Qt.AlignVCenter
 
-            color: root.icon.color
+            color: root.focusBackgroundActive ? root.focusContentColor : root.icon.color
+            isMask: root.focusBrightAccent && Bigscreen.IconUtils.isMonochrome(root.icon.name)
             implicitHeight: (root.icon.name !== "") ? root.icon.height : 0
             implicitWidth: (root.icon.name !== "") ? root.icon.width : 0
             source: root.icon.name
             visible: root.icon.name != ''
-            scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.18 : 1.0
+            scale: ((root.activeFocus || root.hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1.18 : 1.0
             Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
         }
 
@@ -156,12 +164,13 @@ T.SwitchDelegate {
                 id: internalTextItem
                 Layout.fillWidth: true
                 text: root.text
+                color: root.focusBackgroundActive ? root.focusContentColor : Kirigami.Theme.textColor
                 font.pixelSize: Units.defaultFontPixelSize
                 elide: Text.ElideRight
                 visible: root.text
                 Accessible.ignored: true // base class sets this text on root already
                 transformOrigin: Item.Left
-                scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.06 : 1.0
+                scale: ((root.activeFocus || root.hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1.06 : 1.0
                 Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
             }
             QQC2.Label {
@@ -169,12 +178,12 @@ T.SwitchDelegate {
                 Layout.fillWidth: true
                 text: root.description
                 font.pixelSize: root.smallDescription ? 14 : Units.defaultFontPixelSize
-                color: Kirigami.Theme.disabledTextColor
+                color: root.focusBackgroundActive ? root.focusSecondaryContentColor : Kirigami.Theme.disabledTextColor
                 visible: root.description !== ''
                 elide: Text.ElideRight
                 wrapMode: Text.Wrap
                 transformOrigin: Item.Left
-                scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.06 : 1.0
+                scale: ((root.activeFocus || root.hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1.06 : 1.0
                 Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
             }
         }
@@ -184,7 +193,7 @@ T.SwitchDelegate {
             focusPolicy: Qt.NoFocus // provided by delegate
             Layout.leftMargin: Units.horizontalSpacing
             Layout.alignment: Qt.AlignVCenter
-            scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.12 : 1.0
+            scale: ((root.activeFocus || root.hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1.12 : 1.0
             Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
 
             enabled: root.enabled
@@ -197,6 +206,92 @@ T.SwitchDelegate {
             leftPadding: 0
             rightPadding: 0
             bottomPadding: 0
+
+            // Mirrors the org.kde.desktop SwitchIndicator so normal switches
+            // keep the stock look, but swaps to an inverted high-contrast
+            // palette while the bright-accent focus wash is active.
+            indicator: Item {
+                id: switchIndicator
+
+                readonly property bool inverted: root.focusBrightAccent
+                readonly property color baseBackgroundColor: switchIndicator.inverted ? "#ffffff" : Kirigami.Theme.backgroundColor
+                readonly property color baseTextColor: switchIndicator.inverted ? "#000000" : Kirigami.Theme.textColor
+                readonly property color accentColor: switchIndicator.inverted ? "#000000" : Kirigami.Theme.highlightColor
+                readonly property color hoverColor: switchIndicator.inverted ? "#000000" : Kirigami.Theme.hoverColor
+
+                readonly property color switchBorderColor: switchItem.checked ? switchIndicator.accentColor : switchIndicator.handleBorderColor
+                readonly property color handleColor: switchIndicator.baseBackgroundColor
+                readonly property color handleBorderColor: (switchItem.hovered || switchItem.visualFocus)
+                    ? switchIndicator.hoverColor
+                    : (switchIndicator.inverted
+                        ? Qt.rgba(0, 0, 0, 0.45)
+                        : Kirigami.ColorUtils.linearInterpolation(switchIndicator.baseBackgroundColor,
+                                                                   switchIndicator.baseTextColor,
+                                                                   Kirigami.Theme.frameContrast))
+
+                function blendBackgroundWithTextColorWithRatio(factor: double): color {
+                    return Qt.tint(switchIndicator.baseTextColor,
+                                   Qt.alpha(switchIndicator.baseBackgroundColor, factor));
+                }
+
+                implicitWidth: implicitHeight * 2
+                implicitHeight: Kirigami.Units.gridUnit
+                x: switchItem.leftPadding + (switchItem.availableWidth - width) / 2
+                y: switchItem.topPadding + Math.round((switchItem.availableHeight - height) / 2)
+                layer.enabled: switchItem.opacity < 1.0
+
+                Kirigami.Theme.colorSet: Kirigami.Theme.Button
+                Kirigami.Theme.inherit: false
+
+                Rectangle {
+                    id: inactive
+
+                    anchors {
+                        fill: parent
+                        topMargin: Math.floor(parent.height / 6)
+                        bottomMargin: Math.floor(parent.height / 6)
+                    }
+
+                    radius: Math.round(height / 2)
+                    color: switchIndicator.inverted
+                        ? root.focusWashColor
+                        : switchIndicator.blendBackgroundWithTextColorWithRatio(0.9)
+                    border.color: switchIndicator.switchBorderColor
+                }
+
+                Rectangle {
+                    anchors {
+                        left: inactive.left
+                        top: inactive.top
+                        bottom: inactive.bottom
+                        right: handle.right
+                    }
+
+                    radius: inactive.radius
+                    color: switchIndicator.inverted ? "transparent" : Qt.alpha(switchIndicator.accentColor, 0.5)
+                }
+
+                Rectangle {
+                    id: handle
+
+                    x: Math.max(0, Math.min(parent.width - width, switchItem.visualPosition * parent.width - (width / 2)))
+
+                    anchors {
+                        top: parent.top
+                        bottom: parent.bottom
+                    }
+
+                    width: height
+                    radius: Math.floor(width / 2)
+                    color: switchIndicator.handleColor
+                    border.color: switchIndicator.handleBorderColor
+
+                    Behavior on x {
+                        enabled: !switchItem.pressed && Kirigami.Units.shortDuration > 0
+                        SmoothedAnimation { duration: Kirigami.Units.shortDuration }
+                    }
+                }
+            }
 
             onToggled: root.toggled()
             onClicked: root.clicked()
@@ -214,7 +309,7 @@ T.SwitchDelegate {
             implicitWidth: visible ? root.trailing.implicitWidth : 0
             contentItem: root.trailing
             transformOrigin: Item.Right
-            scale: (root.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.08 : 1.0
+            scale: ((root.activeFocus || root.hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1.08 : 1.0
             Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
         }
     }

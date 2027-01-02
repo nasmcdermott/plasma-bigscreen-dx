@@ -46,6 +46,7 @@ public:
 
     Q_INVOKABLE void openSettings(QString module = QString{});
     Q_INVOKABLE void openSearch();
+    Q_INVOKABLE bool openLaunchpad(const QString &pluginId);
     Q_INVOKABLE void openTasks();
     Q_INVOKABLE void openHomeOverlay();
     Q_INVOKABLE void toggleLauncherGrid();

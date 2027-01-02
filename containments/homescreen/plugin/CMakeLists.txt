@@ -34,6 +34,26 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.kde.biglauncher.xml DESTINATION ${
 kcoreaddons_add_plugin(org.kde.bigscreen.homescreen INSTALL_NAMESPACE "plasma/applets")
 target_sources(org.kde.bigscreen.homescreen PRIVATE ${homescreen_SRCS})
 
+
+find_package(PlasmaQuick REQUIRED)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(KF6Package REQUIRED)
+
+add_executable(plasma-bigscreen-launchpad-host launchpadhost.cpp)
+target_link_libraries(plasma-bigscreen-launchpad-host
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Widgets
+    Qt6::Qml
+    Qt6::Quick
+    KF6::CoreAddons
+    KF6::I18n
+    KF6::Package
+    Plasma::Plasma
+    Plasma::PlasmaQuick
+)
+install(TARGETS plasma-bigscreen-launchpad-host ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+
 find_package(LibTaskManager REQUIRED)
 
 target_link_libraries(org.kde.bigscreen.homescreen

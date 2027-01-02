@@ -17,6 +17,12 @@ Item {
     signal backRequested()
     signal widgetSelected(string pluginName)
 
+    function setSearchText(text) {
+        searchField.text = text;
+        widgetExplorer.widgetsModel.searchTerm = text;
+        widgetList.currentIndex = widgetList.count > 0 ? 0 : -1;
+    }
+
     function focusFirstWidget() {
         if (widgetList.count > 0) {
             widgetList.currentIndex = Math.max(0, widgetList.currentIndex);
@@ -84,7 +90,7 @@ Item {
 
                 QQC2.Label {
                     Layout.fillWidth: true
-                    text: i18n("Select a widget, then move its preview into position on your home screen")
+                    text: i18n("Select a widget, then move its preview anywhere above the rows on your home screen")
                     color: Kirigami.Theme.disabledTextColor
                 }
             }
@@ -118,6 +124,7 @@ Item {
                 model: widgetExplorer.widgetsModel
                 currentIndex: count > 0 ? 0 : -1
                 keyNavigationEnabled: false
+                highlightMoveDuration: 0
 
                 onCountChanged: {
                     if (count === 0) {
@@ -134,6 +141,18 @@ Item {
                     }
                     currentIndex = Math.max(0, Math.min(count - 1, currentIndex + delta));
                     positionViewAtIndex(currentIndex, ListView.Contain);
+                    // Keep the focused row on screen immediately even when
+                    // holding the remote D-pad; no delayed scroll animation.
+                    const item = itemAtIndex(currentIndex);
+                    if (item) {
+                        const itemTop = item.y;
+                        const margin = Math.min(Kirigami.Units.gridUnit, height / 4);
+                        if (itemTop < contentY + margin) {
+                            contentY = Math.max(0, Math.min(Math.max(0, contentHeight - height), itemTop - margin));
+                        } else if (itemTop + item.height > contentY + height - margin) {
+                            contentY = Math.max(0, Math.min(Math.max(0, contentHeight - height), itemTop + item.height - height + margin));
+                        }
+                    }
                 }
 
                 Keys.onUpPressed: event => {
@@ -178,6 +197,8 @@ Item {
                     description: isSupported ? description : unsupportedMessage
                     leading: Kirigami.Icon {
                         source: widgetDelegate.decoration
+                        color: widgetDelegate.focusBackgroundActive ? widgetDelegate.focusContentColor : Kirigami.Theme.textColor
+                        isMask: widgetDelegate.focusBrightAccent && Bigscreen.IconUtils.isMonochrome(widgetDelegate.decoration)
                         implicitWidth: Kirigami.Units.iconSizes.large
                         implicitHeight: Kirigami.Units.iconSizes.large
                     }

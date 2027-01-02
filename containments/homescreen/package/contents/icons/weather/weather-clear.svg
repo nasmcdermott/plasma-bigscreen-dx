@@ -1,20 +1,6 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="48" height="48">
- <defs>
-  <linearGradient id="0">
-   <stop stop-color="#faffa5"/>
-   <stop offset="1" stop-color="#edf573"/>
-  </linearGradient>
-  <linearGradient id="1">
-   <stop stop-color="#f0ff01"/>
-   <stop offset="1" stop-color="#ff9701"/>
-  </linearGradient>
-  <linearGradient xlink:href="#1" id="2" y1="502.798" x2="0" y2="582.79797" gradientUnits="userSpaceOnUse"/>
-  <linearGradient xlink:href="#0" id="3" y1="507.798" x2="0" y2="547.79797" gradientUnits="userSpaceOnUse"/>
- </defs>
- <metadata/>
- <g transform="translate(-384.57143,-499.798)">
-  <rect width="39.999973" height="39.999996" x="388.57141" y="503.798" ry="19.999987" fill="url(#2)" rx="19.999986"/>
-  <rect width="34.00007" height="34.00009" x="391.57135" y="506.79794" fill="url(#3)" rx="17.00004"/>
- </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <g fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="32" cy="32" r="9.5"/>
+    <path d="M 49 32 L 57 32 M 44.02 44.02 L 49.68 49.68 M 32 49 L 32 57 M 19.98 44.02 L 14.32 49.68 M 15 32 L 7 32 M 19.98 19.98 L 14.32 14.32 M 32 15 L 32 7 M 44.02 19.98 L 49.68 14.32"/>
+  </g>
 </svg>

@@ -43,10 +43,20 @@ T.ItemDelegate {
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
     background: DelegateBackground {
+        id: delegateBackground
         control: root
         raisedBackground: root.raisedBackground
         alternateBackgroundColor: true
     }
+
+    readonly property bool focusBackgroundActive: delegateBackground.hasAccentBackground
+    readonly property bool focusBrightAccent: delegateBackground.brightAccent && delegateBackground.hasAccentBackground
+    readonly property color focusContentColor: delegateBackground.contentColor
+    readonly property color focusSecondaryContentColor: delegateBackground.secondaryContentColor
+
+    // Whether a theme icon should be masked to the inverted focus color on a
+    // bright accent. Full-colour artwork delegates can opt out.
+    property bool maskIconOnFocus: true
 
     icon {
         width: Kirigami.Units.iconSizes.medium

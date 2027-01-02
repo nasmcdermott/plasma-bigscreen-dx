@@ -13,10 +13,19 @@ import org.kde.bigscreen as Bigscreen
 QQC2.TextField {
     id: root
 
+    hoverEnabled: true
+
     background: DelegateBackground {
+        id: delegateBackground
         control: root
         alternateBackgroundColor: true
     }
+
+    readonly property bool focusBackgroundActive: delegateBackground.hasAccentBackground
+    readonly property color focusContentColor: delegateBackground.contentColor
+    readonly property color focusSecondaryContentColor: delegateBackground.secondaryContentColor
+    color: focusBackgroundActive ? focusContentColor : Kirigami.Theme.textColor
+    placeholderTextColor: focusBackgroundActive ? focusSecondaryContentColor : Kirigami.Theme.disabledTextColor
 
     topPadding: Kirigami.Units.gridUnit
     bottomPadding: Kirigami.Units.gridUnit

@@ -47,8 +47,8 @@ Bigscreen.ItemDelegate {
         }
     }
     opacity: 1 - closeFactor
-    scale: (activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.05 : 1.0
-    z: (activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1 : 0
+    scale: ((activeFocus || hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1.05 : 1.0
+    z: ((activeFocus || hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1 : 0
     Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
 
     onClicked: {
@@ -72,13 +72,16 @@ Bigscreen.ItemDelegate {
                 Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
                 implicitWidth: Kirigami.Units.iconSizes.medium
                 implicitHeight: Kirigami.Units.iconSizes.medium
+                color: root.focusBackgroundActive ? root.focusContentColor : Kirigami.Theme.textColor
                 source: model.decoration
+                isMask: root.focusBrightAccent && Bigscreen.IconUtils.isMonochrome(model.decoration)
             }
 
             QQC2.Label {
                 Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 text: model.AppName
+                color: root.focusBackgroundActive ? root.focusContentColor : Kirigami.Theme.textColor
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 font.pixelSize: Bigscreen.Units.defaultFontPixelSize
@@ -96,7 +99,9 @@ Bigscreen.ItemDelegate {
                 Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
                 implicitWidth: Kirigami.Units.iconSizes.medium
                 implicitHeight: Kirigami.Units.iconSizes.medium
+                color: root.focusBackgroundActive ? root.focusContentColor : Kirigami.Theme.textColor
                 source: "tab-close"
+                isMask: root.focusBrightAccent && Bigscreen.IconUtils.isMonochrome("tab-close")
             }
 
             QQC2.Label {
@@ -105,6 +110,7 @@ Bigscreen.ItemDelegate {
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 text: i18n("Hold to close…")
+                color: root.focusBackgroundActive ? root.focusContentColor : Kirigami.Theme.textColor
                 font.pixelSize: Bigscreen.Units.defaultFontPixelSize
             }
         }

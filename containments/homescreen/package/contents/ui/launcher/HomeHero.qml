@@ -195,6 +195,7 @@ Item {
     }
     function tileArtFor(storageId, title, orientation) {
         appArtworkRevision; // dependency for direct delegate bindings
+        cacheVersion; // re-evaluate after async SGDB tiles resolve or overrides change
         const portrait = orientation === "portrait";
         const o = storageId ? appOverride(storageId) : null;
         if (o) {

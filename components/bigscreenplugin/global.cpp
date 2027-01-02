@@ -166,6 +166,11 @@ void Global::handleScreenshotMetaDataReceived(const QVariantMap &metadata, int f
     watcher->setFuture(QtConcurrent::run(readImage, fd, metadata));
 }
 
+void Global::requestHomeFocus()
+{
+    Q_EMIT homeFocusRequested();
+}
+
 void Global::swapSession()
 {
     if (!QProcess::startDetached(QStringLiteral("plasma-bigscreen-swap-session"), {})) {

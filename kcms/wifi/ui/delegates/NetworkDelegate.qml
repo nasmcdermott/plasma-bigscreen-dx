@@ -38,6 +38,8 @@ Bigscreen.ButtonDelegate {
         implicitWidth: Kirigami.Units.iconSizes.medium
         implicitHeight: Kirigami.Units.iconSizes.medium
         source: 'checkmark'
+        color: delegate.focusBackgroundActive ? delegate.focusContentColor : Kirigami.Theme.textColor
+        isMask: delegate.focusBrightAccent && Bigscreen.IconUtils.isMonochrome("checkmark")
     }
 
     function itemText() {

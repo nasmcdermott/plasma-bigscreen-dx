@@ -12,11 +12,13 @@
 #include "webbrowseroptionmodel.h"
 #include <KQuickConfigModule>
 #include <KSharedConfig>
+#include <QColor>
 #include <QObject>
 #include <QString>
 #include <QVariant>
 
 class ColorSchemeListModel;
+class LaunchpadOptionModel;
 class ThemeListModel;
 
 class BigscreenSettings : public KQuickConfigModule
@@ -29,7 +31,10 @@ class BigscreenSettings : public KQuickConfigModule
     Q_PROPERTY(QDate currentDate READ currentDate WRITE setCurrentDate NOTIFY currentDateChanged)
     Q_PROPERTY(bool useNtp READ useNtp WRITE setUseNtp NOTIFY useNtpChanged)
     Q_PROPERTY(WebBrowserOptionModel *webBrowserOptionModel READ webBrowserOptionModel CONSTANT)
+    Q_PROPERTY(LaunchpadOptionModel *launchpadOptionModel READ launchpadOptionModel CONSTANT)
+    Q_PROPERTY(QString searchLauncherApp READ searchLauncherApp WRITE setSearchLauncherApp NOTIFY searchLauncherAppChanged)
     Q_PROPERTY(QString accentColor READ accentColor NOTIFY accentColorChanged)
+    Q_PROPERTY(int colorsRevision READ colorsRevision NOTIFY colorsChanged)
     Q_PROPERTY(ThemeListModel *iconThemeListModel READ iconThemeListModel CONSTANT)
     Q_PROPERTY(ThemeListModel *plasmaStyleListModel READ plasmaStyleListModel CONSTANT)
     Q_PROPERTY(ThemeListModel *cursorThemeListModel READ cursorThemeListModel CONSTANT)
@@ -43,9 +48,17 @@ public:
 
     ColorSchemeListModel *colorSchemeListModel();
     WebBrowserOptionModel *webBrowserOptionModel();
+    LaunchpadOptionModel *launchpadOptionModel();
+    QString searchLauncherApp() const;
+    Q_INVOKABLE void setSearchLauncherApp(const QString &storageId);
 
     QString accentColor() const;
     Q_INVOKABLE void setAccentColor(const QString &color);
+    int colorsRevision() const;
+    Q_INVOKABLE QString colorValue(const QString &key) const;
+    Q_INVOKABLE void setColorValue(const QString &key, const QString &color);
+    Q_INVOKABLE void resetColorValue(const QString &key);
+    Q_INVOKABLE void resetCustomColors();
     ThemeListModel *iconThemeListModel();
     ThemeListModel *plasmaStyleListModel();
     ThemeListModel *cursorThemeListModel();
@@ -86,6 +99,20 @@ public Q_SLOTS:
     bool settingsDefaultOrder();
     void setSettingsDefaultOrder(bool defaultOrder);
 
+    bool screenLockEnabled();
+    void setScreenLockEnabled(bool enabled);
+    int screenLockTimeoutMinutes();
+    void setScreenLockTimeoutMinutes(int minutes);
+    bool lockOnResume();
+    void setLockOnResume(bool enabled);
+    bool requirePasswordOnUnlock();
+    void setRequirePasswordOnUnlock(bool enabled);
+
+    bool turnOffScreenWhenIdle();
+    void setTurnOffScreenWhenIdle(bool enabled);
+    int turnOffScreenTimeoutMinutes();
+    void setTurnOffScreenTimeoutMinutes(int minutes);
+
     void saveTimeZone(const QString &newtimezone);
 
     bool useNtp();
@@ -105,7 +132,9 @@ public Q_SLOTS:
 
 Q_SIGNALS:
     void colorSchemeNameChanged();
+    void searchLauncherAppChanged();
     void accentColorChanged();
+    void colorsChanged();
     void timeFormatChanged();
     void twentyFourChanged();
     void useNtpChanged();
@@ -113,6 +142,14 @@ Q_SIGNALS:
     void currentDateChanged();
 
 private:
+    void installBundledColorSchemes();
+    QString querySearchLauncherApp() const;
+    void applyAccentRoles(const QColor &accent);
+    void restoreAccentFromScheme();
+    void applyStoredCustomColorOverrides();
+    void notifyPaletteChanged();
+    void bumpColorsRevision();
+
     KSharedConfigPtr m_config;
     KSharedConfigPtr m_settingsAppConfig;
     QString m_colorSchemeName;
@@ -121,12 +158,15 @@ private:
     ThemeListModel *m_plasmaStyleListModel;
     ThemeListModel *m_cursorThemeListModel;
     QString m_accentColor;
+    int m_colorsRevision = 0;
 
     QTime m_currentTime;
     QDate m_currentDate;
     bool m_useNtp;
 
     WebBrowserOptionModel *m_webBrowserOptionModel;
+    LaunchpadOptionModel *m_launchpadOptionModel;
+    QString m_searchLauncherApp;
 };
 
 #endif // BIGSCREENSETTINGS_H

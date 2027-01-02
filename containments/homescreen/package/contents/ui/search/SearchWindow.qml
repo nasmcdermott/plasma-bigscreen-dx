@@ -30,9 +30,16 @@ Window {
     function showOverlay() {
         queryField.clear();
         root.showFullScreen();
+        root.requestActivate();
     }
 
     function hideOverlay() {
+        root.close();
+    }
+
+    function hideOverlayImmediately() {
+        opacityAnim.stop();
+        windowContents.opacity = 0;
         root.close();
     }
 

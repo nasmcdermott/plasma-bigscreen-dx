@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # dx: plasma-keyboard preview kit
 #
-# Rebuilds plasma-keyboard with the dx patches (centered candidate strip +
-# predictive en_US input method), installs it user-space, and wires up the
+# Rebuilds plasma-keyboard with the dx patches (centered candidate strip,
+# predictive en_US input method, and press-and-hold backspace auto-repeat),
+# installs it user-space, and wires up the
 # KWin / style / launch overrides. Everything lives under $HOME; nothing
 # RPM-owned is modified, so uninstalling = deleting the installed dirs and
 # restoring the two config lines.

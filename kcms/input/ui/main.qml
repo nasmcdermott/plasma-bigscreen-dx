@@ -232,6 +232,7 @@ Bigscreen.ScrollablePage {
                     text: Math.round(kcm.pointerStep) === kcm.pointerStep
                           ? Math.round(kcm.pointerStep).toString()
                           : kcm.pointerStep.toFixed(1)
+                    color: cursorSpeedDelegate.focusBackgroundActive ? cursorSpeedDelegate.focusContentColor : Kirigami.Theme.textColor
                     font.pixelSize: Bigscreen.Units.defaultFontPixelSize
                 }
             }

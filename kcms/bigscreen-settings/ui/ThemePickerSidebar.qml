@@ -33,6 +33,38 @@ Bigscreen.SidebarOverlay {
 
     openFocusItem: themeView
 
+    // Mouse wheel steps the focused theme so the preview, check mark and
+    // keyboard focus always stay in sync with what is visible.
+    function scrollThemes(angleY, pixelY) {
+        // Three entries per physical wheel notch (120 units) so long lists
+        // stay quick, and a sensible height in pixels for touchpads/high-res
+        // wheels (120 px = one notch equivalent).
+        let units = 0;
+        if (angleY !== 0) {
+            units = -angleY / 120 * 3;
+        } else if (pixelY !== 0) {
+            units = -pixelY / 40;
+        }
+        if (units === 0) {
+            return;
+        }
+        themeView.wheelAccumulator += units;
+        while (Math.abs(themeView.wheelAccumulator) >= 1.0) {
+            const step = themeView.wheelAccumulator > 0 ? 1 : -1;
+            themeView.wheelAccumulator -= step;
+            const target = Math.max(0, Math.min(themeView.count - 1, themeView.currentIndex + step));
+            if (target < 0 || target >= themeView.count) {
+                themeView.wheelAccumulator = 0;
+                break;
+            }
+            themeView.currentIndex = target;
+            themeView.positionViewAtIndex(target, ListView.Contain);
+        }
+        if (!themeView.activeFocus) {
+            themeView.forceActiveFocus();
+        }
+    }
+
     Connections {
         target: root
         function onOpened() {
@@ -85,6 +117,8 @@ Bigscreen.SidebarOverlay {
 
         ListView {
             id: themeView
+            property bool customWheelScroll: true
+            property real wheelAccumulator: 0
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
@@ -95,6 +129,14 @@ Bigscreen.SidebarOverlay {
             highlightMoveDuration: 0
 
             Keys.onLeftPressed: root.close()
+
+            WheelHandler {
+                blocking: true
+                onWheel: function(event) {
+                    root.scrollThemes(event.angleDelta.y, event.pixelDelta.y);
+                    event.accepted = true;
+                }
+            }
 
             delegate: Bigscreen.ButtonDelegate {
                 id: themeDelegate
@@ -108,6 +150,8 @@ Bigscreen.SidebarOverlay {
                     implicitWidth: Kirigami.Units.iconSizes.smallMedium
                     implicitHeight: implicitWidth
                     source: "dialog-positive"
+                    color: themeDelegate.focusBackgroundActive ? themeDelegate.focusContentColor : Kirigami.Theme.textColor
+                    isMask: themeDelegate.focusBrightAccent && Bigscreen.IconUtils.isMonochrome("dialog-positive")
                     visible: root.currentTheme === model.themeIdRole
                 }
 

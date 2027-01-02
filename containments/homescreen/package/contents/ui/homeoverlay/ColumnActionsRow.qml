@@ -8,13 +8,16 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
 import org.kde.plasma.plasmoid
-import org.kde.plasma.networkmanagement as PlasmaNM
 import org.kde.plasma.private.volume
+
+import ".."
 
 RowLayout {
     id: actionsRow
+    property var iconTextToolTip: actionsIconTextToolTip
     signal closeRequested()
     signal screenshotRequested()
+    signal powerRequested()
 
     Layout.fillWidth: true
     Layout.bottomMargin: Kirigami.Units.largeSpacing
@@ -31,9 +34,8 @@ RowLayout {
         id: screenshotButton
         flat: true
         icon.name: "view-fullscreen-symbolic"
+        focusLabel: i18n("Screenshot")
 
-        QQC2.ToolTip.visible: focus
-        QQC2.ToolTip.text: i18n("Screenshot")
         KeyNavigation.right: audioButton
 
         onClicked: {
@@ -45,9 +47,8 @@ RowLayout {
     Bigscreen.Button {
         id: audioButton
         flat: true
+        focusLabel: i18n("Audio")
 
-        QQC2.ToolTip.visible: focus
-        QQC2.ToolTip.text: i18n("Audio")
         KeyNavigation.right: wifiButton
 
         readonly property string dummyOutputName: "auto_null"
@@ -72,15 +73,15 @@ RowLayout {
     Bigscreen.Button {
         id: wifiButton
         flat: true
-        icon.name: connectionIconProvider.connectionIcon
+        icon.name: networkStatus.connectionIcon
+        focusLabel: i18n("Wi-Fi")
 
-        QQC2.ToolTip.visible: focus
-        QQC2.ToolTip.text: i18n("Wi-Fi")
         KeyNavigation.right: shutdownButton
         onClicked: Plasmoid.openSettings("kcm_mediacenter_wifi")
 
-        PlasmaNM.ConnectionIcon {
-            id: connectionIconProvider
+        // Async replacement for PlasmaNM.ConnectionIcon (see Wifi.qml).
+        Bigscreen.NetworkStatus {
+            id: networkStatus
         }
     }
 
@@ -88,19 +89,16 @@ RowLayout {
         id: shutdownButton
         flat: true
         icon.name: Bigscreen.Global.launchReason === "swap" ? "window-close" : "system-shutdown"
-
-        QQC2.ToolTip.visible: focus
-        QQC2.ToolTip.text: i18n("Shutdown")
+        focusLabel: i18n("Shutdown")
 
         onClicked: (event)=> {
-            if (Bigscreen.Global.launchReason === "swap") {
-                Bigscreen.Global.swapSession();
-            } else {
-                // Prompt all since we don't have any other way of doing it.
-                Bigscreen.Global.promptLogoutGreeter("promptAll");
-            }
+            actionsRow.powerRequested();
         }
     }
 
     Item { Layout.fillWidth: true }
+
+    IconTextToolTip {
+        id: actionsIconTextToolTip
+    }
 }

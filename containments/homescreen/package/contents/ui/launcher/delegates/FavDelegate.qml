@@ -47,7 +47,6 @@ IconDelegate {
         if (Plasmoid.applicationListModel.isApplicationRunning(parent.modelData.ApplicationStorageIdRole)) {
             Plasmoid.applicationListModel.maximizeApplication(parent.modelData.ApplicationStorageIdRole);
         } else {
-            Plasmoid.showAppLaunchScreen(delegate.text, delegate.icon.name.length > 0 ? delegate.icon.name : model.decoration);
             Plasmoid.applicationListModel.runApplication(parent.modelData.ApplicationStorageIdRole);
         }
     }

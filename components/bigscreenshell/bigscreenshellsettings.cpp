@@ -25,6 +25,10 @@ BigscreenShellSettings::BigscreenShellSettings(QObject *parent)
             Q_EMIT useLinkRedirectorChanged();
             Q_EMIT defaultBrowserChanged();
             Q_EMIT reduceMotionChanged();
+            Q_EMIT focusZoomEnabledChanged();
+            Q_EMIT focusBackgroundEnabledChanged();
+            Q_EMIT keepHomeScreenVisibleInQuickSettingsChanged();
+            Q_EMIT hidePowerMenuUserInfoChanged();
         }
     });
 }
@@ -136,6 +140,58 @@ void BigscreenShellSettings::setReduceMotion(bool reduceMotion)
 {
     auto group = KConfigGroup{m_config, GENERAL_CONFIG_GROUP};
     group.writeEntry("reduceMotion", reduceMotion, KConfigGroup::Notify);
+    m_config->sync();
+}
+
+bool BigscreenShellSettings::focusZoomEnabled() const
+{
+    auto group = KConfigGroup{m_config, GENERAL_CONFIG_GROUP};
+    return group.readEntry("focusZoomEnabled", true);
+}
+
+void BigscreenShellSettings::setFocusZoomEnabled(bool focusZoomEnabled)
+{
+    auto group = KConfigGroup{m_config, GENERAL_CONFIG_GROUP};
+    group.writeEntry("focusZoomEnabled", focusZoomEnabled, KConfigGroup::Notify);
+    m_config->sync();
+}
+
+bool BigscreenShellSettings::focusBackgroundEnabled() const
+{
+    auto group = KConfigGroup{m_config, GENERAL_CONFIG_GROUP};
+    return group.readEntry("focusBackgroundEnabled", true);
+}
+
+void BigscreenShellSettings::setFocusBackgroundEnabled(bool focusBackgroundEnabled)
+{
+    auto group = KConfigGroup{m_config, GENERAL_CONFIG_GROUP};
+    group.writeEntry("focusBackgroundEnabled", focusBackgroundEnabled, KConfigGroup::Notify);
+    m_config->sync();
+}
+
+bool BigscreenShellSettings::keepHomeScreenVisibleInQuickSettings() const
+{
+    auto group = KConfigGroup{m_config, GENERAL_CONFIG_GROUP};
+    return group.readEntry("keepHomeScreenVisibleInQuickSettings", false);
+}
+
+void BigscreenShellSettings::setKeepHomeScreenVisibleInQuickSettings(bool keepHomeScreenVisibleInQuickSettings)
+{
+    auto group = KConfigGroup{m_config, GENERAL_CONFIG_GROUP};
+    group.writeEntry("keepHomeScreenVisibleInQuickSettings", keepHomeScreenVisibleInQuickSettings, KConfigGroup::Notify);
+    m_config->sync();
+}
+
+bool BigscreenShellSettings::hidePowerMenuUserInfo() const
+{
+    auto group = KConfigGroup{m_config, GENERAL_CONFIG_GROUP};
+    return group.readEntry("hidePowerMenuUserInfo", false);
+}
+
+void BigscreenShellSettings::setHidePowerMenuUserInfo(bool hidePowerMenuUserInfo)
+{
+    auto group = KConfigGroup{m_config, GENERAL_CONFIG_GROUP};
+    group.writeEntry("hidePowerMenuUserInfo", hidePowerMenuUserInfo, KConfigGroup::Notify);
     m_config->sync();
 }
 

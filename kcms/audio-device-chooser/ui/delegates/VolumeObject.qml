@@ -13,6 +13,7 @@ import QtQuick.Controls as QQC2
 
 import org.kde.kirigami as Kirigami
 import org.kde.bigscreen as Bigscreen
+import org.kde.bigscreen.shell as BigscreenShell
 import org.kde.plasma.private.volume
 
 Bigscreen.ItemDelegate {
@@ -49,10 +50,10 @@ Bigscreen.ItemDelegate {
             maximumLineCount: 1
             font.pixelSize: Bigscreen.Units.defaultFontPixelSize
             elide: Text.ElideRight
-            color: Kirigami.Theme.textColor
+            color: root.focusBackgroundActive ? root.focusContentColor : Kirigami.Theme.textColor
             text: i18n("Adjust Volume")
             transformOrigin: Item.Left
-            scale: root.activeFocus ? 1.06 : 1.0
+            scale: ((root.activeFocus || root.hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1.06 : 1.0
             Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
         }
 
@@ -64,7 +65,9 @@ Bigscreen.ItemDelegate {
                 Layout.preferredHeight: Kirigami.Units.iconSizes.medium
                 Layout.preferredWidth: Kirigami.Units.iconSizes.medium
                 source: "audio-card"
-                scale: root.activeFocus ? 1.18 : 1.0
+                color: root.focusBackgroundActive ? root.focusContentColor : Kirigami.Theme.textColor
+                isMask: root.focusBrightAccent && Bigscreen.IconUtils.isMonochrome("audio-card")
+                scale: ((root.activeFocus || root.hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1.18 : 1.0
                 Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
             }
 
@@ -143,8 +146,9 @@ Bigscreen.ItemDelegate {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         text: i18nc("volume percentage", "%1%", Math.round(value / model.PulseAudio.NormalVolume * 100.0))
+                        color: root.focusBackgroundActive ? root.focusContentColor : Kirigami.Theme.textColor
                         font.pixelSize: Bigscreen.Units.defaultFontPixelSize
-                        scale: root.activeFocus ? 1.08 : 1.0
+                        scale: ((root.activeFocus || root.hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1.08 : 1.0
                         Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
                     }
                 }

@@ -92,6 +92,9 @@ public Q_SLOTS: // METHODS
     Q_SCRIPTABLE void setClockShowDate(const bool &clockShowDate);
     Q_SCRIPTABLE bool clockShowDateActive();
 
+    Q_SCRIPTABLE void setSearchLauncherApp(const QString &searchLauncherApp);
+    Q_SCRIPTABLE QString searchLauncherAppActive();
+
     Q_SCRIPTABLE void setAppArtwork(const QString &appId, const QVariantMap &artwork);
     Q_SCRIPTABLE void clearAppArtwork(const QString &appId);
     Q_SCRIPTABLE QVariantMap appArtwork(const QString &appId);
@@ -136,6 +139,7 @@ Q_SIGNALS: // SIGNALS
     Q_SCRIPTABLE void clockShowSecondsChanged(const bool &msgClockShowSeconds);
     Q_SCRIPTABLE void clockShowClockChanged(const bool &msgClockShowClock);
     Q_SCRIPTABLE void clockShowDateChanged(const bool &msgClockShowDate);
+    Q_SCRIPTABLE void searchLauncherAppChanged(const QString &msgSearchLauncherApp);
     void activateWallpaperSelectorRequested();
 
 private:

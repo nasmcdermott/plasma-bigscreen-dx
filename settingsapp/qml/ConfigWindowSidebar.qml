@@ -235,7 +235,7 @@ Rectangle {
                             return;
                         }
 
-                        openModule(modelData.kcmId);
+                        openModule(modelData.kcmId, searchField.text);
                     }
 
                     // Need a timer for listview to propagate model changes, otherwise the last kcm (ex. Wi-Fi) doesn't get selected

@@ -9,15 +9,20 @@
 #include "bigscreensettings.h"
 #include "appearancethemelistmodel.h"
 #include "colorschemelistmodel.h"
+#include "launchpadoptionmodel.h"
 #include "webbrowseroptionmodel.h"
 
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QColor>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
+#include <QHash>
+#include <QList>
 #include <QQuickItem>
 #include <QStandardPaths>
+#include <QtMath>
 
 #include <KAboutData>
 #include <KConfigGroup>
@@ -25,6 +30,125 @@
 #include <KPluginFactory>
 
 #include "timedated_interface.h"
+
+namespace {
+struct ColorTarget {
+    QString group;
+    QString key;
+};
+
+const QHash<QString, QList<ColorTarget>> &colorRoleTargets()
+{
+    static const QHash<QString, QList<ColorTarget>> roles = {
+        {QStringLiteral("windowBackground"),
+         {{QStringLiteral("Colors:Window"), QStringLiteral("BackgroundNormal")},
+          {QStringLiteral("Colors:Header"), QStringLiteral("BackgroundNormal")}}},
+        {QStringLiteral("viewBackground"),
+         {{QStringLiteral("Colors:View"), QStringLiteral("BackgroundNormal")}}},
+        {QStringLiteral("buttonBackground"),
+         {{QStringLiteral("Colors:Button"), QStringLiteral("BackgroundNormal")}}},
+        {QStringLiteral("text"),
+         {{QStringLiteral("Colors:Window"), QStringLiteral("ForegroundNormal")},
+          {QStringLiteral("Colors:View"), QStringLiteral("ForegroundNormal")},
+          {QStringLiteral("Colors:Button"), QStringLiteral("ForegroundNormal")},
+          {QStringLiteral("Colors:Tooltip"), QStringLiteral("ForegroundNormal")},
+          {QStringLiteral("Colors:Header"), QStringLiteral("ForegroundNormal")},
+          {QStringLiteral("Colors:Complementary"), QStringLiteral("ForegroundNormal")}}},
+        {QStringLiteral("secondaryText"),
+         {{QStringLiteral("Colors:Window"), QStringLiteral("ForegroundInactive")},
+          {QStringLiteral("Colors:View"), QStringLiteral("ForegroundInactive")},
+          {QStringLiteral("Colors:Button"), QStringLiteral("ForegroundInactive")},
+          {QStringLiteral("Colors:Tooltip"), QStringLiteral("ForegroundInactive")},
+          {QStringLiteral("Colors:Header"), QStringLiteral("ForegroundInactive")},
+          {QStringLiteral("Colors:Complementary"), QStringLiteral("ForegroundInactive")}}},
+    };
+    return roles;
+}
+
+const QStringList &standardColorSets()
+{
+    static const QStringList sets = {
+        QStringLiteral("Window"), QStringLiteral("View"), QStringLiteral("Button"),
+        QStringLiteral("Selection"), QStringLiteral("Tooltip"), QStringLiteral("Header"),
+        QStringLiteral("Complementary"),
+    };
+    return sets;
+}
+
+QString toRgb(const QColor &color)
+{
+    return QStringLiteral("%1,%2,%3").arg(color.red()).arg(color.green()).arg(color.blue());
+}
+
+QColor parseColorEntry(const QString &value)
+{
+    const QStringList parts = value.split(QLatin1Char(','));
+    if (parts.size() == 3) {
+        bool okR = false;
+        bool okG = false;
+        bool okB = false;
+        const int r = parts.at(0).trimmed().toInt(&okR);
+        const int g = parts.at(1).trimmed().toInt(&okG);
+        const int b = parts.at(2).trimmed().toInt(&okB);
+        if (okR && okG && okB) {
+            return QColor(r, g, b);
+        }
+    }
+    return QColor(value);
+}
+
+QColor readableForeground(const QColor &background)
+{
+    const auto linear = [](double channel) {
+        return channel <= 0.04045 ? channel / 12.92 : qPow((channel + 0.055) / 1.055, 2.4);
+    };
+    const double luminance = 0.2126 * linear(background.redF())
+        + 0.7152 * linear(background.greenF())
+        + 0.0722 * linear(background.blueF());
+    return luminance > 0.45 ? QColor(0, 0, 0) : QColor(255, 255, 255);
+}
+
+QColor blendColors(const QColor &background, const QColor &foreground, double foregroundAmount)
+{
+    const double backgroundAmount = 1.0 - foregroundAmount;
+    return QColor(qRound(background.red() * backgroundAmount + foreground.red() * foregroundAmount),
+                  qRound(background.green() * backgroundAmount + foreground.green() * foregroundAmount),
+                  qRound(background.blue() * backgroundAmount + foreground.blue() * foregroundAmount));
+}
+
+bool colorSetIsWritable(const KConfigGroup &group, const QString &entry)
+{
+    if (!group.exists()) {
+        return false;
+    }
+    if (!group.hasKey(QStringLiteral("BackgroundNormal"))) {
+        return false;
+    }
+    // Do not turn a partially-defined color set (for example a scheme that
+    // only provides a Header background) into a full custom set by writing
+    // text roles into it; KColorScheme would start preferring it over its
+    // parent set while most of its roles are missing.
+    if (entry.startsWith(QLatin1String("Foreground")) && !group.hasKey(QStringLiteral("ForegroundNormal"))) {
+        return false;
+    }
+    return true;
+}
+
+QString colorSchemeFileForName(const QString &scheme)
+{
+    if (scheme.isEmpty()) {
+        return {};
+    }
+    return QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+        QStringLiteral("color-schemes/%1.colors").arg(scheme));
+}
+
+QString currentColorSchemeFile(const KSharedConfigPtr &config)
+{
+    const QString scheme = KConfigGroup(config, QStringLiteral("General")).readEntry("ColorScheme", QStringLiteral("BreezeLight"));
+    return colorSchemeFileForName(scheme);
+}
+}
 
 BigscreenSettings::BigscreenSettings(QObject *parent, const KPluginMetaData &data)
     : KQuickConfigModule(parent, data)
@@ -34,6 +158,7 @@ BigscreenSettings::BigscreenSettings(QObject *parent, const KPluginMetaData &dat
     , m_plasmaStyleListModel(new ThemeListModel(ThemeListModel::PlasmaStyles, this))
     , m_cursorThemeListModel(new ThemeListModel(ThemeListModel::CursorThemes, this))
     , m_webBrowserOptionModel(new WebBrowserOptionModel(this))
+    , m_launchpadOptionModel(new LaunchpadOptionModel(this))
 {
     const QString settingsAppConfigPath = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
         + QStringLiteral("/plasma-bigscreen-dx/settingsapprc");
@@ -44,20 +169,46 @@ BigscreenSettings::BigscreenSettings(QObject *parent, const KPluginMetaData &dat
 
     qmlRegisterAnonymousType<ColorSchemeListModel>("ColorSchemeListModel", 1);
     qmlRegisterAnonymousType<ThemeListModel>("ThemeListModel", 1);
+    installBundledColorSchemes();
+    m_colorSchemeListModel->reload();
     loadColorSchemeName();
     KConfigGroup generalGroup(m_config, QStringLiteral("General"));
     m_accentColor = generalGroup.readEntry("AccentColor", QString());
+    if (!m_accentColor.isEmpty()) {
+        const QColor accentColor(m_accentColor);
+        if (accentColor.isValid()) {
+            applyAccentRoles(accentColor);
+        }
+    }
+    applyStoredCustomColorOverrides();
+    m_config->sync();
+    notifyPaletteChanged();
     connect(m_colorSchemeListModel, &ColorSchemeListModel::colorSchemeChanged, this, [this]() {
         loadColorSchemeName();
-        if (!m_accentColor.isEmpty()) {
-            setAccentColor(m_accentColor);
+        m_config->reparseConfiguration();
+        KConfigGroup general(m_config, QStringLiteral("General"));
+        QString accent = general.readEntry("AccentColor", QString());
+        if (accent.isEmpty() && !m_accentColor.isEmpty()) {
+            accent = m_accentColor;
+            general.writeEntry("AccentColor", accent, KConfigGroup::Notify);
         }
+        if (!accent.isEmpty()) {
+            const QColor accentColor(accent);
+            if (accentColor.isValid()) {
+                applyAccentRoles(accentColor);
+            }
+        }
+        applyStoredCustomColorOverrides();
+        m_config->sync();
+        notifyPaletteChanged();
+        bumpColorsRevision();
     });
 
     OrgFreedesktopTimedate1Interface timedateIface(QStringLiteral("org.freedesktop.timedate1"),
                                                    QStringLiteral("/org/freedesktop/timedate1"),
                                                    QDBusConnection::systemBus());
     m_useNtp = timedateIface.nTP();
+    m_searchLauncherApp = querySearchLauncherApp();
 }
 
 void BigscreenSettings::load()
@@ -69,9 +220,16 @@ void BigscreenSettings::load()
         m_accentColor = accent;
         Q_EMIT accentColorChanged();
     }
+    m_colorSchemeListModel->reload();
     m_iconThemeListModel->reload();
     m_plasmaStyleListModel->reload();
     m_cursorThemeListModel->reload();
+    const QString searchLauncher = querySearchLauncherApp();
+    if (searchLauncher != m_searchLauncherApp) {
+        m_searchLauncherApp = searchLauncher;
+        Q_EMIT searchLauncherAppChanged();
+    }
+    bumpColorsRevision();
 }
 
 BigscreenSettings::~BigscreenSettings() = default;
@@ -79,8 +237,31 @@ BigscreenSettings::~BigscreenSettings() = default;
 void BigscreenSettings::loadColorSchemeName()
 {
     m_config->reparseConfiguration();
-    KConfigGroup generalGroup(m_config, QStringLiteral("General"));
-    const QString colorSchemeName = generalGroup.readEntry("ColorScheme", QStringLiteral("BreezeLight"));
+
+    // The generated plasma-bigscreen config overlay pins ColorScheme
+    // immutable (to the profile default), so KConfig's cascade can report
+    // that stale name even after another scheme was applied. The actual
+    // applied scheme is tracked by ColorSchemeHash in the user's writable
+    // kdeglobals; match it against the installed scheme files first.
+    QString colorSchemeName;
+    const QString userKdeGlobals = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+        + QStringLiteral("/kdeglobals");
+    KConfig userConfig(userKdeGlobals, KConfig::SimpleConfig);
+    KConfigGroup userGeneral(&userConfig, QStringLiteral("General"));
+    colorSchemeName = m_colorSchemeListModel->schemeNameForHash(
+        userGeneral.readEntry("ColorSchemeHash", QString()));
+
+    if (colorSchemeName.isEmpty()) {
+        const QString hash = userGeneral.readEntry("ColorSchemeHash", QString());
+        if (!hash.isEmpty()) {
+            // Unknown hash (custom scheme no longer installed): don't fall
+            // back to the immutable overlay name and show a wrong check mark.
+            colorSchemeName = userGeneral.readEntry("ColorScheme", QString());
+        } else {
+            KConfigGroup generalGroup(m_config, QStringLiteral("General"));
+            colorSchemeName = generalGroup.readEntry("ColorScheme", QStringLiteral("BreezeLight"));
+        }
+    }
 
     if (colorSchemeName != m_colorSchemeName) {
         m_colorSchemeName = colorSchemeName;
@@ -98,56 +279,317 @@ QString BigscreenSettings::accentColor() const
     return m_accentColor;
 }
 
+int BigscreenSettings::colorsRevision() const
+{
+    return m_colorsRevision;
+}
+
+QString BigscreenSettings::colorValue(const QString &key) const
+{
+    m_config->reparseConfiguration();
+    if (key == QLatin1String("accent")) {
+        const QString accent = KConfigGroup(m_config, QStringLiteral("General")).readEntry("AccentColor", QString());
+        if (!accent.isEmpty()) {
+            const QColor color(accent);
+            if (color.isValid()) {
+                return color.name();
+            }
+        }
+        const QColor selectionBackground = parseColorEntry(
+            KConfigGroup(m_config, QStringLiteral("Colors:Selection")).readEntry("BackgroundNormal", QString()));
+        return selectionBackground.isValid() ? selectionBackground.name() : QStringLiteral("#3daee9");
+    }
+
+    const auto targets = colorRoleTargets().value(key);
+    for (const ColorTarget &target : targets) {
+        const KConfigGroup group(m_config, target.group);
+        if (!group.hasKey(target.key)) {
+            continue;
+        }
+        const QColor color = parseColorEntry(group.readEntry(target.key, QString()));
+        if (color.isValid()) {
+            return color.name();
+        }
+    }
+    return QString();
+}
+
+void BigscreenSettings::setColorValue(const QString &key, const QString &color)
+{
+    if (key == QLatin1String("accent")) {
+        setAccentColor(color);
+        return;
+    }
+    const QColor requested(color);
+    if (!requested.isValid()) {
+        return;
+    }
+    const auto targets = colorRoleTargets().value(key);
+    if (targets.isEmpty()) {
+        return;
+    }
+
+    m_config->reparseConfiguration();
+    const QString rgb = toRgb(requested);
+    bool changed = false;
+    for (const ColorTarget &target : targets) {
+        KConfigGroup group(m_config, target.group);
+        if (!colorSetIsWritable(group, target.key)) {
+            continue;
+        }
+        group.writeEntry(target.key, rgb, KConfigGroup::Notify);
+        changed = true;
+    }
+    if (!changed) {
+        return;
+    }
+    KConfigGroup overrides(m_config, QStringLiteral("BigscreenColors"));
+    overrides.writeEntry(key, requested.name(), KConfigGroup::Notify);
+    m_config->sync();
+    notifyPaletteChanged();
+    bumpColorsRevision();
+}
+
+void BigscreenSettings::resetColorValue(const QString &key)
+{
+    if (key == QLatin1String("accent")) {
+        setAccentColor(QString());
+        return;
+    }
+    const auto targets = colorRoleTargets().value(key);
+    if (targets.isEmpty()) {
+        return;
+    }
+    m_config->reparseConfiguration();
+    KConfigGroup overrides(m_config, QStringLiteral("BigscreenColors"));
+    if (overrides.hasKey(key)) {
+        overrides.deleteEntry(key);
+    }
+    const QString schemeFile = !m_colorSchemeName.isEmpty()
+        ? colorSchemeFileForName(m_colorSchemeName)
+        : currentColorSchemeFile(m_config);
+    KSharedConfigPtr schemeConfig;
+    if (!schemeFile.isEmpty()) {
+        schemeConfig = KSharedConfig::openConfig(schemeFile, KConfig::SimpleConfig);
+    }
+    for (const ColorTarget &target : targets) {
+        KConfigGroup group(m_config, target.group);
+        if (!group.exists() || !group.hasKey(QStringLiteral("BackgroundNormal"))) {
+            continue;
+        }
+        QString defaultValue;
+        if (schemeConfig) {
+            const KConfigGroup schemeGroup(schemeConfig, target.group);
+            if (schemeGroup.hasKey(target.key)) {
+                defaultValue = schemeGroup.readEntry(target.key, QString());
+            }
+        }
+        if (!defaultValue.isEmpty()) {
+            group.writeEntry(target.key, defaultValue, KConfigGroup::Notify);
+        } else {
+            group.deleteEntry(target.key);
+        }
+    }
+    m_config->sync();
+    notifyPaletteChanged();
+    bumpColorsRevision();
+}
+
+void BigscreenSettings::resetCustomColors()
+{
+    for (auto it = colorRoleTargets().constBegin(); it != colorRoleTargets().constEnd(); ++it) {
+        resetColorValue(it.key());
+    }
+    resetColorValue(QStringLiteral("accent"));
+}
+
+void BigscreenSettings::installBundledColorSchemes()
+{
+    const QString schemesDir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+        + QStringLiteral("/color-schemes");
+    QDir().mkpath(schemesDir);
+    QFile resource(QStringLiteral(":/BigscreenAMOLED.colors"));
+    if (!resource.open(QIODevice::ReadOnly)) {
+        return;
+    }
+    const QByteArray data = resource.readAll();
+    const QString destination = schemesDir + QStringLiteral("/BigscreenAMOLED.colors");
+    QFile existing(destination);
+    if (existing.open(QIODevice::ReadOnly) && existing.readAll() == data) {
+        existing.close();
+        return;
+    }
+    existing.close();
+    QFile target(destination);
+    if (!target.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        return;
+    }
+    target.write(data);
+    target.close();
+    QFile::setPermissions(destination,
+        QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+}
+
+void BigscreenSettings::applyAccentRoles(const QColor &accent)
+{
+    const QString rgb = toRgb(accent);
+    const QColor foreground = readableForeground(accent);
+    const QColor inactiveForeground = blendColors(accent, foreground, 0.72);
+    const QString foregroundRgb = toRgb(foreground);
+    const QString inactiveRgb = toRgb(inactiveForeground);
+
+    for (const QString &set : standardColorSets()) {
+        KConfigGroup group(m_config, QStringLiteral("Colors:") + set);
+        if (set != QLatin1String("Selection") && !colorSetIsWritable(group, QStringLiteral("ForegroundActive"))) {
+            continue;
+        }
+        group.writeEntry(QStringLiteral("DecorationFocus"), rgb, KConfigGroup::Notify);
+        group.writeEntry(QStringLiteral("DecorationHover"), rgb, KConfigGroup::Notify);
+        group.writeEntry(QStringLiteral("ForegroundActive"), rgb, KConfigGroup::Notify);
+        group.writeEntry(QStringLiteral("ForegroundLink"), rgb, KConfigGroup::Notify);
+        if (set == QLatin1String("Selection")) {
+            group.writeEntry(QStringLiteral("BackgroundNormal"), rgb, KConfigGroup::Notify);
+            group.writeEntry(QStringLiteral("BackgroundAlternate"), rgb, KConfigGroup::Notify);
+            group.writeEntry(QStringLiteral("ForegroundNormal"), foregroundRgb, KConfigGroup::Notify);
+            group.writeEntry(QStringLiteral("ForegroundInactive"), inactiveRgb, KConfigGroup::Notify);
+        }
+    }
+}
+
+void BigscreenSettings::restoreAccentFromScheme()
+{
+    const QString schemeFile = !m_colorSchemeName.isEmpty()
+        ? colorSchemeFileForName(m_colorSchemeName)
+        : currentColorSchemeFile(m_config);
+    if (schemeFile.isEmpty()) {
+        return;
+    }
+    KSharedConfigPtr schemeConfig = KSharedConfig::openConfig(schemeFile, KConfig::SimpleConfig);
+    static const QStringList accentKeys = {
+        QStringLiteral("DecorationFocus"), QStringLiteral("DecorationHover"),
+        QStringLiteral("ForegroundActive"), QStringLiteral("ForegroundLink"),
+    };
+    static const QStringList selectionKeys = {
+        QStringLiteral("BackgroundNormal"), QStringLiteral("BackgroundAlternate"),
+        QStringLiteral("ForegroundNormal"), QStringLiteral("ForegroundInactive"),
+    };
+    for (const QString &set : standardColorSets()) {
+        KConfigGroup target(m_config, QStringLiteral("Colors:") + set);
+        if (!target.exists()) {
+            continue;
+        }
+        const KConfigGroup source(schemeConfig, QStringLiteral("Colors:") + set);
+        for (const QString &key : accentKeys) {
+            if (source.hasKey(key)) {
+                target.writeEntry(key, source.readEntry(key, QString()), KConfigGroup::Notify);
+            } else {
+                target.deleteEntry(key);
+            }
+        }
+        if (set == QLatin1String("Selection")) {
+            for (const QString &key : selectionKeys) {
+                if (source.hasKey(key)) {
+                    target.writeEntry(key, source.readEntry(key, QString()), KConfigGroup::Notify);
+                } else {
+                    target.deleteEntry(key);
+                }
+            }
+        }
+    }
+}
+
+void BigscreenSettings::applyStoredCustomColorOverrides()
+{
+    const KConfigGroup overrides(m_config, QStringLiteral("BigscreenColors"));
+    for (auto it = colorRoleTargets().constBegin(); it != colorRoleTargets().constEnd(); ++it) {
+        if (!overrides.hasKey(it.key())) {
+            continue;
+        }
+        const QColor color(overrides.readEntry(it.key(), QString()));
+        if (!color.isValid()) {
+            continue;
+        }
+        const QString rgb = toRgb(color);
+        for (const ColorTarget &target : it.value()) {
+            KConfigGroup group(m_config, target.group);
+            if (!colorSetIsWritable(group, target.key)) {
+                continue;
+            }
+            group.writeEntry(target.key, rgb, KConfigGroup::Notify);
+        }
+    }
+}
+
+void BigscreenSettings::notifyPaletteChanged()
+{
+    QDBusMessage signal = QDBusMessage::createSignal(QStringLiteral("/KGlobalSettings"),
+        QStringLiteral("org.kde.KGlobalSettings"), QStringLiteral("notifyChange"));
+    signal << 0 << 0;
+    QDBusConnection::sessionBus().send(signal);
+}
+
+void BigscreenSettings::bumpColorsRevision()
+{
+    ++m_colorsRevision;
+    Q_EMIT colorsChanged();
+}
+
 void BigscreenSettings::setAccentColor(const QString &color)
 {
     m_config->reparseConfiguration();
     KConfigGroup generalGroup(m_config, QStringLiteral("General"));
-    KConfigGroup selectionGroup(m_config, QStringLiteral("Colors:Selection"));
+    QString normalized;
     if (color.isEmpty()) {
         generalGroup.deleteEntry("AccentColor");
-        const QString scheme = generalGroup.readEntry("ColorScheme", QStringLiteral("BreezeLight"));
-        const QString schemeFile = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
-            QStringLiteral("color-schemes/%1.colors").arg(scheme));
-        if (!schemeFile.isEmpty()) {
-            KSharedConfigPtr schemeConfig = KSharedConfig::openConfig(schemeFile, KConfig::SimpleConfig);
-            KConfigGroup schemeSelection(schemeConfig, QStringLiteral("Colors:Selection"));
-            static const QStringList keys = {
-                QStringLiteral("BackgroundNormal"), QStringLiteral("BackgroundAlternate"),
-                QStringLiteral("ForegroundNormal"), QStringLiteral("ForegroundActive"),
-                QStringLiteral("ForegroundInactive"), QStringLiteral("ForegroundLink"),
-                QStringLiteral("ForegroundNegative"), QStringLiteral("ForegroundNeutral"),
-                QStringLiteral("ForegroundPositive"), QStringLiteral("ForegroundVisited"),
-                QStringLiteral("DecorationFocus"), QStringLiteral("DecorationHover"),
-            };
-            for (const QString &key : keys) {
-                if (schemeSelection.hasKey(key)) {
-                    selectionGroup.writeEntry(key, schemeSelection.readEntry(key, QString()), KConfigGroup::Notify);
-                }
-            }
-        }
+        restoreAccentFromScheme();
     } else {
         const QColor accent(color);
         if (!accent.isValid()) {
             return;
         }
-        const QString rgb = QStringLiteral("%1,%2,%3").arg(accent.red()).arg(accent.green()).arg(accent.blue());
-        generalGroup.writeEntry("AccentColor", color, KConfigGroup::Notify);
-        selectionGroup.writeEntry("BackgroundNormal", rgb, KConfigGroup::Notify);
-        selectionGroup.writeEntry("BackgroundAlternate", rgb, KConfigGroup::Notify);
-        const bool light = accent.lightness() > 170;
-        const QString foreground = light ? QStringLiteral("0,0,0") : QStringLiteral("255,255,255");
-        selectionGroup.writeEntry("ForegroundNormal", foreground, KConfigGroup::Notify);
-        selectionGroup.writeEntry("ForegroundActive", foreground, KConfigGroup::Notify);
+        normalized = accent.name();
+        generalGroup.writeEntry(QStringLiteral("AccentColor"), normalized, KConfigGroup::Notify);
+        applyAccentRoles(accent);
     }
     m_config->sync();
-    QDBusMessage notify = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KGlobalSettings"),
-        QStringLiteral("/KGlobalSettings"), QString(), QStringLiteral("notifyChange"));
-    notify << 0 << 0;
-    QDBusConnection::sessionBus().send(notify);
-    if (m_accentColor != color) {
-        m_accentColor = color;
+    notifyPaletteChanged();
+    if (m_accentColor != normalized) {
+        m_accentColor = normalized;
         Q_EMIT accentColorChanged();
     }
+    bumpColorsRevision();
+}
+
+LaunchpadOptionModel *BigscreenSettings::launchpadOptionModel()
+{
+    return m_launchpadOptionModel;
+}
+
+QString BigscreenSettings::querySearchLauncherApp() const
+{
+    QDBusMessage msg = QDBusMessage::createMethodCall("org.kde.biglauncher", "/BigLauncher", "", "searchLauncherAppActive");
+    const QDBusMessage response = QDBusConnection::sessionBus().call(msg);
+    if (response.type() == QDBusMessage::ReplyMessage && !response.arguments().isEmpty()) {
+        return response.arguments().constFirst().toString();
+    }
+    return {};
+}
+
+QString BigscreenSettings::searchLauncherApp() const
+{
+    return m_searchLauncherApp;
+}
+
+void BigscreenSettings::setSearchLauncherApp(const QString &storageId)
+{
+    if (m_searchLauncherApp == storageId) {
+        return;
+    }
+    m_searchLauncherApp = storageId;
+    QDBusMessage msg = QDBusMessage::createMethodCall("org.kde.biglauncher", "/BigLauncher", "", "setSearchLauncherApp");
+    msg << storageId;
+    QDBusConnection::sessionBus().send(msg);
+    Q_EMIT searchLauncherAppChanged();
 }
 
 ThemeListModel *BigscreenSettings::iconThemeListModel()
@@ -292,6 +734,112 @@ void BigscreenSettings::setSettingsDefaultOrder(bool defaultOrder)
     KConfigGroup group(m_settingsAppConfig, QStringLiteral("Sidebar"));
     group.writeEntry("defaultOrder", defaultOrder);
     m_settingsAppConfig->sync();
+}
+
+
+namespace {
+KConfigGroup screenLockerDaemonGroup()
+{
+    KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("kscreenlockerrc"));
+    return KConfigGroup(config, QStringLiteral("Daemon"));
+}
+
+KConfigGroup powerDevilDisplayGroup()
+{
+    KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("powerdevilrc"));
+    return KConfigGroup(config, QStringLiteral("AC")).group(QStringLiteral("Display"));
+}
+
+void reparsePowerDevil()
+{
+    QDBusMessage msg = QDBusMessage::createMethodCall(QStringLiteral("org.kde.Solid.PowerManagement"),
+                                                      QStringLiteral("/org/kde/Solid/PowerManagement"),
+                                                      QStringLiteral("org.kde.Solid.PowerManagement"),
+                                                      QStringLiteral("reparseConfiguration"));
+    QDBusConnection::sessionBus().send(msg);
+}
+}
+
+bool BigscreenSettings::screenLockEnabled()
+{
+    return screenLockerDaemonGroup().readEntry("Autolock", true);
+}
+
+void BigscreenSettings::setScreenLockEnabled(bool enabled)
+{
+    screenLockerDaemonGroup().writeEntry("Autolock", enabled);
+    KSharedConfig::openConfig(QStringLiteral("kscreenlockerrc"))->syncNow();
+}
+
+int BigscreenSettings::screenLockTimeoutMinutes()
+{
+    const double minutes = screenLockerDaemonGroup().readEntry("Timeout", 5.0);
+    return qBound(0, qRound(minutes), 120);
+}
+
+void BigscreenSettings::setScreenLockTimeoutMinutes(int minutes)
+{
+    screenLockerDaemonGroup().writeEntry("Timeout", double(qBound(0, minutes, 120)));
+    KSharedConfig::openConfig(QStringLiteral("kscreenlockerrc"))->syncNow();
+}
+
+bool BigscreenSettings::lockOnResume()
+{
+    return screenLockerDaemonGroup().readEntry("LockOnResume", true);
+}
+
+void BigscreenSettings::setLockOnResume(bool enabled)
+{
+    screenLockerDaemonGroup().writeEntry("LockOnResume", enabled);
+    KSharedConfig::openConfig(QStringLiteral("kscreenlockerrc"))->syncNow();
+}
+
+bool BigscreenSettings::requirePasswordOnUnlock()
+{
+    return screenLockerDaemonGroup().readEntry("RequirePassword", true);
+}
+
+void BigscreenSettings::setRequirePasswordOnUnlock(bool enabled)
+{
+    screenLockerDaemonGroup().writeEntry("RequirePassword", enabled);
+    KSharedConfig::openConfig(QStringLiteral("kscreenlockerrc"))->syncNow();
+}
+
+bool BigscreenSettings::turnOffScreenWhenIdle()
+{
+    return powerDevilDisplayGroup().readEntry("TurnOffDisplayWhenIdle", false);
+}
+
+void BigscreenSettings::setTurnOffScreenWhenIdle(bool enabled)
+{
+    KConfigGroup group = powerDevilDisplayGroup();
+    group.writeEntry("TurnOffDisplayWhenIdle", enabled);
+    if (enabled) {
+        const int timeoutSec = group.readEntry("TurnOffDisplayIdleTimeoutSec", -1);
+        if (timeoutSec <= 0) {
+            group.writeEntry("TurnOffDisplayIdleTimeoutSec", 15 * 60);
+        }
+    }
+    KSharedConfig::openConfig(QStringLiteral("powerdevilrc"))->syncNow();
+    reparsePowerDevil();
+}
+
+int BigscreenSettings::turnOffScreenTimeoutMinutes()
+{
+    const int timeoutSec = powerDevilDisplayGroup().readEntry("TurnOffDisplayIdleTimeoutSec", -1);
+    return timeoutSec > 0 ? qBound(1, qRound(double(timeoutSec) / 60.0), 120) : 0;
+}
+
+void BigscreenSettings::setTurnOffScreenTimeoutMinutes(int minutes)
+{
+    KConfigGroup group = powerDevilDisplayGroup();
+    const int clamped = qBound(0, minutes, 120);
+    group.writeEntry("TurnOffDisplayIdleTimeoutSec", clamped > 0 ? clamped * 60 : -1);
+    if (clamped > 0) {
+        group.writeEntry("TurnOffDisplayWhenIdle", true);
+    }
+    KSharedConfig::openConfig(QStringLiteral("powerdevilrc"))->syncNow();
+    reparsePowerDevil();
 }
 
 bool BigscreenSettings::useHeroGradients()

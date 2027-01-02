@@ -11,6 +11,7 @@ import org.kde.kirigami as Kirigami
 
 import "delegates" as Delegates
 import org.kde.bigscreen as Bigscreen
+import org.kde.bigscreen.shell as BigscreenShell
 
 FocusScope {
     id: root
@@ -22,6 +23,11 @@ FocusScope {
     property var gateIsLocked: null
     property var heroApi: null
     readonly property real firstRowTop: view.y + view.topMargin
+
+    function rehomeFocus() {
+        root.forceActiveFocus();
+        view.forceActiveFocus();
+    }
 
     onFocusChanged: {
         if (focus) view.forceActiveFocus();
@@ -71,7 +77,7 @@ FocusScope {
         preferredHighlightBegin: topMargin
         preferredHighlightEnd: topMargin + cellHeight
         highlight: Item {}
-        highlightMoveDuration: Kirigami.Units.veryLongDuration
+        highlightMoveDuration: BigscreenShell.Settings.reduceMotion ? 0 : Kirigami.Units.shortDuration
 
         cellWidth: root.width / root.columns
         cellHeight: cardHeight + Kirigami.Units.gridUnit * 3 + Kirigami.Units.largeSpacing * 2
@@ -81,6 +87,7 @@ FocusScope {
         readonly property int cardHeight: Math.round(cardWidth * 0.625)
         delegate: Delegates.AppDelegate {
             property var modelData: typeof model !== "undefined" ? model : null
+            heroApi: root.heroApi
             launchGate: root.launchGate
             gateIsLocked: root.gateIsLocked
             onLongClick: root.optionsRequested({

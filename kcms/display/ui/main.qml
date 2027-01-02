@@ -67,7 +67,7 @@ Bigscreen.ScrollablePage {
                 updateIndex();
             }
 
-            KeyNavigation.down: enabledDelegate
+            KeyNavigation.down: enabledDelegate.visible ? enabledDelegate : modeDelegate
         }
 
         QQC2.Label {
@@ -129,6 +129,56 @@ Bigscreen.ScrollablePage {
                 });
             }
 
+            KeyNavigation.down: rotationDelegate
+        }
+
+        Bigscreen.ComboBoxDelegate {
+            id: rotationDelegate
+            text: i18n("Orientation")
+            icon.name: "transform-rotate"
+            model: kcm.displayModel.selectedDisplayRotationOptions
+            enabled: kcm.displayModel.selectedDisplayEnabled
+            currentIndex: kcm.displayModel.selectedDisplayRotation
+
+            onActivated: {
+                const oldRotation = kcm.displayModel.selectedDisplayRotation;
+                if (currentIndex === oldRotation) {
+                    return;
+                }
+                kcm.displayModel.selectedDisplayRotation = currentIndex;
+                kcm.displayModel.syncDisplayOptions();
+
+                confirmDialog.confirm(rotationDelegate, () => {
+                    kcm.displayModel.selectedDisplayRotation = oldRotation;
+                    kcm.displayModel.syncDisplayOptions();
+                    rotationDelegate.currentIndex = oldRotation;
+                });
+            }
+
+            Connections {
+                target: kcm.displayModel
+                function onSelectedDisplayRotationChanged() {
+                    rotationDelegate.currentIndex = kcm.displayModel.selectedDisplayRotation;
+                }
+            }
+
+            KeyNavigation.down: hdrDelegate.visible ? hdrDelegate : scaleDelegate
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: hdrDelegate
+            text: i18n("HDR")
+            description: i18n("High Dynamic Range")
+            visible: kcm.displayModel.selectedDisplayHdrSupported
+            enabled: kcm.displayModel.selectedDisplayEnabled
+            checked: kcm.displayModel.selectedDisplayHdrEnabled
+
+            onClicked: {
+                kcm.displayModel.selectedDisplayHdrEnabled = checked;
+                kcm.displayModel.syncDisplayOptions();
+                checked = Qt.binding(() => kcm.displayModel.selectedDisplayHdrEnabled);
+            }
+
             KeyNavigation.down: scaleDelegate
         }
 
@@ -177,6 +227,81 @@ Bigscreen.ScrollablePage {
                         kcm.displayModel.syncDisplayOptions();
                     });
                 }
+            }
+
+            KeyNavigation.down: nightLightDelegate
+        }
+
+        QQC2.Label {
+            text: i18n("Night Light")
+            font.pixelSize: Bigscreen.Units.headingFontPixelSize
+            Layout.topMargin: Kirigami.Units.gridUnit
+            Layout.bottomMargin: Kirigami.Units.smallSpacing
+        }
+
+        Bigscreen.SwitchDelegate {
+            id: nightLightDelegate
+            text: i18n("Enable Night Light")
+            description: i18n("Warm the screen color temperature to reduce blue light")
+            icon.name: "redshift-status-on"
+            checked: kcm.displayModel.nightLightEnabled
+
+            onClicked: {
+                kcm.displayModel.nightLightEnabled = checked;
+                checked = Qt.binding(() => kcm.displayModel.nightLightEnabled);
+            }
+
+            KeyNavigation.down: nightLightTemperatureDelegate
+        }
+
+        Bigscreen.ButtonDelegate {
+            id: nightLightTemperatureDelegate
+            text: i18n("Night Light warmth")
+            description: i18nc("Color temperature in kelvin", "%1 K", kcm.displayModel.nightLightTemperature)
+            icon.name: "color-management"
+            enabled: kcm.displayModel.nightLightEnabled
+
+            onClicked: {
+                nightLightDialog.open();
+            }
+
+            KeyNavigation.down: nightLightDelegate
+
+            Bigscreen.Dialog {
+                id: nightLightDialog
+                title: i18n("Night Light warmth")
+                standardButtons: Bigscreen.Dialog.Ok | Bigscreen.Dialog.Cancel
+                openFocusItem: contentItem
+
+                contentItem: Bigscreen.ButtonDelegate {
+                    Keys.onLeftPressed: nightLightSlider.decrease()
+                    Keys.onRightPressed: nightLightSlider.increase()
+                    KeyNavigation.down: nightLightDialog.footer
+
+                    contentItem: RowLayout {
+                        spacing: Kirigami.Units.smallSpacing
+
+                        QQC2.Slider {
+                            id: nightLightSlider
+                            Layout.fillWidth: true
+                            from: 1700
+                            to: 6500
+                            stepSize: 100
+                            value: kcm.displayModel.nightLightTemperature
+                            snapMode: QQC2.Slider.SnapAlways
+                        }
+
+                        QQC2.Label {
+                            text: i18nc("Color temperature in kelvin", "%1 K", Math.round(nightLightSlider.value))
+                            font.pixelSize: Bigscreen.Units.defaultFontPixelSize
+                        }
+                    }
+                }
+
+                onAccepted: {
+                    kcm.displayModel.nightLightTemperature = Math.round(nightLightSlider.value);
+                }
+                onClosed: nightLightTemperatureDelegate.forceActiveFocus()
             }
         }
 

@@ -94,7 +94,7 @@
         "Name[zh_CN]": "系统",
         "Name[zh_TW]": "系統"
     },
-    "X-KDE-Keywords": "theme, look, feel, homescreen, appearance, system, clock, clock size, clock thickness, clock weight, clock letter spacing, show seconds, show date, date, weather, color scheme, accent color, highlight color, icon theme, icons, plasma style, desktop theme, cursor theme, pointer, wallpaper blur, colored tiles, hero gradients, gradients, hero, reduce motion, accessibility, animations, focus zoom, icon zoom, window decorations, navigation sounds, navigation rumble, power inhibition, link redirector, default web browser, timezone, time zone, date and time, shortcuts",
+    "X-KDE-Keywords": "theme, look, feel, homescreen, appearance, system, clock, clock size, clock thickness, clock weight, clock letter spacing, show seconds, show date, date, weather, color scheme, amoled, dark, accent color, highlight color, focus ring, custom colors, window background, text color, focus background, focus wash, focus ring, ring only, icon theme, icons, plasma style, desktop theme, cursor theme, pointer, wallpaper blur, colored tiles, hero gradients, gradients, hero, reduce motion, accessibility, animations, focus zoom, icon zoom, window decorations, navigation sounds, navigation rumble, power inhibition, link redirector, default web browser, timezone, time zone, date and time, shortcuts, quick settings, keep home screen, home screen visible, wallpaper, overlay",
     "X-KDE-Keywords[ar]": "سمة,منظر,شكل",
     "X-KDE-Keywords[az]": "theme, look, feel,mövzu,xarici görünüş,hissetmə,vidjetlər növü",
     "X-KDE-Keywords[bg]": "тема, външен вид, облик",

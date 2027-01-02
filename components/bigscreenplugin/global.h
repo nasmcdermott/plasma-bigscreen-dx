@@ -32,6 +32,10 @@ public:
     Q_INVOKABLE void swapSession();
     Q_INVOKABLE void switchToDesktop();
     Q_INVOKABLE void takeScreenshot();
+    Q_INVOKABLE void requestHomeFocus();
+
+Q_SIGNALS:
+    void homeFocusRequested();
 
 private:
     void handleScreenshotMetaDataReceived(const QVariantMap &metadata, int fd);

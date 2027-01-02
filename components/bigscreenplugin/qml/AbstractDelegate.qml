@@ -40,8 +40,9 @@ QQC2.ItemDelegate {
     property int baseRadius: Kirigami.Units.cornerRadius
     property bool handleKeyReturnAsClick: true
 
-    z: (isCurrent && !BigscreenShell.Settings.reduceMotion) ? 2 : 0
-    scale: (isCurrent && !BigscreenShell.Settings.reduceMotion) ? 1.05 : 1.0
+    hoverEnabled: true
+    z: ((isCurrent || hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 2 : 0
+    scale: ((isCurrent || hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1.05 : 1.0
     Behavior on scale {
         NumberAnimation {
             duration: Kirigami.Units.shortDuration

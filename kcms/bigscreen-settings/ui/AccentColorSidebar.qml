@@ -76,7 +76,8 @@ Bigscreen.SidebarOverlay {
 
     function openCustom() {
         const startColor = root.currentAccentColor;
-        root.customHue = Math.max(0, Math.min(359, Math.round(startColor.hsvHue * 360)));
+        const startHue = startColor.hsvHue;
+        root.customHue = isNaN(startHue) ? 0 : Math.max(0, Math.min(359, Math.round(startHue * 360)));
         root.customSaturation = Math.max(0, Math.min(100, Math.round(startColor.hsvSaturation * 100)));
         root.customBrightness = Math.max(0, Math.min(100, Math.round(startColor.hsvValue * 100)));
         root.editingCustom = true;
@@ -100,6 +101,39 @@ Bigscreen.SidebarOverlay {
 
     openFocusItem: accentView
 
+    function scrollAccents(angleY, pixelY) {
+        if (root.editingCustom) {
+            return;
+        }
+        // Three entries per physical wheel notch (120 units) so long lists
+        // stay quick, and a sensible height in pixels for touchpads/high-res
+        // wheels (120 px = one notch equivalent).
+        let units = 0;
+        if (angleY !== 0) {
+            units = -angleY / 120 * 3;
+        } else if (pixelY !== 0) {
+            units = -pixelY / 40;
+        }
+        if (units === 0) {
+            return;
+        }
+        accentView.wheelAccumulator += units;
+        while (Math.abs(accentView.wheelAccumulator) >= 1.0) {
+            const step = accentView.wheelAccumulator > 0 ? 1 : -1;
+            accentView.wheelAccumulator -= step;
+            const target = Math.max(0, Math.min(accentView.count - 1, accentView.currentIndex + step));
+            if (target < 0 || target >= accentView.count) {
+                accentView.wheelAccumulator = 0;
+                break;
+            }
+            accentView.currentIndex = target;
+            accentView.positionViewAtIndex(target, ListView.Contain);
+        }
+        if (!accentView.activeFocus) {
+            accentView.forceActiveFocus();
+        }
+    }
+
     Connections {
         target: root
         function onOpened() {
@@ -122,6 +156,8 @@ Bigscreen.SidebarOverlay {
 
             ListView {
                 id: accentView
+                property bool customWheelScroll: true
+                property real wheelAccumulator: 0
                 anchors.fill: parent
                 visible: !root.editingCustom
                 clip: true
@@ -132,6 +168,14 @@ Bigscreen.SidebarOverlay {
                 highlightMoveDuration: 0
 
                 Keys.onLeftPressed: root.close()
+
+                WheelHandler {
+                    blocking: true
+                    onWheel: function(event) {
+                        root.scrollAccents(event.angleDelta.y, event.pixelDelta.y);
+                        event.accepted = true;
+                    }
+                }
 
                 delegate: Bigscreen.ButtonDelegate {
                     id: accentDelegate
@@ -192,6 +236,14 @@ Bigscreen.SidebarOverlay {
                 anchors.fill: parent
                 visible: root.editingCustom
                 spacing: Kirigami.Units.smallSpacing
+
+                onVisibleChanged: {
+                    if (visible) {
+                        Qt.callLater(function() {
+                            hueRow.forceActiveFocus();
+                        });
+                    }
+                }
 
                 Rectangle {
                     Layout.fillWidth: true

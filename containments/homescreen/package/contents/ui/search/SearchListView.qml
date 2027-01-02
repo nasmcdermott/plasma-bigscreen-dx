@@ -94,6 +94,8 @@ Milou.ResultsView {
 
         leading: Kirigami.Icon {
             source: model.decoration
+            color: delegate.focusBackgroundActive ? delegate.focusContentColor : Kirigami.Theme.textColor
+            isMask: delegate.focusBrightAccent && Bigscreen.IconUtils.isMonochrome(model.decoration)
             implicitWidth: Kirigami.Units.iconSizes.large
             implicitHeight: Kirigami.Units.iconSizes.large
         }

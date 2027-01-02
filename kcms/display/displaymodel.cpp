@@ -7,7 +7,13 @@
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QDBusPendingCall>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QDebug>
+#include <KConfigGroup>
+#include <KLocalizedString>
+#include <KSharedConfig>
 #include <QProcess>
 
 #include <algorithm>
@@ -27,7 +33,14 @@ DisplayModel::DisplayModel(QObject *parent)
         Q_EMIT selectedDisplayEnabledChanged();
         Q_EMIT selectedDisplayScaleChanged();
         Q_EMIT selectedDisplayModeChanged();
+        Q_EMIT selectedDisplayRotationChanged();
+        Q_EMIT selectedDisplayHdrEnabledChanged();
     });
+
+    KConfigGroup nightLightGroup(KSharedConfig::openConfig(QStringLiteral("kwinrc")), QStringLiteral("NightColor"));
+    m_nightLightEnabled = nightLightGroup.readEntry("Active", false);
+    m_nightLightMode = nightLightGroup.readEntry("Mode", 1);
+    m_nightLightTemperature = nightLightGroup.readEntry("NightTemperature", 4500);
 
     connect(KScreen::ConfigMonitor::instance(), &KScreen::ConfigMonitor::configurationChanged, this, &DisplayModel::loadDisplayInformation);
     loadDisplayInformation();
@@ -212,6 +225,136 @@ void DisplayModel::setSelectedDisplayMode(const QString &modeName)
             return;
         }
     }
+}
+
+int DisplayModel::selectedDisplayRotation() const
+{
+    auto display = selectedDisplay();
+    if (!display) {
+        return 0;
+    }
+    switch (display->rotation()) {
+    case KScreen::Output::Right:
+        return 1;
+    case KScreen::Output::Inverted:
+        return 2;
+    case KScreen::Output::Left:
+        return 3;
+    default:
+        return 0;
+    }
+}
+
+void DisplayModel::setSelectedDisplayRotation(int rotation)
+{
+    auto display = selectedDisplay();
+    if (!display) {
+        return;
+    }
+    KScreen::Output::Rotation kscreenRotation = KScreen::Output::None;
+    switch (rotation) {
+    case 1:
+        kscreenRotation = KScreen::Output::Right;
+        break;
+    case 2:
+        kscreenRotation = KScreen::Output::Inverted;
+        break;
+    case 3:
+        kscreenRotation = KScreen::Output::Left;
+        break;
+    default:
+        kscreenRotation = KScreen::Output::None;
+        break;
+    }
+    if (display->rotation() == kscreenRotation) {
+        return;
+    }
+    display->setRotation(kscreenRotation);
+    Q_EMIT selectedDisplayRotationChanged();
+}
+
+QStringList DisplayModel::selectedDisplayRotationOptions() const
+{
+    return {
+        i18n("Normal (0°)"),
+        i18n("90° clockwise"),
+        i18n("180°"),
+        i18n("90° counterclockwise"),
+    };
+}
+
+bool DisplayModel::selectedDisplayHdrSupported() const
+{
+    auto display = selectedDisplay();
+    if (!display) {
+        return false;
+    }
+    return display->capabilities().testFlag(KScreen::Output::Capability::HighDynamicRange);
+}
+
+bool DisplayModel::selectedDisplayHdrEnabled() const
+{
+    auto display = selectedDisplay();
+    return display && display->isHdrEnabled();
+}
+
+void DisplayModel::setSelectedDisplayHdrEnabled(bool enabled)
+{
+    auto display = selectedDisplay();
+    if (!display || display->isHdrEnabled() == enabled) {
+        return;
+    }
+    display->setHdrEnabled(enabled);
+    Q_EMIT selectedDisplayHdrEnabledChanged();
+}
+
+bool DisplayModel::nightLightEnabled() const
+{
+    return m_nightLightEnabled;
+}
+
+void DisplayModel::setNightLightEnabled(bool enabled)
+{
+    if (m_nightLightEnabled == enabled) {
+        return;
+    }
+    writeNightLightConfig(enabled, m_nightLightTemperature);
+}
+
+int DisplayModel::nightLightTemperature() const
+{
+    return m_nightLightTemperature;
+}
+
+void DisplayModel::setNightLightTemperature(int temperature)
+{
+    const int clamped = qBound(1700, temperature, 6500);
+    if (m_nightLightTemperature == clamped) {
+        return;
+    }
+    writeNightLightConfig(m_nightLightEnabled, clamped);
+}
+
+void DisplayModel::writeNightLightConfig(bool enabled, int temperature)
+{
+    KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
+    KConfigGroup group(config, QStringLiteral("NightColor"));
+    group.writeEntry("Active", enabled);
+    group.writeEntry("Mode", m_nightLightMode);
+    group.writeEntry("NightTemperature", temperature);
+    config->syncNow();
+
+    m_nightLightEnabled = enabled;
+    m_nightLightTemperature = temperature;
+    Q_EMIT nightLightChanged();
+
+    // Ask KWin to reload its configuration immediately.
+    QDBusMessage message = QDBusMessage::createMethodCall(
+        QStringLiteral("org.kde.KWin"),
+        QStringLiteral("/KWin"),
+        QStringLiteral("org.kde.KWin"),
+        QStringLiteral("reconfigure"));
+    QDBusConnection::sessionBus().asyncCall(message);
 }
 
 void DisplayModel::syncDisplayOptions()

@@ -24,6 +24,10 @@ import "search" as Search
 
 ContainmentItem {
     id: root
+
+    // Consistent, comfortable mouse-wheel scrolling for every Flickable in
+    // the home process (home grid, overlay, widget browser, tasks, search).
+    Bigscreen.WheelScroller {}
     Layout.minimumWidth: Screen.desktopAvailableWidth
     Layout.minimumHeight: Screen.desktopAvailableHeight * 0.6
 
@@ -32,12 +36,133 @@ ContainmentItem {
     property string pendingWidgetPlacementPlugin: ""
     property int placingAppletId: -1
     property bool placingNewWidget: false
+    property bool placingHeaderItem: false
+    property bool pendingReplaceBuiltInClock: false
+    property bool pendingClockWasVisible: false
+    property bool homeReturnPending: false
+    property bool focusHomeForce: false
+    property bool focusHomeRehome: false
+    property int focusHomeAttempts: 0
+
+    // Re-activate the shell window and put real keyboard/remote focus back on
+    // the home surface. Needed after minimizeAllTasks(), and after a shell
+    // restart while "Keep home screen visible in quick settings" is enabled:
+    // the home stays painted even when KWin has left no active window, which
+    // used to eat all arrow-key navigation.
+    Timer {
+        id: focusHomeTimer
+        interval: 180
+        repeat: false
+        onTriggered: root.ensureHomeFocus(root.focusHomeForce, root.focusHomeRehome)
+    }
+
+    function anyOverlaySurfaceVisible() {
+        return homeOverlayWindow.visible
+            || (searchWindow !== null && searchWindow.visible)
+            || (favsManagerWindowView !== null && favsManagerWindowView.visible);
+    }
+
+    // Whether an application window (Discover, Settings, ...) is open on
+    // screen. Those own the keyboard/remote while they are not minimized;
+    // closing a shell overlay over one of them must hand focus back to the
+    // app instead of activating the home window.
+    function appWindowOnScreen() {
+        for (let i = 0; i < tasksModel.count; ++i) {
+            const modelIndex = tasksModel.makeModelIndex(i);
+            if (tasksModel.data(modelIndex, TaskManager.AbstractTasksModel.IsWindow)
+                    && !tasksModel.data(modelIndex, TaskManager.AbstractTasksModel.IsMinimized)
+                    && !tasksModel.data(modelIndex, TaskManager.AbstractTasksModel.SkipTaskbar)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function ensureHomeFocus(force, rehome) {
+        if (rehome === true) {
+            focusHomeRehome = true;
+        }
+        // The quick-settings power button hides the overlay and then hands
+        // focus to the logout greeter. Do not re-activate home in that gap:
+        // the repeated focus timer would otherwise pull focus back from the
+        // greeter a few milliseconds after it opens, closing it immediately.
+        if (homeOverlayWindow && homeOverlayWindow.powerMenuPending) {
+            focusHomeAttempts = 0;
+            focusHomeTimer.stop();
+            return;
+        }
+        // Never steal keyboard focus from a shell surface. Visible overlays
+        // own focus until they close (the buttons/windows themselves restore
+        // home focus when they go away).
+        if (root.anyOverlaySurfaceVisible()) {
+            focusHomeAttempts = 0;
+            focusHomeTimer.stop();
+            return;
+        }
+        // An open app window owns input; leaving quick settings (or starting
+        // the shell) on top of an app must not pull focus back into the
+        // launcher. returnToHome() passes force=true because it explicitly
+        // minimizes every app window first.
+        if (!force && root.appWindowOnScreen()) {
+            focusHomeForce = false;
+            focusHomeAttempts = 0;
+            focusHomeTimer.stop();
+            return;
+        }
+        if (root.Window.window && !root.Window.window.active) {
+            root.Window.window.requestActivate();
+        }
+        if (homeScreen.Window.active) {
+            focusHomeForce = false;
+            focusHomeRehome = false;
+            focusHomeAttempts = 0;
+            homeScreen.ensureFocus(rehome === true);
+        } else if (focusHomeAttempts < 25) {
+            focusHomeAttempts += 1;
+            focusHomeTimer.restart();
+        } else {
+            focusHomeForce = false;
+        }
+    }
+
+    function returnToHome() {
+        root.homeReturnPending = true;
+        if (homeScreen.placementActive) {
+            homeScreen.finishPlacement(false);
+        }
+        if (homeOverlayWindow.visible) {
+            homeOverlayWindow.hideOverlayImmediately();
+        }
+        if (searchWindow !== null && searchWindow.visible) {
+            searchWindow.hideOverlayImmediately();
+        }
+        if (favsManagerWindowView !== null && favsManagerWindowView.visible) {
+            favsManagerWindowView.hideOverlayImmediately();
+        }
+        tasksModel.minimizeAllTasks();
+        homeScreen.showLauncherHome();
+        focusHomeAttempts = 0;
+        focusHomeForce = true;
+        ensureHomeFocus(true, true);
+        if (!root.Window.active) {
+            focusHomeTimer.restart();
+        }
+        Qt.callLater(() => {
+            root.homeReturnPending = false;
+        });
+    }
 
     function configureWallpaper() {
         Plasmoid.internalAction("configure").trigger();
     }
 
     function activateHome() {
+        if ((searchWindow !== null && searchWindow.visible)
+                || (favsManagerWindowView !== null && favsManagerWindowView.visible)
+                || homeScreen.gridViewActive) {
+            root.returnToHome();
+            return;
+        }
         if (homeOverlayWindow.visible) {
             homeOverlayWindow.hideOverlay();
         } else {
@@ -78,6 +203,9 @@ ContainmentItem {
         }
         function onShowWeatherLocationChanged(showWeatherLocation) {
             Plasmoid.configuration.showWeatherLocation = showWeatherLocation;
+        }
+        function onSearchLauncherAppChanged(searchLauncherApp) {
+            Plasmoid.configuration.searchLauncherApp = searchLauncherApp;
         }
         function onShowHeroChanged(showHero) {
             Plasmoid.configuration.showHero = showHero;
@@ -120,8 +248,34 @@ ContainmentItem {
         }
     }
 
+    function configuredSearchLauncher() {
+        const value = Plasmoid.configuration.searchLauncherApp;
+        return value ? String(value) : "";
+    }
+
+    function openConfiguredSearch() {
+        const launcherApp = root.configuredSearchLauncher();
+        if (homeOverlayWindow.visible) {
+            homeOverlayWindow.hideOverlay();
+        }
+        if (favsManagerWindowView !== null && favsManagerWindowView.visible) {
+            favsManagerWindowView.hideOverlayImmediately();
+        }
+        if (launcherApp !== "") {
+            if (searchWindow.visible) {
+                searchWindow.hideOverlay();
+            }
+            if (Plasmoid.openLaunchpad(launcherApp)) {
+                return;
+            }
+        }
+        searchWindow.showOverlay();
+    }
+
     function updateCursorShortcuts() {
         const anyShellSurface = root.placingAppletId >= 0
+            || root.placingHeaderItem
+            || homeScreen.placementActive
             || homeOverlayWindow.visible
             || (searchWindow !== null && searchWindow.visible)
             || (favsManagerWindowView !== null && favsManagerWindowView.visible);
@@ -150,18 +304,40 @@ ContainmentItem {
         }
 
         function onToggleHomeScreen() {
-            if (homeOverlayWindow.visible) {
-                homeOverlayWindow.hideOverlay();
-            }
-            tasksModel.minimizeAllTasks();
+            root.returnToHome();
         }
 
         function onToggleSearch() {
             if (searchWindow.visible) {
                 searchWindow.hideOverlay();
             } else {
-                searchWindow.showOverlay();
+                root.openConfiguredSearch();
             }
+        }
+    }
+
+    Connections {
+        target: Bigscreen.Global
+
+        function onHomeFocusRequested() {
+            root.focusHomeAttempts = 0;
+            root.focusHomeForce = true;
+            root.focusHomeRehome = true;
+            root.ensureHomeFocus(true, true);
+            if (!root.Window.active) {
+                focusHomeTimer.restart();
+            }
+        }
+    }
+
+    Connections {
+        target: tasksModel
+
+        function onCountChanged() {
+            if (root.anyOverlaySurfaceVisible() || root.appWindowOnScreen()) {
+                return;
+            }
+            Qt.callLater(() => root.ensureHomeFocus(false, true));
         }
     }
 
@@ -174,7 +350,7 @@ ContainmentItem {
         }
 
         function onOpenSearchRequested() {
-            searchWindow.showOverlay();
+            root.openConfiguredSearch();
         }
 
         function onOpenHomeOverlayRequested() {
@@ -195,6 +371,12 @@ ContainmentItem {
             if (root.pendingWidgetPlacementPlugin !== "" && applet.pluginName === root.pendingWidgetPlacementPlugin) {
                 root.pendingWidgetPlacementPlugin = "";
                 root.placingNewWidget = true;
+                if (root.pendingReplaceBuiltInClock) {
+                    root.pendingClockWasVisible = Plasmoid.configuration.clockShowClock !== false;
+                    if (root.pendingClockWasVisible) {
+                        Plasmoid.configuration.clockShowClock = false;
+                    }
+                }
                 root.startWidgetPlacement(applet.id);
             }
         }
@@ -208,7 +390,11 @@ ContainmentItem {
         target: ControllerHandler.ControllerHandlerStatus
 
         function onHomeActionRequested() {
-            root.activateHome();
+            if (root.anyOverlaySurfaceVisible() || homeScreen.gridViewActive) {
+                root.returnToHome();
+            } else {
+                root.activateHome();
+            }
         }
 
         function onSdlControllerAdded(name) {
@@ -252,12 +438,27 @@ ContainmentItem {
     Connections {
         target: favsManagerWindowView
         function onWidgetPlacementRequested(pluginName) {
+            root.pendingReplaceBuiltInClock = false;
+            root.pendingClockWasVisible = false;
+            root.pendingWidgetPlacementPlugin = pluginName;
+            favsManagerWindowView.hideOverlay();
+        }
+        function onWidgetClockPlacementRequested(pluginName) {
+            root.pendingReplaceBuiltInClock = true;
+            root.pendingClockWasVisible = false;
             root.pendingWidgetPlacementPlugin = pluginName;
             favsManagerWindowView.hideOverlay();
         }
         function onWidgetMoveRequested(appletId) {
             root.placingNewWidget = false;
+            root.pendingReplaceBuiltInClock = false;
+            root.pendingClockWasVisible = false;
             root.startWidgetPlacement(appletId);
+        }
+        function onHeaderItemMoveRequested(target) {
+            root.placingHeaderItem = true;
+            root.updateCursorShortcuts();
+            Qt.callLater(() => homeScreen.beginHeaderItemPlacement(target));
         }
     }
 
@@ -266,12 +467,19 @@ ContainmentItem {
         function onWidgetPlacementFinished(appletId, x, y, commit) {
             root.finishWidgetPlacement(appletId, x, y, commit);
         }
+        function onHeaderItemPlacementFinished(target, x, y, commit) {
+            root.placingHeaderItem = false;
+            root.updateCursorShortcuts();
+            if (!root.homeReturnPending) {
+                Qt.callLater(() => favsManagerWindowView.showOverlay());
+            }
+        }
     }
 
     // Trigger home overlay for back action
     BigscreenUI.BackHandler.onActivated: {
         Bigscreen.NavigationRumble.playNavigationRumble();
-        if (root.placingAppletId >= 0) {
+        if (homeScreen.placementActive) {
             homeScreen.finishPlacement(false);
         } else {
             homeOverlayWindow.showOverlay();
@@ -288,6 +496,10 @@ ContainmentItem {
         for (var i = 0; i < Plasmoid.applets.length; ++i) {
             root.addApplet(Plasmoid.applets[i]);
         }
+        // A shell restarted by systemd can start behind/minimized windows or
+        // with no active window when keepHomeScreenVisible is enabled.
+        Qt.callLater(() => root.ensureHomeFocus(false, true));
+        focusHomeTimer.restart();
     }
 
     function startWidgetPlacement(appletId) {
@@ -331,13 +543,20 @@ ContainmentItem {
             if (removeAction && removeAction.enabled) {
                 removeAction.trigger();
             }
+            if (root.pendingReplaceBuiltInClock && root.pendingClockWasVisible) {
+                Plasmoid.configuration.clockShowClock = true;
+            }
         }
 
         root.placingAppletId = -1;
         root.placingNewWidget = false;
+        root.pendingReplaceBuiltInClock = false;
+        root.pendingClockWasVisible = false;
         root.pendingWidgetPlacementPlugin = "";
         root.updateCursorShortcuts();
-        Qt.callLater(() => favsManagerWindowView.showOverlay());
+        if (!root.homeReturnPending) {
+            Qt.callLater(() => favsManagerWindowView.showOverlay());
+        }
     }
 
     function removeApplet(applet) {
@@ -370,11 +589,6 @@ ContainmentItem {
         }
     }
 
-    // Shell windows
-    StartupFeedbackWindow {
-        id: feedbackWindow
-    }
-
     Search.SearchWindow {
         id: searchWindow
     }
@@ -395,6 +609,26 @@ ContainmentItem {
         target: homeOverlayWindow
         function onVisibleChanged() {
             root.updateCursorShortcuts();
+            if (homeOverlayWindow.visible) {
+                focusHomeAttempts = 0;
+                focusHomeTimer.stop();
+            } else if (!homeOverlayWindow.powerMenuPending) {
+                Qt.callLater(() => root.ensureHomeFocus(false, true));
+            } else {
+                focusHomeAttempts = 0;
+                focusHomeTimer.stop();
+            }
+        }
+
+        function onPowerMenuPendingChanged() {
+            if (homeOverlayWindow.powerMenuPending) {
+                root.focusHomeAttempts = 0;
+                focusHomeTimer.stop();
+                return;
+            }
+            if (root.Window.active && !root.anyOverlaySurfaceVisible() && !root.appWindowOnScreen()) {
+                Qt.callLater(() => root.ensureHomeFocus(false, true));
+            }
         }
     }
 
@@ -402,6 +636,12 @@ ContainmentItem {
         target: searchWindow
         function onVisibleChanged() {
             root.updateCursorShortcuts();
+            if (searchWindow.visible) {
+                focusHomeAttempts = 0;
+                focusHomeTimer.stop();
+            } else {
+                Qt.callLater(() => root.ensureHomeFocus(false, true));
+            }
         }
     }
 
@@ -409,6 +649,47 @@ ContainmentItem {
         target: favsManagerWindowView
         function onVisibleChanged() {
             root.updateCursorShortcuts();
+            if (favsManagerWindowView.visible) {
+                focusHomeAttempts = 0;
+                focusHomeTimer.stop();
+            } else {
+                Qt.callLater(() => root.ensureHomeFocus(false, true));
+            }
+        }
+    }
+
+    // The shell window itself can regain active state (from an app window or
+    // from another shell surface) while activeFocusItem is stale. Always
+    // re-home to a live control when that happens; otherwise arrows/Enter can
+    // silently stop working until quick settings is opened and closed.
+    Connections {
+        target: root.Window.window
+        enabled: target !== null
+
+        function onActiveChanged() {
+            if (!root.Window.active) {
+                return;
+            }
+            if (homeOverlayWindow.powerMenuPending) {
+                return;
+            }
+            root.focusHomeAttempts = 0;
+            root.focusHomeForce = false;
+            root.ensureHomeFocus(false, true);
+        }
+
+        function onActiveFocusItemChanged() {
+            if (!root.Window.active || root.anyOverlaySurfaceVisible() || root.appWindowOnScreen()) {
+                return;
+            }
+            const item = root.Window.activeFocusItem;
+            // A QQC2.Popup (app options drawer, dialogs) lives in the window's
+            // overlay layer outside the homescreen item. That popup owns the
+            // focus while it is open; never pull focus back into the launcher.
+            if (item && !homeScreen.isDescendantOfRoot(item)) {
+                return;
+            }
+            Qt.callLater(() => root.ensureHomeFocus(false, false));
         }
     }
 
@@ -428,7 +709,9 @@ ContainmentItem {
     Loader {
         id: wallpaperBlurLoader
         anchors.fill: parent
-        active: Plasmoid.configuration.wallpaperBlur
+        // The app grid always uses a blurred, darkened backdrop even when
+        // wallpaper blur is disabled for the normal home screen.
+        active: Plasmoid.configuration.wallpaperBlur || homeScreen.gridViewActive
 
         sourceComponent: Item {
             id: wallpaperBlur

@@ -23,6 +23,8 @@ FocusScope {
 
     property real leftMargin
     property real rightMargin
+    // Focus target above the home rows (the header indicators).
+    property Item navigationUp
 
     // Space at the top covered by the header
     property real topReservedHeight
@@ -45,6 +47,22 @@ FocusScope {
         Grid = 1
     }
     property int currentView: LauncherMenu.CurrentView.Home;
+
+    function showHomeView() {
+        currentView = LauncherMenu.CurrentView.Home;
+    }
+
+    // Re-establish real keyboard/remote focus on the active launcher view.
+    // Unlike forceActiveFocus() on this FocusScope this always walks down to
+    // the focused row's current delegate, even if activeFocus was stale.
+    function rehomeFocus() {
+        root.forceActiveFocus();
+        if (currentView == LauncherMenu.CurrentView.Grid) {
+            launcherGridView.rehomeFocus();
+        } else {
+            launcherHome.rehomeFocus();
+        }
+    }
 
     // HomeHero override API, set by HomeScreen
     property var heroApi: null
@@ -109,9 +127,9 @@ FocusScope {
     onActiveFocusChanged: {
         if (activeFocus) {
             if (currentView == LauncherMenu.CurrentView.Home){
-                if (!launcherHome.activeFocus) launcherHome.activateAppView();
+                if (!launcherHome.activeFocus) launcherHome.rehomeFocus();
             } else {
-                if (!launcherGridView.activeFocus) launcherGridView.forceActiveFocus();
+                if (!launcherGridView.activeFocus) launcherGridView.rehomeFocus();
             }
         }
     }
@@ -144,9 +162,8 @@ FocusScope {
             leftMargin: root.leftMargin
             rightMargin: root.rightMargin
         }
-        navigationUp: root.KeyNavigation.up
+        navigationUp: root.navigationUp
         bottomMargin: root.leftMargin
-
         topReservedHeight: root.topReservedHeight
 
         gateIsLocked: root.isLocked

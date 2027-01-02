@@ -17,12 +17,19 @@
 #include <QUrl>
 
 #include <QProcess>
+#include <QDir>
+#include <QFileInfo>
+#include <QStandardPaths>
 #include <QQmlEngine>
 #include <QQmlContext>
 #include <sessionmanagement.h>
 
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QCoreApplication>
+
+#include <KPluginMetaData>
+#include <Plasma/PluginLoader>
 
 static QObject *favsManagerSingletonProvider(QQmlEngine *engine, QJSEngine *scriptEngine)
 {
@@ -163,6 +170,82 @@ void HomeScreen::openSettings(QString module)
     } else {
         executeCommand(QStringLiteral("plasma-bigscreen-settings -m ") + module);
     }
+}
+
+namespace
+{
+QString findLaunchpadHostExecutable()
+{
+    const QString name = QStringLiteral("plasma-bigscreen-launchpad-host");
+    const QString inPath = QStandardPaths::findExecutable(name);
+    if (!inPath.isEmpty()) {
+        return inPath;
+    }
+
+    const QStringList pluginPaths = qEnvironmentVariable("QT_PLUGIN_PATH").split(QLatin1Char(':'), Qt::SkipEmptyParts);
+    for (const QString &dir : pluginPaths) {
+        const QString candidate = QDir(dir).filePath(name);
+        if (QFileInfo(candidate).isExecutable()) {
+            return candidate;
+        }
+    }
+
+    const QDir appDir(QCoreApplication::applicationDirPath());
+    const QStringList candidates = {
+        appDir.filePath(name),
+        appDir.filePath(QStringLiteral("../bin/") + name),
+    };
+    for (const QString &candidate : candidates) {
+        if (QFileInfo(candidate).isExecutable()) {
+            return candidate;
+        }
+    }
+    return {};
+}
+}
+
+bool HomeScreen::openLaunchpad(const QString &pluginId)
+{
+    if (pluginId.isEmpty()) {
+        return false;
+    }
+
+    // Only accept known installed Plasma applets; this also makes an old
+    // desktop-file storageId from earlier settings fall back to built-in search.
+    bool knownApplet = false;
+    const QList<KPluginMetaData> applets = Plasma::PluginLoader::self()->listAppletMetaData(QString());
+    for (const KPluginMetaData &metaData : applets) {
+        if (metaData.pluginId() == pluginId) {
+            knownApplet = true;
+            break;
+        }
+    }
+    if (!knownApplet) {
+        // Scripted user-installed plasmoids are not always reported by the
+        // binary plugin scan; accept a valid plasmoid package directory too.
+        const QStringList dataDirs = QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation);
+        for (const QString &dataDir : dataDirs) {
+            const QString metadataFile = QDir(dataDir).filePath(QStringLiteral("plasma/plasmoids/") + pluginId + QStringLiteral("/metadata.json"));
+            if (pluginId.contains(QLatin1Char('/')) || !QFileInfo::exists(metadataFile)) {
+                continue;
+            }
+            const KPluginMetaData metaData = KPluginMetaData::fromJsonFile(metadataFile);
+            if (metaData.isValid() && metaData.pluginId() == pluginId) {
+                knownApplet = true;
+                break;
+            }
+        }
+    }
+    if (!knownApplet) {
+        return false;
+    }
+
+    const QString host = findLaunchpadHostExecutable();
+    if (host.isEmpty()) {
+        qWarning() << "plasma-bigscreen-launchpad-host not found";
+        return false;
+    }
+    return QProcess::startDetached(host, QStringList{pluginId});
 }
 
 void HomeScreen::openSearch()

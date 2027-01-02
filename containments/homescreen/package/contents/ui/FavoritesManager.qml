@@ -37,9 +37,26 @@ Window {
     property var widgetApplets: []
     property var widgetScales: ({})
     property int pendingWidgetFocusIndex: 0
+    property bool clockWidgetBrowserMode: false
+    property var pendingConfigureAction: null
+    readonly property var headerItemPositions: {
+        try {
+            const positions = JSON.parse(Plasmoid.configuration.headerItemPositions || "{}");
+            return positions && typeof positions === "object" && !Array.isArray(positions) ? positions : {};
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function hasCustomHeaderPosition(target) {
+        const positions = root.headerItemPositions || ({});
+        return Object.prototype.hasOwnProperty.call(positions, target);
+    }
 
     signal widgetPlacementRequested(string pluginName)
+    signal widgetClockPlacementRequested(string pluginName)
     signal widgetMoveRequested(int appletId)
+    signal headerItemMoveRequested(string target)
 
     function refreshWidgetList() {
         widgetApplets = Plasmoid.applets.slice();
@@ -60,11 +77,11 @@ Window {
         if (!isFinite(value) || value <= 0) {
             return 1.0;
         }
-        return Math.max(0.5, Math.min(2.5, value));
+        return Math.max(0.5, Math.min(7.5, value));
     }
 
     function setWidgetScale(appletId, scale) {
-        const clamped = Math.max(0.5, Math.min(2.5, scale));
+        const clamped = Math.max(0.5, Math.min(7.5, scale));
         const scales = readWidgetScales();
         scales[String(appletId)] = clamped;
         Plasmoid.configuration.widgetScales = JSON.stringify(scales);
@@ -72,7 +89,7 @@ Window {
     }
 
     function widgetControlAt(index, controlName) {
-        const row = widgetManagementList.itemAtIndex(index);
+        const row = widgetManagementRepeater.itemAt(index);
         return row ? row[controlName] : null;
     }
 
@@ -82,11 +99,13 @@ Window {
             return;
         }
 
-        widgetManagementList.positionViewAtIndex(index, ListView.Contain);
         Qt.callLater(() => {
             const control = root.widgetControlAt(index, controlName);
             if (control) {
                 control.forceActiveFocus();
+                if (widgetsPageFlickable) {
+                    widgetsPageFlickable.ensureVisibleItem(control);
+                }
             }
         });
     }
@@ -111,12 +130,78 @@ Window {
         Bigscreen.NavigationRumble.playConfirmRumble();
     }
 
+    function widgetHasSettings(applet) {
+        if (!applet || applet.hasConfigurationInterface === false) {
+            return false;
+        }
+        const configureAction = applet.internalAction("configure");
+        return configureAction !== null && configureAction !== undefined && configureAction.enabled;
+    }
+
+    function configureWidget(applet) {
+        const configureAction = applet ? applet.internalAction("configure") : null;
+        if (!configureAction || !configureAction.enabled) {
+            Plasmoid.showOSD(i18n("This widget has no settings."), "dialog-information");
+            return;
+        }
+        Bigscreen.NavigationRumble.playConfirmRumble();
+        root.pendingConfigureAction = configureAction;
+        root.hideOverlay();
+    }
+
+    function openClockWidgetBrowser() {
+        root.clockWidgetBrowserMode = true;
+        widgetBrowser.setSearchText("clock");
+        root.widgetBrowserVisible = true;
+    }
+
+    function readHeaderItemPositions() {
+        try {
+            const positions = JSON.parse(Plasmoid.configuration.headerItemPositions || "{}");
+            return positions && typeof positions === "object" && !Array.isArray(positions) ? positions : {};
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function resetHeaderItemPosition(target) {
+        if (target !== "clock" && target !== "date" && target !== "weather") {
+            return;
+        }
+        const positions = readHeaderItemPositions();
+        if (!Object.prototype.hasOwnProperty.call(positions, target)) {
+            return;
+        }
+        delete positions[target];
+        Plasmoid.configuration.headerItemPositions = JSON.stringify(positions);
+        Bigscreen.NavigationRumble.playConfirmRumble();
+    }
+
+    function requestHeaderItemMove(target) {
+        if (target === "clock" && Plasmoid.configuration.clockShowClock === false) {
+            Plasmoid.showOSD(i18n("Show the clock first in Settings > System > Clock."), "dialog-information");
+            return;
+        }
+        if (target === "date" && Plasmoid.configuration.clockShowDate === false) {
+            Plasmoid.showOSD(i18n("Show the date first in Settings > System > Clock."), "dialog-information");
+            return;
+        }
+        if (target === "weather" && Plasmoid.configuration.showWeather === false) {
+            Plasmoid.showOSD(i18n("Show weather first in Settings > System > Launcher Sections."), "dialog-information");
+            return;
+        }
+        Bigscreen.NavigationRumble.playConfirmRumble();
+        root.headerItemMoveRequested(target);
+        root.hideOverlay();
+    }
+
     function showOverlay() {
         refreshWidgetList();
         widgetBrowserVisible = false;
         favsContainerAddSection.positionViewAtBeginning();
         favsContainerRemoveSection.positionViewAtBeginning();
         root.showFullScreen();
+        root.requestActivate();
     }
 
     function hideOverlay() {
@@ -124,9 +209,68 @@ Window {
         root.close();
     }
 
+    function hideOverlayImmediately() {
+        widgetBrowserVisible = false;
+        clockWidgetBrowserMode = false;
+        opacityAnim.stop();
+        windowContents.opacity = 0;
+        root.close();
+    }
+
+    function ensureItemVisibleImmediately(item) {
+        if (!item || !item.parent) {
+            return;
+        }
+        let view = item.parent;
+        while (view) {
+            if (view instanceof Flickable && view.height > 0 && view.contentHeight > view.height + 1) {
+                const pos = item.mapToItem(view.contentItem, 0, 0);
+                const margin = Math.min(Kirigami.Units.gridUnit, view.height / 4);
+                const maxY = Math.max(0, view.contentHeight - view.height);
+                let newY = view.contentY;
+                if (pos.y < view.contentY + margin) {
+                    newY = pos.y - margin;
+                } else if (pos.y + item.height > view.contentY + view.height - margin) {
+                    newY = pos.y + item.height - view.height + margin;
+                }
+                if (newY !== view.contentY) {
+                    view.contentY = Math.max(0, Math.min(maxY, newY));
+                }
+                return;
+            }
+            view = view.parent;
+        }
+    }
+
+    function ensureFocusedPageControlVisible() {
+        const item = root.activeFocusItem;
+        if (!item) {
+            return;
+        }
+        root.ensureItemVisibleImmediately(item);
+    }
+
+    onActiveFocusItemChanged: root.ensureFocusedPageControlVisible()
+
     onActiveChanged: {
         if (!active) {
             hideOverlay();
+        }
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            opacityAnim.to = 1;
+            opacityAnim.restart();
+
+            pagePickerList.currentIndex = root.currentPageIndex;
+            pagePickerList.forceActiveFocus();
+        } else if (root.pendingConfigureAction !== null) {
+            const action = root.pendingConfigureAction;
+            root.pendingConfigureAction = null;
+            // The management overlay is fully gone; open the shell's applet
+            // configuration view now so only one modal surface exists.
+            Qt.callLater(() => action.trigger());
         }
     }
 
@@ -158,16 +302,6 @@ Window {
             } else {
                 browseWidgetsButton.forceActiveFocus();
             }
-        }
-    }
-
-    onVisibleChanged: {
-        if (visible) {
-            opacityAnim.to = 1;
-            opacityAnim.restart();
-
-            pagePickerList.currentIndex = root.currentPageIndex;
-            pagePickerList.forceActiveFocus();
         }
     }
 
@@ -254,10 +388,17 @@ Window {
                         bottomMargin: Kirigami.Units.largeSpacing
                         spacing: Kirigami.Units.largeSpacing
                         keyNavigationEnabled: true
+                        highlightMoveDuration: 0
 
                         KeyNavigation.right: [favsContainerAddSection, showWeatherToggle, hiddenAppsList, browseWidgetsButton][root.currentPageIndex]
 
                         model: [i18n("Favorites"), i18n("Launcher Sections"), i18n("Hidden Apps"), i18n("Widgets")]
+
+                        onCurrentIndexChanged: {
+                            if (currentIndex >= 0 && root.currentPageIndex !== currentIndex) {
+                                root.currentPageIndex = currentIndex;
+                            }
+                        }
 
                         onCurrentItemChanged: {
                             if (currentItem) {
@@ -281,7 +422,8 @@ Window {
 
                             readonly property bool selected: root.currentPageIndex === index
 
-                            scale: (ListView.isCurrentItem && pagePickerList.activeFocus && !BigscreenShell.Settings.reduceMotion) ? 1.05 : 1.0
+                            hoverEnabled: true
+                            scale: (((ListView.isCurrentItem && pagePickerList.activeFocus) || pageDelegate.hovered) && BigscreenShell.Settings.focusZoomEnabled && !BigscreenShell.Settings.reduceMotion) ? 1.05 : 1.0
                             z: scale > 1 ? 1 : 0
                             Behavior on scale {
                                 NumberAnimation {
@@ -291,13 +433,18 @@ Window {
                             }
 
                             onClicked: {
+                                pagePickerList.currentIndex = index;
                                 root.currentPageIndex = index;
                                 Bigscreen.NavigationRumble.playConfirmRumble();
                             }
 
                             BigscreenUI.EnterKeyHandler.enabled: true
 
+                            readonly property bool focusBackgroundActive: pageBackground.hasAccentBackground
+                            readonly property color focusContentColor: pageBackground.contentColor
+
                             background: Bigscreen.DelegateBackground {
+                                id: pageBackground
                                 control: pageDelegate
                                 raisedBackground: false
                                 translucentHighlight: true
@@ -307,6 +454,7 @@ Window {
 
                             contentItem: Kirigami.Heading {
                                 text: pageDelegate.text
+                                color: pageDelegate.focusBackgroundActive ? pageDelegate.focusContentColor : Kirigami.Theme.textColor
                                 font.weight: Font.Medium
                                 elide: Text.ElideRight
                             }
@@ -360,6 +508,7 @@ Window {
                                 model: Plasmoid.applicationListModel
                                 clip: true
                                 keyNavigationEnabled: true
+                                highlightMoveDuration: 0
                                 snapMode: ListView.SnapOneItem
                                 spacing: Kirigami.Units.smallSpacing
 
@@ -374,11 +523,15 @@ Window {
                                 }
 
                                 delegate: Bigscreen.ButtonDelegate {
+                                    id: addFavDelegate
+                                    maskIconOnFocus: false
                                     width: favsContainerAddSection.width
                                     text: model.ApplicationNameRole
                                     icon.name: model.ApplicationIconRole
                                     trailing: Kirigami.Icon {
                                         source: "list-add-symbolic"
+                                        color: addFavDelegate.focusBackgroundActive ? addFavDelegate.focusContentColor : Kirigami.Theme.textColor
+                                        isMask: addFavDelegate.focusBrightAccent && Bigscreen.IconUtils.isMonochrome("list-add-symbolic")
                                         implicitWidth: Kirigami.Units.iconSizes.smallMedium
                                         implicitHeight: Kirigami.Units.iconSizes.smallMedium
                                     }
@@ -401,6 +554,7 @@ Window {
                                 model: Plasmoid.favsListModel
                                 clip: true
                                 keyNavigationEnabled: true
+                                highlightMoveDuration: 0
                                 snapMode: ListView.SnapOneItem
                                 spacing: Kirigami.Units.smallSpacing
 
@@ -415,11 +569,15 @@ Window {
                                 }
 
                                 delegate: Bigscreen.ButtonDelegate {
+                                    id: removeFavDelegate
+                                    maskIconOnFocus: false
                                     width: favsContainerRemoveSection.width
                                     text: model.ApplicationNameRole
                                     icon.name: model.ApplicationIconRole
                                     trailing: Kirigami.Icon {
                                         source: "list-remove-symbolic"
+                                        color: removeFavDelegate.focusBackgroundActive ? removeFavDelegate.focusContentColor : Kirigami.Theme.textColor
+                                        isMask: removeFavDelegate.focusBrightAccent && Bigscreen.IconUtils.isMonochrome("list-remove-symbolic")
                                         implicitWidth: Kirigami.Units.iconSizes.smallMedium
                                         implicitHeight: Kirigami.Units.iconSizes.smallMedium
                                     }
@@ -444,6 +602,7 @@ Window {
                                 model: Plasmoid.favsListModel
                                 clip: true
                                 keyNavigationEnabled: true
+                                highlightMoveDuration: 0
                                 snapMode: ListView.SnapOneItem
                                 spacing: Kirigami.Units.smallSpacing
 
@@ -519,26 +678,22 @@ Window {
                                     width: favsReorderSection.width
                                     text: model.ApplicationNameRole
                                     icon.name: model.ApplicationIconRole
+                                    maskIconOnFocus: false
 
                                     onClicked: favsReorderSection.pickUp()
 
-                                    // Obvious ring around the app being moved
-                                    background: Rectangle {
+                                    // Keep the shared DelegateBackground (so
+                                    // focus contrast stays intact) and overlay
+                                    // the ring around the app being moved.
+                                    Rectangle {
+                                        anchors.fill: parent
                                         radius: Kirigami.Units.smallSpacing
-                                        color: reorderTile.activeFocus || reorderTile.highlighted
-                                            ? Kirigami.Theme.highlightColor
-                                            : "transparent"
-                                        opacity: reorderTile.activeFocus || reorderTile.highlighted ? 0.25 : 0
-
-                                        Rectangle {
-                                            anchors.fill: parent
-                                            radius: parent.radius
-                                            color: "transparent"
-                                            border.color: Kirigami.Theme.highlightColor
-                                            border.width: favsReorderSection.moving && reorderTile.ListView.isCurrentItem
-                                                ? Kirigami.Units.smallSpacing
-                                                : 0
-                                        }
+                                        color: "transparent"
+                                        border.color: Kirigami.Theme.highlightColor
+                                        border.width: favsReorderSection.moving && reorderTile.ListView.isCurrentItem
+                                            ? Kirigami.Units.smallSpacing
+                                            : 0
+                                        z: 2
                                     }
                                 }
 
@@ -585,11 +740,49 @@ Window {
                         }
                     }
 
-                    ColumnLayout {
-                        id: launcherSectionsPage
+                    Flickable {
+                        id: launcherSectionsFlickable
                         Layout.fillHeight: true
                         Layout.fillWidth: true
-                        spacing: Kirigami.Units.smallSpacing
+                        contentWidth: width
+                        contentHeight: launcherSectionsPage.implicitHeight
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+                        flickableDirection: Flickable.VerticalFlick
+                        Controls.ScrollBar.vertical: Controls.ScrollBar {
+                            policy: Controls.ScrollBar.AsNeeded
+                        }
+
+                        function ensureVisibleItem(item) {
+                            if (!item) {
+                                return;
+                            }
+                            let cursor = item;
+                            let inside = false;
+                            while (cursor) {
+                                if (cursor === contentItem) {
+                                    inside = true;
+                                    break;
+                                }
+                                cursor = cursor.parent;
+                            }
+                            if (!inside) {
+                                return;
+                            }
+                            const pos = item.mapToItem(contentItem, 0, 0);
+                            const margin = Kirigami.Units.gridUnit;
+                            const maxY = Math.max(0, contentHeight - height);
+                            if (pos.y < contentY + margin) {
+                                contentY = Math.max(0, Math.min(maxY, pos.y - margin));
+                            } else if (pos.y + item.height > contentY + height - margin) {
+                                contentY = Math.max(0, Math.min(maxY, pos.y + item.height - height + margin));
+                            }
+                        }
+
+                        ColumnLayout {
+                            id: launcherSectionsPage
+                            width: launcherSectionsFlickable.width
+                            spacing: Kirigami.Units.smallSpacing
 
                         Controls.Label {
                             text: i18n("Launcher Sections")
@@ -863,8 +1056,7 @@ Window {
 
                             onToggled: BigLauncherDbusAdapterInterface.setShowGames(checked)
                         }
-
-                        Item { Layout.fillHeight: true }
+                    }
                     }
 
                     ColumnLayout {
@@ -917,12 +1109,15 @@ Window {
                             model: hiddenAppsPage.hiddenApps
                             clip: true
                             keyNavigationEnabled: true
+                            highlightMoveDuration: 0
                             spacing: Kirigami.Units.smallSpacing
 
                             Kirigami.Theme.inherit: false
                             Kirigami.Theme.colorSet: Kirigami.Theme.Window
 
                             delegate: Bigscreen.ButtonDelegate {
+                                id: showHiddenDelegate
+                                maskIconOnFocus: false
                                 required property var modelData
 
                                 width: hiddenAppsList.width
@@ -930,6 +1125,8 @@ Window {
                                 icon.name: modelData.icon
                                 trailing: Kirigami.Icon {
                                     source: "view-visible-symbolic"
+                                    color: showHiddenDelegate.focusBackgroundActive ? showHiddenDelegate.focusContentColor : Kirigami.Theme.textColor
+                                    isMask: showHiddenDelegate.focusBrightAccent && Bigscreen.IconUtils.isMonochrome("view-visible-symbolic")
                                     implicitWidth: Kirigami.Units.iconSizes.smallMedium
                                     implicitHeight: Kirigami.Units.iconSizes.smallMedium
                                 }
@@ -941,16 +1138,55 @@ Window {
                         }
                     }
 
-                    ColumnLayout {
+                    Flickable {
+                        id: widgetsPageFlickable
                         Layout.fillHeight: true
                         Layout.fillWidth: true
-                        spacing: Kirigami.Units.largeSpacing
+                        contentWidth: width
+                        contentHeight: widgetsPageColumn.implicitHeight
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+                        flickableDirection: Flickable.VerticalFlick
+                        Controls.ScrollBar.vertical: Controls.ScrollBar {
+                            policy: Controls.ScrollBar.AsNeeded
+                        }
 
-                        Controls.Label {
-                            Layout.leftMargin: Kirigami.Units.gridUnit
-                            Layout.rightMargin: Kirigami.Units.gridUnit
-                            Layout.topMargin: Kirigami.Units.gridUnit
-                            text: i18n("Widgets")
+                        function ensureVisibleItem(item) {
+                            if (!item) {
+                                return;
+                            }
+                            let cursor = item;
+                            let inside = false;
+                            while (cursor) {
+                                if (cursor === contentItem) {
+                                    inside = true;
+                                    break;
+                                }
+                                cursor = cursor.parent;
+                            }
+                            if (!inside) {
+                                return;
+                            }
+                            const pos = item.mapToItem(contentItem, 0, 0);
+                            const margin = Kirigami.Units.gridUnit;
+                            const maxY = Math.max(0, contentHeight - height);
+                            if (pos.y < contentY + margin) {
+                                contentY = Math.max(0, Math.min(maxY, pos.y - margin));
+                            } else if (pos.y + item.height > contentY + height - margin) {
+                                contentY = Math.max(0, Math.min(maxY, pos.y + item.height - height + margin));
+                            }
+                        }
+
+                        ColumnLayout {
+                            id: widgetsPageColumn
+                            width: widgetsPageFlickable.width
+                            spacing: Kirigami.Units.largeSpacing
+
+                            Controls.Label {
+                                Layout.leftMargin: Kirigami.Units.gridUnit
+                                Layout.rightMargin: Kirigami.Units.gridUnit
+                                Layout.topMargin: Kirigami.Units.gridUnit
+                                text: i18n("Widgets")
                             font.pixelSize: Bigscreen.Units.headingFontPixelSize
                         }
 
@@ -958,7 +1194,7 @@ Window {
                             Layout.fillWidth: true
                             Layout.leftMargin: Kirigami.Units.gridUnit
                             Layout.rightMargin: Kirigami.Units.gridUnit
-                            text: i18n("Browse Plasma widgets and add them beside the clock, date, weather, and application information on your home screen.")
+                            text: i18n("Browse Plasma widgets and place them anywhere above the rows on your home screen.")
                             wrapMode: Text.WordWrap
                             color: Kirigami.Theme.disabledTextColor
                         }
@@ -974,9 +1210,142 @@ Window {
                             description: i18n("Select a widget to preview and place it on your home screen")
                             icon.name: "plasma"
                             KeyNavigation.left: pagePickerList
-                            KeyNavigation.down: widgetManagementList.count > 0 ? (root.widgetControlAt(0, "scaleButton") || browseWidgetsButton) : browseWidgetsButton
+                            KeyNavigation.down: clockWidgetButton
                             onClicked: {
+                                root.clockWidgetBrowserMode = false;
+                                widgetBrowser.setSearchText("");
                                 root.widgetBrowserVisible = true;
+                            }
+                        }
+
+                        Controls.Label {
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            Layout.topMargin: Kirigami.Units.gridUnit
+                            text: i18n("Clock, date and weather")
+                            font.pixelSize: Bigscreen.Units.headingFontPixelSize
+                        }
+
+                        Controls.Label {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            text: i18n("Use a separate clock widget instead of the built-in clock. Clock, date, weather, and widgets can be positioned freely above the rows with the arrow keys, or reset to their default placement.")
+                            wrapMode: Text.WordWrap
+                            color: Kirigami.Theme.disabledTextColor
+                        }
+
+                        Bigscreen.ButtonDelegate {
+                            id: clockWidgetButton
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            Layout.fillWidth: true
+                            text: i18n("Clock widget")
+                            description: Plasmoid.configuration.clockShowClock !== false
+                                ? i18n("Replace the built-in clock with a separate clock widget")
+                                : i18n("Choose a separate clock widget")
+                            icon.name: "clock"
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: browseWidgetsButton
+                            KeyNavigation.down: clockMoveButton
+                            onClicked: root.openClockWidgetBrowser()
+                        }
+
+                        Bigscreen.ButtonDelegate {
+                            id: clockMoveButton
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            Layout.fillWidth: true
+                            text: i18n("Move clock")
+                            description: i18n("Reposition the built-in clock with the arrow keys")
+                            icon.name: "transform-move"
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: clockWidgetButton
+                            KeyNavigation.down: clockResetButton.visible ? clockResetButton : dateMoveButton
+                            onClicked: root.requestHeaderItemMove("clock")
+                        }
+
+                        Bigscreen.ButtonDelegate {
+                            id: clockResetButton
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            Layout.fillWidth: true
+                            visible: root.hasCustomHeaderPosition("clock")
+                            text: i18n("Reset clock position")
+                            description: i18n("Return the built-in clock to its default position")
+                            icon.name: "edit-undo-symbolic"
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: clockMoveButton
+                            KeyNavigation.down: dateMoveButton
+                            onClicked: {
+                                root.resetHeaderItemPosition("clock");
+                                Qt.callLater(() => clockMoveButton.forceActiveFocus());
+                            }
+                        }
+
+                        Bigscreen.ButtonDelegate {
+                            id: dateMoveButton
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            Layout.fillWidth: true
+                            text: i18n("Move date")
+                            description: i18n("Reposition the built-in date with the arrow keys")
+                            icon.name: "transform-move"
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: clockResetButton.visible ? clockResetButton : clockMoveButton
+                            KeyNavigation.down: dateResetButton.visible ? dateResetButton : weatherMoveButton
+                            onClicked: root.requestHeaderItemMove("date")
+                        }
+
+                        Bigscreen.ButtonDelegate {
+                            id: dateResetButton
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            Layout.fillWidth: true
+                            visible: root.hasCustomHeaderPosition("date")
+                            text: i18n("Reset date position")
+                            description: i18n("Return the built-in date to its default position")
+                            icon.name: "edit-undo-symbolic"
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: dateMoveButton
+                            KeyNavigation.down: weatherMoveButton
+                            onClicked: {
+                                root.resetHeaderItemPosition("date");
+                                Qt.callLater(() => dateMoveButton.forceActiveFocus());
+                            }
+                        }
+
+                        Bigscreen.ButtonDelegate {
+                            id: weatherMoveButton
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            Layout.fillWidth: true
+                            text: i18n("Move weather")
+                            description: i18n("Reposition the built-in weather with the arrow keys")
+                            icon.name: "transform-move"
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: dateResetButton.visible ? dateResetButton : dateMoveButton
+                            KeyNavigation.down: weatherResetButton.visible
+                                ? weatherResetButton
+                                : (widgetManagementRepeater.count > 0 ? (root.widgetControlAt(0, "scaleButton") || weatherMoveButton) : weatherMoveButton)
+                            onClicked: root.requestHeaderItemMove("weather")
+                        }
+
+                        Bigscreen.ButtonDelegate {
+                            id: weatherResetButton
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            Layout.fillWidth: true
+                            visible: root.hasCustomHeaderPosition("weather")
+                            text: i18n("Reset weather position")
+                            description: i18n("Return the built-in weather to its default position")
+                            icon.name: "edit-undo-symbolic"
+                            KeyNavigation.left: pagePickerList
+                            KeyNavigation.up: weatherMoveButton
+                            KeyNavigation.down: widgetManagementRepeater.count > 0 ? (root.widgetControlAt(0, "scaleButton") || weatherMoveButton) : weatherMoveButton
+                            onClicked: {
+                                root.resetHeaderItemPosition("weather");
+                                Qt.callLater(() => weatherMoveButton.forceActiveFocus());
                             }
                         }
 
@@ -991,7 +1360,7 @@ Window {
                         Controls.Label {
                             Layout.leftMargin: Kirigami.Units.gridUnit
                             Layout.rightMargin: Kirigami.Units.gridUnit
-                            text: i18n("Use Move to reposition a widget on the home screen, or Remove to uninstall it.")
+                            text: i18n("Use Settings to adjust a widget's options, Move to place it anywhere above the rows, or Remove to uninstall it.")
                             wrapMode: Text.WordWrap
                             color: Kirigami.Theme.disabledTextColor
                         }
@@ -1004,29 +1373,29 @@ Window {
                             color: Kirigami.Theme.disabledTextColor
                         }
 
-                        ListView {
-                            id: widgetManagementList
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            Layout.leftMargin: Kirigami.Units.gridUnit
-                            Layout.rightMargin: Kirigami.Units.gridUnit
-                            clip: true
-                            spacing: Kirigami.Units.smallSpacing
-                            model: root.widgetApplets
-                            keyNavigationEnabled: false
-                            KeyNavigation.left: pagePickerList
-                            KeyNavigation.up: browseWidgetsButton
-
-                            delegate: ColumnLayout {
-                                id: widgetManagementRow
-                                required property var modelData
-                                required property int index
-                                property alias scaleButton: scaleWidgetButton
-                                property alias moveButton: moveWidgetButton
-                                property alias removeButton: removeWidgetButton
-                                readonly property real widgetScale: root.widgetScaleFor(widgetManagementRow.modelData.id)
-                                width: widgetManagementList.width
+                            ColumnLayout {
+                                id: widgetManagementColumn
+                                Layout.fillWidth: true
+                                Layout.leftMargin: Kirigami.Units.gridUnit
+                                Layout.rightMargin: Kirigami.Units.gridUnit
                                 spacing: Kirigami.Units.smallSpacing
+
+                                Repeater {
+                                    id: widgetManagementRepeater
+                                    model: root.widgetApplets
+
+                                    delegate: ColumnLayout {
+                                        id: widgetManagementRow
+                                        required property var modelData
+                                        required property int index
+                                        property alias scaleButton: scaleWidgetButton
+                                        property alias settingsButton: settingsWidgetButton
+                                        property alias moveButton: moveWidgetButton
+                                        property alias removeButton: removeWidgetButton
+                                        readonly property real widgetScale: root.widgetScaleFor(widgetManagementRow.modelData.id)
+                                        readonly property bool hasSettings: root.widgetHasSettings(widgetManagementRow.modelData)
+                                        width: widgetManagementColumn.width
+                                        spacing: Kirigami.Units.smallSpacing
 
                                 Controls.Label {
                                     Layout.fillWidth: true
@@ -1049,20 +1418,24 @@ Window {
                                         event.accepted = true;
                                     }
                                     Keys.onRightPressed: event => {
-                                        const next = Math.min(2.5, Math.round((widgetManagementRow.widgetScale + 0.05) * 100) / 100);
+                                        const next = Math.min(7.5, Math.round((widgetManagementRow.widgetScale + 0.05) * 100) / 100);
                                         root.setWidgetScale(widgetManagementRow.modelData.id, next);
                                         event.accepted = true;
                                     }
                                     Keys.onUpPressed: event => {
                                         if (widgetManagementRow.index === 0) {
-                                            browseWidgetsButton.forceActiveFocus();
+                                            (weatherResetButton.visible ? weatherResetButton : weatherMoveButton).forceActiveFocus();
                                         } else {
                                             root.focusWidgetControl(widgetManagementRow.index - 1, "removeButton");
                                         }
                                         event.accepted = true;
                                     }
                                     Keys.onDownPressed: event => {
-                                        moveWidgetButton.forceActiveFocus();
+                                        if (settingsWidgetButton.visible) {
+                                            settingsWidgetButton.forceActiveFocus();
+                                        } else {
+                                            moveWidgetButton.forceActiveFocus();
+                                        }
                                         event.accepted = true;
                                     }
                                     trailing: RowLayout {
@@ -1072,7 +1445,7 @@ Window {
                                             id: widgetScaleSlider
                                             Layout.preferredWidth: Kirigami.Units.gridUnit * 14
                                             from: 0.5
-                                            to: 2.5
+                                            to: 7.5
                                             stepSize: 0.05
                                             snapMode: Controls.Slider.SnapAlways
                                             value: widgetManagementRow.widgetScale
@@ -1091,6 +1464,25 @@ Window {
                                 }
 
                                 Bigscreen.ButtonDelegate {
+                                    id: settingsWidgetButton
+                                    Layout.fillWidth: true
+                                    visible: widgetManagementRow.hasSettings
+                                    text: i18n("Settings")
+                                    description: i18n("Configure this widget")
+                                    icon.name: "configure-symbolic"
+                                    Accessible.name: i18n("Settings for %1", widgetManagementRow.modelData.title || widgetManagementRow.modelData.pluginName)
+                                    onClicked: root.configureWidget(widgetManagementRow.modelData)
+                                    Keys.onUpPressed: event => {
+                                        scaleWidgetButton.forceActiveFocus();
+                                        event.accepted = true;
+                                    }
+                                    Keys.onDownPressed: event => {
+                                        moveWidgetButton.forceActiveFocus();
+                                        event.accepted = true;
+                                    }
+                                }
+
+                                Bigscreen.ButtonDelegate {
                                     id: moveWidgetButton
                                     Layout.fillWidth: true
                                     text: i18n("Move")
@@ -1098,7 +1490,11 @@ Window {
                                     Accessible.name: i18n("Move %1 on the home screen", widgetManagementRow.modelData.title || widgetManagementRow.modelData.pluginName)
                                     onClicked: root.moveWidget(widgetManagementRow.modelData, widgetManagementRow.index)
                                     Keys.onUpPressed: event => {
-                                        scaleWidgetButton.forceActiveFocus();
+                                        if (settingsWidgetButton.visible) {
+                                            settingsWidgetButton.forceActiveFocus();
+                                        } else {
+                                            scaleWidgetButton.forceActiveFocus();
+                                        }
                                         event.accepted = true;
                                     }
                                     Keys.onDownPressed: event => {
@@ -1123,6 +1519,8 @@ Window {
                                         event.accepted = true;
                                     }
                                 }
+                                    }
+                                }
                             }
                         }
                     }
@@ -1138,12 +1536,21 @@ Window {
             containment: Plasmoid.containment
 
             onBackRequested: {
+                root.clockWidgetBrowserMode = false;
+                widgetBrowser.setSearchText("");
                 root.widgetBrowserVisible = false;
                 browseWidgetsButton.forceActiveFocus();
             }
             onWidgetSelected: pluginName => {
+                const clockMode = root.clockWidgetBrowserMode;
+                root.clockWidgetBrowserMode = false;
+                widgetBrowser.setSearchText("");
                 root.widgetBrowserVisible = false;
-                root.widgetPlacementRequested(pluginName);
+                if (clockMode) {
+                    root.widgetClockPlacementRequested(pluginName);
+                } else {
+                    root.widgetPlacementRequested(pluginName);
+                }
             }
         }
     }

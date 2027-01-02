@@ -302,6 +302,18 @@ bool BigLauncherDbusAdapterInterface::clockShowDateActive()
     return m_config.readEntry("clockShowDate", true);
 }
 
+void BigLauncherDbusAdapterInterface::setSearchLauncherApp(const QString &searchLauncherApp)
+{
+    m_config.writeEntry("searchLauncherApp", searchLauncherApp);
+    m_config.sync();
+    Q_EMIT searchLauncherAppChanged(searchLauncherApp);
+}
+
+QString BigLauncherDbusAdapterInterface::searchLauncherAppActive()
+{
+    return m_config.readEntry("searchLauncherApp", QString());
+}
+
 void BigLauncherDbusAdapterInterface::setAppArtwork(const QString &appId, const QVariantMap &artwork)
 {
     AppArtworkProvider::instance()->setRuntimeArtwork(appId, artwork);

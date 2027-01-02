@@ -9,28 +9,31 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PlasmaComponents
-import org.kde.plasma.networkmanagement as PlasmaNM
 import org.kde.kirigami as Kirigami
-import org.kde.plasma.private.nanoshell as NanoShell
 import org.kde.plasma.plasmoid
+import org.kde.bigscreen as Bigscreen
 
 AbstractIndicator {
     id: connectionIcon
     text: i18n("Internet Settings")
 
-    icon.name: connectionIconProvider.connectionIcon
+    // Async replacement for PlasmaNM.ConnectionIcon: NetworkManagerQt builds
+    // devices/access points with blocking D-Bus calls on the GUI thread and
+    // can deadlock shell startup when Wi-Fi is enabled.
+    Bigscreen.NetworkStatus {
+        id: networkStatus
+    }
+
+    icon.name: networkStatus.connectionIcon
 
     PlasmaComponents.BusyIndicator {
         id: connectingIndicator
 
         anchors.fill: parent
-        running: connectionIconProvider.connecting
+        running: networkStatus.connecting
         visible: running
     }
 
-    PlasmaNM.ConnectionIcon {
-        id: connectionIconProvider
-    }
     onClicked: {
         Plasmoid.openSettings("kcm_mediacenter_wifi")
     }

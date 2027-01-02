@@ -1,0 +1,171 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: dx <dx@local>
+Date: Thu, 1 Jan 2026 00:00:00 -0500
+Subject: [PATCH 3/3] layouts/en_US: add press-and-hold auto-repeat to backspace
+
+Replace BackspaceKey instances in the en_US layouts with RepeatBackspaceKey,
+which emits one backspace on press, waits 400 ms, then repeats every 60 ms
+until release or keyboard hide.
+
+---
+diff --git a/src/layouts/en_US/dialpad.qml b/src/layouts/en_US/dialpad.qml
+--- a/src/layouts/en_US/dialpad.qml	2027-01-01 17:34:41.105467441 -0500
++++ b/src/layouts/en_US/dialpad.qml	2027-01-01 17:34:41.111483087 -0500
+@@ -29,7 +29,7 @@
+                 key: Qt.Key_3
+                 text: "3"
+             }
+-            BackspaceKey {}
++            RepeatBackspaceKey {}
+         }
+         KeyboardRow {
+             Key {
+diff --git a/src/layouts/en_US/digits.qml b/src/layouts/en_US/digits.qml
+--- a/src/layouts/en_US/digits.qml	2027-01-01 17:34:41.106372147 -0500
++++ b/src/layouts/en_US/digits.qml	2027-01-01 17:34:41.112258574 -0500
+@@ -29,7 +29,7 @@
+                 key: Qt.Key_9
+                 text: "9"
+             }
+-            BackspaceKey {}
++            RepeatBackspaceKey {}
+         }
+         KeyboardRow {
+             Key {
+diff --git a/src/layouts/en_US/handwriting.qml b/src/layouts/en_US/handwriting.qml
+--- a/src/layouts/en_US/handwriting.qml	2027-01-01 17:34:41.107264304 -0500
++++ b/src/layouts/en_US/handwriting.qml	2027-01-01 17:34:41.112898241 -0500
+@@ -45,7 +45,7 @@
+             HideKeyboardKey {
+                 visible: true
+             }
+-            BackspaceKey {
++            RepeatBackspaceKey {
+             }
+             EnterKey {
+             }
+diff --git a/src/layouts/en_US/main.qml b/src/layouts/en_US/main.qml
+--- a/src/layouts/en_US/main.qml	2027-01-01 17:34:41.108092320 -0500
++++ b/src/layouts/en_US/main.qml	2027-01-01 17:34:41.113533159 -0500
+@@ -187,7 +187,7 @@
+             key: Qt.Key_M
+             text: "m"
+         }
+-        BackspaceKey {
++        RepeatBackspaceKey {
+             weight: functionKeyWidth
+             Layout.fillWidth: false
+         }
+diff --git a/src/layouts/en_US/numbers.qml b/src/layouts/en_US/numbers.qml
+--- a/src/layouts/en_US/numbers.qml	2027-01-01 17:34:41.109037256 -0500
++++ b/src/layouts/en_US/numbers.qml	2027-01-01 17:34:41.114164196 -0500
+@@ -101,7 +101,7 @@
+                     key: Qt.Key_9
+                     text: "9"
+                 }
+-                BackspaceKey {}
++                RepeatBackspaceKey {}
+             }
+             KeyboardRow {
+                 Key {
+diff --git a/src/layouts/en_US/RepeatBackspaceKey.qml b/src/layouts/en_US/RepeatBackspaceKey.qml
+--- a/src/layouts/en_US/RepeatBackspaceKey.qml	1969-12-31 19:00:00.000000000 -0500
++++ b/src/layouts/en_US/RepeatBackspaceKey.qml	2027-01-01 17:34:41.110742639 -0500
+@@ -0,0 +1,76 @@
++// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
++//
++// Backspace key with deterministic press-and-hold auto-repeat.
++//
++// Qt VirtualKeyboard's built-in repeat relies on the engine's active-key
++// repeat timer (600 ms delay, 50 ms interval). When the key is driven through
++// an input method/fallback path, that repeat can be dropped or feel erratic.
++// This key disables the engine's own key handling and emits explicit
++// virtualKeyClick events instead: one on initial press, then a 400 ms delay
++// followed by repeats every 60 ms until the key is released or the keyboard
++// loses focus.
++
++import QtQuick
++import QtQuick.VirtualKeyboard
++import QtQuick.VirtualKeyboard.Components
++
++BackspaceKey {
++    id: root
++
++    repeat: false
++    noKeyEvent: true
++
++    readonly property int repeatDelay: 400
++    readonly property int repeatInterval: 60
++
++    function emitBackspace() {
++        if (InputContext.inputEngine)
++            InputContext.inputEngine.virtualKeyClick(Qt.Key_Backspace, "", 0)
++    }
++
++    function stopRepeating() {
++        delayTimer.stop()
++        repeatTimer.stop()
++    }
++
++    onPressedChanged: {
++        if (pressed) {
++            emitBackspace()
++            delayTimer.restart()
++        } else {
++            stopRepeating()
++        }
++    }
++
++    Connections {
++        target: keyboard
++        function onActiveChanged() {
++            if (!keyboard.active)
++                root.stopRepeating()
++        }
++    }
++
++    Timer {
++        id: delayTimer
++        interval: root.repeatDelay
++        repeat: false
++        onTriggered: {
++            if (root.pressed) {
++                root.emitBackspace()
++                repeatTimer.start()
++            }
++        }
++    }
++
++    Timer {
++        id: repeatTimer
++        interval: root.repeatInterval
++        repeat: true
++        onTriggered: {
++            if (root.pressed)
++                root.emitBackspace()
++            else
++                stop()
++        }
++    }
++}
+diff --git a/src/layouts/en_US/symbols.qml b/src/layouts/en_US/symbols.qml
+--- a/src/layouts/en_US/symbols.qml	2027-01-01 17:34:41.109913423 -0500
++++ b/src/layouts/en_US/symbols.qml	2027-01-01 17:34:41.114807534 -0500
+@@ -140,7 +140,7 @@
+                     key: Qt.Key_Question
+                     text: "?"
+                 }
+-                BackspaceKey {
++                RepeatBackspaceKey {
+                 }
+             }
+             KeyboardRow {
+@@ -313,7 +313,7 @@
+                     key: Qt.Key_Backslash
+                     text: "\\"
+                 }
+-                BackspaceKey {
++                RepeatBackspaceKey {
+                 }
+             }
+             KeyboardRow {

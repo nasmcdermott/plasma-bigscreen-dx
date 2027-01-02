@@ -27,20 +27,53 @@ Controls.Control {
     readonly property real shrunkHeight: Kirigami.Units.gridUnit * 7
 
     property int currentLauncherView
+    property Item downTarget
     property var applets: []
     property var widgetPositions: ({})
     property int placementAppletId: -1
     property real placementX: 0.5
     property real placementY: 0.5
-    function boundsForPlacement(item) {
-        const topLeft = item.mapToItem(root, 0, 0);
-        return { x: topLeft.x, y: topLeft.y, width: item.width, height: item.height };
+    property var headerItemPositions: readHeaderItemPositions()
+    property string placementHeaderTarget: ""
+    property real placementHeaderOffsetX: 0
+    property real placementHeaderOffsetY: 0
+
+    function readHeaderItemPositions() {
+        try {
+            const positions = JSON.parse(Plasmoid.configuration.headerItemPositions || "{}");
+            return positions && typeof positions === "object" && !Array.isArray(positions) ? positions : {};
+        } catch (error) {
+            return {};
+        }
     }
 
-    readonly property var placementControlBounds: [
-        boundsForPlacement(clock),
-        boundsForPlacement(indicatorsRow)
-    ]
+    Connections {
+        target: Plasmoid.configuration
+        function onHeaderItemPositionsChanged() {
+            root.headerItemPositions = root.readHeaderItemPositions();
+        }
+    }
+
+    readonly property var effectiveItemOffsets: {
+        const raw = root.headerItemPositions || ({});
+        const result = {};
+        for (const key of ["clock", "date", "weather"]) {
+            const value = raw[key];
+            if (value && typeof value === "object") {
+                result[key] = {
+                    x: Number.isFinite(Number(value.x)) ? Number(value.x) : 0,
+                    y: Number.isFinite(Number(value.y)) ? Number(value.y) : 0
+                };
+            }
+        }
+        if (root.placementHeaderTarget !== "") {
+            result[root.placementHeaderTarget] = {
+                x: root.placementHeaderOffsetX,
+                y: root.placementHeaderOffsetY
+            };
+        }
+        return result;
+    }
 
     function positionForApplet(appletId, index) {
         const saved = root.widgetPositions[String(appletId)];
@@ -111,6 +144,7 @@ Controls.Control {
 
         Indicators.Clock {
             id: clock
+            itemOffsets: root.effectiveItemOffsets
             Layout.alignment: Qt.AlignTop | Qt.AlignLeft
             // Offset the box by each state's font top bearing so the visible
             // clock edge sits the same distance from the top as from the side.
@@ -125,6 +159,7 @@ Controls.Control {
 
         RowLayout {
             id: indicatorsRow
+            property var iconTextToolTip: indicatorTextToolTip
             Layout.alignment: Qt.AlignTop | Qt.AlignRight
             // Match the top border of the clock to the side border.
             Layout.topMargin: -Math.round(Kirigami.Units.gridUnit * 0.5)
@@ -132,21 +167,33 @@ Controls.Control {
 
             Indicators.Search {
                 id: searchIndicator
+                KeyNavigation.down: root.downTarget
+                KeyNavigation.right: discoverIndicator
+                KeyNavigation.tab: discoverIndicator
+            }
+
+            Indicators.Discover {
+                id: discoverIndicator
+                KeyNavigation.down: root.downTarget
+                KeyNavigation.left: searchIndicator
                 KeyNavigation.right: gridViewIndicator
                 KeyNavigation.tab: gridViewIndicator
+                KeyNavigation.backtab: searchIndicator
             }
 
             Indicators.GridView {
                 id: gridViewIndicator
+                KeyNavigation.down: root.downTarget
                 currentLauncherView: root.currentLauncherView
-                KeyNavigation.left: searchIndicator
-                KeyNavigation.backtab: searchIndicator
+                KeyNavigation.left: discoverIndicator
+                KeyNavigation.backtab: discoverIndicator
                 KeyNavigation.right: favsIndicator
                 KeyNavigation.tab: favsIndicator
             }
 
             Indicators.Favorites {
                 id: favsIndicator
+                KeyNavigation.down: root.downTarget
                 KeyNavigation.left: gridViewIndicator
                 KeyNavigation.backtab: gridViewIndicator
                 KeyNavigation.right: settingsIndicator
@@ -155,6 +202,7 @@ Controls.Control {
 
             Indicators.Settings {
                 id: settingsIndicator
+                KeyNavigation.down: root.downTarget
                 KeyNavigation.left: favsIndicator
                 KeyNavigation.right: volumeIndicator
                 KeyNavigation.tab: volumeIndicator
@@ -163,6 +211,7 @@ Controls.Control {
 
             Indicators.Volume {
                 id: volumeIndicator
+                KeyNavigation.down: root.downTarget
                 KeyNavigation.right: batteryIndicator
                 KeyNavigation.tab: batteryIndicator
                 KeyNavigation.backtab: settingsIndicator
@@ -171,6 +220,7 @@ Controls.Control {
 
             Indicators.Battery {
                 id: batteryIndicator
+                KeyNavigation.down: root.downTarget
                 KeyNavigation.right: wifiIndicator
                 KeyNavigation.tab: wifiIndicator
                 KeyNavigation.backtab: volumeIndicator
@@ -179,6 +229,7 @@ Controls.Control {
 
             Indicators.Wifi {
                 id: wifiIndicator
+                KeyNavigation.down: root.downTarget
                 KeyNavigation.right: kdeConnectIndicator
                 KeyNavigation.tab: kdeConnectIndicator
                 KeyNavigation.backtab: batteryIndicator
@@ -187,6 +238,7 @@ Controls.Control {
 
             Indicators.KdeConnect {
                 id: kdeConnectIndicator
+                KeyNavigation.down: root.downTarget
                 KeyNavigation.right: shutdownIndicator
                 KeyNavigation.tab: shutdownIndicator
                 KeyNavigation.backtab: wifiIndicator
@@ -195,9 +247,14 @@ Controls.Control {
 
             Indicators.Shutdown {
                 id: shutdownIndicator
+                KeyNavigation.down: root.downTarget
                 KeyNavigation.backtab: kdeConnectIndicator
                 KeyNavigation.left: kdeConnectIndicator
             }
         }
+    }
+
+    IconTextToolTip {
+        id: indicatorTextToolTip
     }
 }

@@ -27,6 +27,17 @@ ActionButton {
     font.underline: false // See https://phabricator.kde.org/D9452
     opacity: activeFocus || hovered ? 1 : 0.75
 
+    // Zoom the focused power action like Bigscreen's other controls so the
+    // remote's focus is obvious without relying on the pointer.
+    scale: activeFocus || hovered ? 1.16 : 1.0
+    z: activeFocus || hovered ? 2 : 0
+    Behavior on scale {
+        NumberAnimation {
+            duration: Kirigami.Units.shortDuration
+            easing.type: Easing.OutCubic
+        }
+    }
+
     Keys.onPressed: {
         AutoTriggerTimer.cancelAutoTrigger();
     }

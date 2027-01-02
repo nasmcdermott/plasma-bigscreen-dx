@@ -10,9 +10,18 @@ set(bigscreensettings_SRCS
     appearancethemelistmodel.cpp appearancethemelistmodel.h
     timedated_interface.cpp timedated_interface.h
     webbrowseroptionmodel.cpp webbrowseroptionmodel.h
+    launchpadoptionmodel.cpp launchpadoptionmodel.h
 )
 
 kcmutils_add_qml_kcm(kcm_mediacenter_bigscreen_settings SOURCES ${bigscreensettings_SRCS})
+
+qt_add_resources(kcm_mediacenter_bigscreen_settings "bigscreen_bundled_colorschemes"
+    PREFIX "/"
+    BASE data
+    FILES data/BigscreenAMOLED.colors
+)
+
+install(FILES data/BigscreenAMOLED.colors DESTINATION ${KDE_INSTALL_DATADIR}/color-schemes)
 
 target_link_libraries(kcm_mediacenter_bigscreen_settings
     Qt::DBus

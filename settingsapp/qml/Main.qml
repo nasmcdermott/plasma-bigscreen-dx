@@ -18,6 +18,10 @@ import org.kde.plasma.bigscreen.settings
 Window {
     id: root
 
+    // Consistent, comfortable mouse-wheel scrolling for every Flickable in
+    // the settings app (KCM pages, nested device lists, sidebar).
+    Bigscreen.WheelScroller {}
+
     flags: Qt.FramelessWindowHint
     color: 'transparent'
 
@@ -85,8 +89,27 @@ Window {
         }
     }
 
+    // Move focus into the opened category page after a search result is
+    // selected; KCM pages that support setting search can focus the matching
+    // row themselves, the rest land on their normal initial focus target.
+    function focusSearchedSetting(page, query) {
+        if (!page || String(query || "").trim() === "") {
+            return;
+        }
+        const searchQuery = String(query).trim();
+        Qt.callLater(function() {
+            if (root.loadedKCMPage !== page) {
+                return;
+            }
+            page.forceActiveFocus();
+            if (page.internalPage && typeof page.internalPage.focusSearchResult === "function") {
+                page.internalPage.focusSearchResult(searchQuery);
+            }
+        });
+    }
+
     // Open KCM with a given path
-    function openModule(path) {
+    function openModule(path, searchQuery) {
         // Load the new module first so the previous KCM is deleted along with
         // its pages, before their containers get destroyed below
         module.path = path;
@@ -107,6 +130,8 @@ Window {
         for (const page of oldPages) {
             page.destroy(500);
         }
+
+        focusSearchedSetting(loadedKCMPage, searchQuery);
     }
 
     // Go up one page from the top of the KCM's page stack
