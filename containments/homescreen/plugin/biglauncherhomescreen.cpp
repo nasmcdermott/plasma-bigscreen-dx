@@ -161,6 +161,11 @@ WatchNextKindFilterModel *HomeScreen::nextUpModel() const
     return m_nextUpModel;
 }
 
+bool HomeScreen::launchpadActive() const
+{
+    return m_launchpadProcess != nullptr;
+}
+
 void HomeScreen::openSettings(QString module)
 {
     Q_EMIT minimizeAllTasksRequested();
@@ -245,7 +250,35 @@ bool HomeScreen::openLaunchpad(const QString &pluginId)
         qWarning() << "plasma-bigscreen-launchpad-host not found";
         return false;
     }
-    return QProcess::startDetached(host, QStringList{pluginId});
+
+    if (m_launchpadProcess) {
+        // The host is single-instance per launcher and toggles on a second
+        // invocation; forward the second request with a short-lived probe.
+        QProcess::startDetached(host, QStringList{pluginId});
+        return true;
+    }
+
+    auto *process = new QProcess(this);
+    m_launchpadProcess = process;
+    auto finish = [this, process]() {
+        if (m_launchpadProcess != process) {
+            return;
+        }
+        m_launchpadProcess = nullptr;
+        process->deleteLater();
+        Q_EMIT launchpadActiveChanged();
+    };
+    connect(process, &QProcess::finished, this, [finish](int, QProcess::ExitStatus) {
+        finish();
+    });
+    connect(process, &QProcess::errorOccurred, this, [finish](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            finish();
+        }
+    });
+    process->start(host, QStringList{pluginId});
+    Q_EMIT launchpadActiveChanged();
+    return true;
 }
 
 void HomeScreen::openSearch()

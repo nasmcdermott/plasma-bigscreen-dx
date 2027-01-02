@@ -14,6 +14,7 @@ class ApplicationListModel;
 class ApplicationListSearchModel;
 class FavsManager;
 class FavsListModel;
+class QProcess;
 class SessionManagement;
 class Shortcuts;
 class BigLauncherDbusAdapterInterface;
@@ -31,6 +32,9 @@ class HomeScreen : public Plasma::Containment
     // row with only "next" cards.
     Q_PROPERTY(WatchNextKindFilterModel *watchNextRowModel READ watchNextRowModel CONSTANT)
     Q_PROPERTY(WatchNextKindFilterModel *nextUpModel READ nextUpModel CONSTANT)
+    // True while an out-of-process launcher plasmoid (search launcher) is
+    // running. The home surface must not steal focus from its window.
+    Q_PROPERTY(bool launchpadActive READ launchpadActive NOTIFY launchpadActiveChanged)
 
 public:
     HomeScreen(QObject *parent, const KPluginMetaData &data, const QVariantList &args);
@@ -43,6 +47,7 @@ public:
     WatchNextFeedModel *watchNextModel() const;
     WatchNextKindFilterModel *watchNextRowModel() const;
     WatchNextKindFilterModel *nextUpModel() const;
+    bool launchpadActive() const;
 
     Q_INVOKABLE void openSettings(QString module = QString{});
     Q_INVOKABLE void openSearch();
@@ -62,6 +67,7 @@ Q_SIGNALS:
     void toggleLauncherGridRequested();
     void showAppLaunchScreenRequested(const QString &appName, const QString &icon);
     void homeOverlayOpened();
+    void launchpadActiveChanged();
 
 public Q_SLOTS:
     void executeCommand(const QString &command);
@@ -73,4 +79,5 @@ private:
     WatchNextFeedModel *m_watchNextModel;
     WatchNextKindFilterModel *m_watchNextRowModel;
     WatchNextKindFilterModel *m_nextUpModel;
+    QProcess *m_launchpadProcess = nullptr;
 };

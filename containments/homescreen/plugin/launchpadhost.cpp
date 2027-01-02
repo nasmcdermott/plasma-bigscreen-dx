@@ -124,15 +124,14 @@ int main(int argc, char **argv)
     QQuickView view;
     view.setFlags(Qt::FramelessWindowHint | Qt::WindowTransparentForInput | Qt::WindowDoesNotAcceptFocus);
     view.setColor(Qt::transparent);
-    // The hosting QQuickView only exists to give the applet a live scene and
-    // screen; keep it fully transparent so the applet's compact representation
-    // (its plasmoid icon) never flashes fullscreen as a launch splash before
-    // the launcher's own window appears.
-    view.setOpacity(0.0);
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.setTitle(QStringLiteral("Bigscreen Launchpad Host"));
     const QRect screenRect = corona.screenGeometry(0);
     view.setGeometry(screenRect);
+    // The hosting QQuickView only exists to give the applet a live scene and
+    // screen. The applet item itself is hidden below so its compact/icon
+    // representation never flashes fullscreen before the launcher's own
+    // window appears (QWindow opacity is not honoured on Wayland).
     view.show();
 
     PlasmaQuick::AppletQuickItem *item = PlasmaQuick::AppletQuickItem::itemForApplet(hostedApplet);
@@ -149,6 +148,9 @@ int main(int argc, char **argv)
     QObject::connect(&view, &QWindow::heightChanged, item, [item](int height) {
         item->setHeight(height);
     });
+    // Keep the compact/icon representation out of the host scene; the
+    // launcher applets open their own separate window on activation.
+    item->setVisible(false);
 
     auto activated = std::make_shared<bool>(false);
     auto invokeActivated = [hostedApplet]() {

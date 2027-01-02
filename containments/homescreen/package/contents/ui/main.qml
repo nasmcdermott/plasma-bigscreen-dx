@@ -99,6 +99,13 @@ ContainmentItem {
             focusHomeTimer.stop();
             return;
         }
+        // An out-of-process launcher plasmoid owns focus while its window is
+        // open; re-homing underneath it steals focus and closes its dialog.
+        if (Plasmoid.launchpadActive) {
+            focusHomeAttempts = 0;
+            focusHomeTimer.stop();
+            return;
+        }
         // An open app window owns input; leaving quick settings (or starting
         // the shell) on top of an app must not pull focus back into the
         // launcher. returnToHome() passes force=true because it explicitly
@@ -359,6 +366,20 @@ ContainmentItem {
 
         function onMinimizeAllTasksRequested() {
             tasksModel.minimizeAllTasks();
+        }
+
+        function onLaunchpadActiveChanged() {
+            root.updateCursorShortcuts();
+            if (Plasmoid.launchpadActive) {
+                focusHomeAttempts = 0;
+                focusHomeTimer.stop();
+                return;
+            }
+            // Only re-home if the shell window is already active; never pull
+            // focus back from an application that opened in the meantime.
+            if (root.Window.active) {
+                Qt.callLater(() => root.ensureHomeFocus(false, true));
+            }
         }
     }
 
