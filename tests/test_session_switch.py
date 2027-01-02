@@ -72,7 +72,8 @@ class SessionSwitchTest(unittest.TestCase):
         self.assertIn("apply_regular_kwinrc", script)
         self.assertIn("sync_kwin_effect_from_config", script)
         self.assertIn("sync_kwin_plugin_from_config", script)
-        self.assertIn("regular_virtual_keyboard_mode", script)
+        self.assertIn("disable_virtual_keyboard_for_desktop", script)
+        self.assertIn("VirtualKeyboardMode 0", script)
         self.assertIn("DESKTOP_SESSION=plasma", script)
         # Switching shells must not repurpose the normal Bigscreen power
         # button into an "Exit Bigscreen" button via launchReason=swap.

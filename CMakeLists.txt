@@ -6,7 +6,7 @@
 cmake_minimum_required(VERSION 3.24)
 
 project(plasma-bigscreen)
-set(PROJECT_VERSION "6.8.8")
+set(PROJECT_VERSION "6.8.9")
 
 include(CTest)
 if(BUILD_TESTING)
