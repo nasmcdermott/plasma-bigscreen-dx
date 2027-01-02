@@ -193,7 +193,7 @@ FocusScope {
         onWheel: function(event) {
             const ay = event.angleDelta.y;
             const py = event.pixelDelta.y;
-            const delta = ay !== 0 ? -ay / 120 : -py / 120;
+            const delta = ay !== 0 ? -ay / 120 * 2 : -py / 120 * 2;
             if (delta === 0) {
                 event.accepted = true;
                 return;

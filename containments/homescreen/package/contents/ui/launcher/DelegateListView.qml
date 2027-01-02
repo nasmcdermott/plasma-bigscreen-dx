@@ -252,21 +252,21 @@ FocusScope {
 
                 if (ax !== 0 || ay !== 0) {
                     if (shift) {
-                        units = -ay / 120;
+                        units = -ay / 120 * 2;
                         horizontalWheel = true;
                     } else if (Math.abs(ax) > Math.abs(ay)) {
-                        units = -ax / 120;
+                        units = -ax / 120 * 2;
                         horizontalWheel = true;
                     } else {
-                        units = -ay / 120;
+                        units = -ay / 120 * 2;
                         verticalIntent = true;
                     }
                 } else if (px !== 0 || py !== 0) {
                     if (shift || Math.abs(px) > Math.abs(py)) {
-                        units = -px / 120;
+                        units = -px / 120 * 2;
                         horizontalWheel = true;
                     } else {
-                        units = -py / 120;
+                        units = -py / 120 * 2;
                         verticalIntent = true;
                     }
                 }

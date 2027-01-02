@@ -36,14 +36,14 @@ Bigscreen.SidebarOverlay {
     // Mouse wheel steps the focused theme so the preview, check mark and
     // keyboard focus always stay in sync with what is visible.
     function scrollThemes(angleY, pixelY) {
-        // Three entries per physical wheel notch (120 units) so long lists
+        // Four entries per physical wheel notch (120 units) so long lists
         // stay quick, and a sensible height in pixels for touchpads/high-res
         // wheels (120 px = one notch equivalent).
         let units = 0;
         if (angleY !== 0) {
-            units = -angleY / 120 * 3;
+            units = -angleY / 120 * 4;
         } else if (pixelY !== 0) {
-            units = -pixelY / 40;
+            units = -pixelY / 20;
         }
         if (units === 0) {
             return;

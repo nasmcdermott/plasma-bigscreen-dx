@@ -124,6 +124,11 @@ int main(int argc, char **argv)
     QQuickView view;
     view.setFlags(Qt::FramelessWindowHint | Qt::WindowTransparentForInput | Qt::WindowDoesNotAcceptFocus);
     view.setColor(Qt::transparent);
+    // The hosting QQuickView only exists to give the applet a live scene and
+    // screen; keep it fully transparent so the applet's compact representation
+    // (its plasmoid icon) never flashes fullscreen as a launch splash before
+    // the launcher's own window appears.
+    view.setOpacity(0.0);
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.setTitle(QStringLiteral("Bigscreen Launchpad Host"));
     const QRect screenRect = corona.screenGeometry(0);
