@@ -174,13 +174,13 @@ int main(int argc, char **argv)
     // Wait until the applet's representation has been instantiated, then give
     // its Component.onCompleted/Connections a moment before activating.
     auto *readyTimer = new QTimer(&app);
-    readyTimer->setInterval(100);
+    readyTimer->setInterval(16);
     auto waitedMs = std::make_shared<int>(0);
     QObject::connect(readyTimer, &QTimer::timeout, &app, [=, &view, &app]() {
         *waitedMs += readyTimer->interval();
         if (item->fullRepresentationItem() || item->compactRepresentationItem()) {
             readyTimer->stop();
-            QTimer::singleShot(150, &app, [=, &view, &app]() {
+            QTimer::singleShot(25, &app, [=, &view, &app]() {
                 if (*activated) {
                     return;
                 }
@@ -191,7 +191,7 @@ int main(int argc, char **argv)
                 int *waitTicks = new int(0);
                 int *emptyTicks = new int(0);
                 auto *monitor = new QTimer(&app);
-                monitor->setInterval(150);
+                monitor->setInterval(30);
                 QObject::connect(monitor, &QTimer::timeout, &app, [=, &view, &app]() {
                     int launcherWindows = 0;
                     const auto windows = QGuiApplication::allWindows();
@@ -209,7 +209,7 @@ int main(int argc, char **argv)
                             *sawLauncherWindow = true;
                             // The launcher has its own window now; hide the empty host.
                             view.hide();
-                        } else if (++(*waitTicks) >= 40) {
+                        } else if (++(*waitTicks) >= 100) {
                             qWarning() << "launchpad applet did not open a window" << pluginId;
                             monitor->stop();
                             delete sawLauncherWindow;

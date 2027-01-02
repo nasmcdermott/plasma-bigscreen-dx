@@ -8,6 +8,7 @@
 #pragma once
 
 #include <Plasma/Containment>
+#include <QSet>
 #include "biglauncher_dbus.h"
 
 class ApplicationListModel;
@@ -52,6 +53,7 @@ public:
     Q_INVOKABLE void openSettings(QString module = QString{});
     Q_INVOKABLE void openSearch();
     Q_INVOKABLE bool openLaunchpad(const QString &pluginId);
+    Q_INVOKABLE void closeLaunchpad();
     Q_INVOKABLE void openTasks();
     Q_INVOKABLE void openHomeOverlay();
     Q_INVOKABLE void toggleLauncherGrid();
@@ -80,4 +82,6 @@ private:
     WatchNextKindFilterModel *m_watchNextRowModel;
     WatchNextKindFilterModel *m_nextUpModel;
     QProcess *m_launchpadProcess = nullptr;
+    QString m_launchpadPluginId;
+    QSet<QString> m_validatedLaunchpads;
 };

@@ -467,6 +467,14 @@ Item {
             LogoutButton {
                 id: restartDisplayButton
                 icon.name: "video-display-symbolic"
+                // This glyph fills its 16px viewBox edge-to-edge, unlike the
+                // padded power icons, so shrink it within the standard slot.
+                iconScale: Kirigami.Units.iconSizes.large / Kirigami.Units.iconSizes.huge
+                // The keyboard glyph to the left is optically wider than the
+                // cancel circle to the right, leaving a slightly tighter gap
+                // on the left even with equal button spacing. Nudge the whole
+                // button right a hair so the whitespace on both sides matches.
+                transform: Translate { x: 3 }
                 text: i18nd("plasma_shell_org.kde.plasma.desktop", "Restart &Display")
                 onClicked: root.restartDisplayRequested()
                 KeyNavigation.left: root.focusNeighbor(restartDisplayButton, -1)

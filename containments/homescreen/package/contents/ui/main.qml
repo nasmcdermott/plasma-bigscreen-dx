@@ -40,6 +40,7 @@ ContainmentItem {
     property bool pendingReplaceBuiltInClock: false
     property bool pendingClockWasVisible: false
     property bool homeReturnPending: false
+    property bool launchpadClosingForHome: false
     property bool focusHomeForce: false
     property bool focusHomeRehome: false
     property int focusHomeAttempts: 0
@@ -147,6 +148,10 @@ ContainmentItem {
             favsManagerWindowView.hideOverlayImmediately();
         }
         tasksModel.minimizeAllTasks();
+        if (Plasmoid.launchpadActive) {
+            root.launchpadClosingForHome = true;
+            Plasmoid.closeLaunchpad();
+        }
         homeScreen.showLauncherHome();
         focusHomeAttempts = 0;
         focusHomeForce = true;
@@ -166,7 +171,8 @@ ContainmentItem {
     function activateHome() {
         if ((searchWindow !== null && searchWindow.visible)
                 || (favsManagerWindowView !== null && favsManagerWindowView.visible)
-                || homeScreen.gridViewActive) {
+                || homeScreen.gridViewActive
+                || Plasmoid.launchpadActive) {
             root.returnToHome();
             return;
         }
@@ -371,8 +377,19 @@ ContainmentItem {
         function onLaunchpadActiveChanged() {
             root.updateCursorShortcuts();
             if (Plasmoid.launchpadActive) {
+                root.launchpadClosingForHome = false;
                 focusHomeAttempts = 0;
                 focusHomeTimer.stop();
+                return;
+            }
+            if (root.launchpadClosingForHome) {
+                root.launchpadClosingForHome = false;
+                focusHomeAttempts = 0;
+                focusHomeForce = true;
+                root.ensureHomeFocus(true, true);
+                if (!root.Window.active) {
+                    focusHomeTimer.restart();
+                }
                 return;
             }
             // Only re-home if the shell window is already active; never pull

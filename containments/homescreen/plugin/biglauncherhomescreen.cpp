@@ -17,6 +17,7 @@
 #include <QUrl>
 
 #include <QProcess>
+#include <QLocalSocket>
 #include <QDir>
 #include <QFileInfo>
 #include <QStandardPaths>
@@ -215,23 +216,34 @@ bool HomeScreen::openLaunchpad(const QString &pluginId)
         return false;
     }
 
+    // A running host is single-instance per launcher and toggles over its
+    // local socket; no extra probe process is needed.
+    if (m_launchpadProcess && m_launchpadPluginId == pluginId) {
+        QLocalSocket socket;
+        socket.connectToServer(QStringLiteral("plasma-bigscreen-launchpad-host-") + pluginId);
+        if (socket.waitForConnected(200)) {
+            socket.write("toggle\n");
+            socket.flush();
+            socket.waitForBytesWritten(200);
+            return true;
+        }
+        closeLaunchpad();
+    }
+
+    if (m_launchpadProcess) {
+        closeLaunchpad();
+    }
+
     // Only accept known installed Plasma applets; this also makes an old
     // desktop-file storageId from earlier settings fall back to built-in search.
-    bool knownApplet = false;
-    const QList<KPluginMetaData> applets = Plasma::PluginLoader::self()->listAppletMetaData(QString());
-    for (const KPluginMetaData &metaData : applets) {
-        if (metaData.pluginId() == pluginId) {
-            knownApplet = true;
-            break;
-        }
-    }
-    if (!knownApplet) {
+    bool knownApplet = m_validatedLaunchpads.contains(pluginId);
+    if (!knownApplet && !pluginId.contains(QLatin1Char('/'))) {
         // Scripted user-installed plasmoids are not always reported by the
         // binary plugin scan; accept a valid plasmoid package directory too.
         const QStringList dataDirs = QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation);
         for (const QString &dataDir : dataDirs) {
             const QString metadataFile = QDir(dataDir).filePath(QStringLiteral("plasma/plasmoids/") + pluginId + QStringLiteral("/metadata.json"));
-            if (pluginId.contains(QLatin1Char('/')) || !QFileInfo::exists(metadataFile)) {
+            if (!QFileInfo::exists(metadataFile)) {
                 continue;
             }
             const KPluginMetaData metaData = KPluginMetaData::fromJsonFile(metadataFile);
@@ -242,8 +254,18 @@ bool HomeScreen::openLaunchpad(const QString &pluginId)
         }
     }
     if (!knownApplet) {
+        const QList<KPluginMetaData> applets = Plasma::PluginLoader::self()->listAppletMetaData(QString());
+        for (const KPluginMetaData &metaData : applets) {
+            if (metaData.pluginId() == pluginId) {
+                knownApplet = true;
+                break;
+            }
+        }
+    }
+    if (!knownApplet) {
         return false;
     }
+    m_validatedLaunchpads.insert(pluginId);
 
     const QString host = findLaunchpadHostExecutable();
     if (host.isEmpty()) {
@@ -251,20 +273,15 @@ bool HomeScreen::openLaunchpad(const QString &pluginId)
         return false;
     }
 
-    if (m_launchpadProcess) {
-        // The host is single-instance per launcher and toggles on a second
-        // invocation; forward the second request with a short-lived probe.
-        QProcess::startDetached(host, QStringList{pluginId});
-        return true;
-    }
-
     auto *process = new QProcess(this);
     m_launchpadProcess = process;
+    m_launchpadPluginId = pluginId;
     auto finish = [this, process]() {
         if (m_launchpadProcess != process) {
             return;
         }
         m_launchpadProcess = nullptr;
+        m_launchpadPluginId.clear();
         process->deleteLater();
         Q_EMIT launchpadActiveChanged();
     };
@@ -279,6 +296,19 @@ bool HomeScreen::openLaunchpad(const QString &pluginId)
     process->start(host, QStringList{pluginId});
     Q_EMIT launchpadActiveChanged();
     return true;
+}
+
+void HomeScreen::closeLaunchpad()
+{
+    if (!m_launchpadProcess) {
+        return;
+    }
+    QProcess *process = m_launchpadProcess;
+    process->terminate();
+    if (!process->waitForFinished(300)) {
+        process->kill();
+        process->waitForFinished(200);
+    }
 }
 
 void HomeScreen::openSearch()
